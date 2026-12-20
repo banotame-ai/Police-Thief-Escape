@@ -1,0 +1,27 @@
+{
+ "name": "경찰과 도둑: 감옥 대탈출",
+ "short_name": "경찰과 도둑",
+ "description": "6살 우리 아이를 위한 경찰과 도둑 감옥 대탈출 게임! 감옥 탈출, 물음표 미로, 도둑 잡기, 아이템샵과 캐릭터 스킨까지.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#4fa8ff",
+ "theme_color": "#4fa8ff",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
