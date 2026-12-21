@@ -4,7 +4,7 @@
    - 버전을 올리면(page 캐시 이름) activate에서 옛 캐시를 지운다. */
 'use strict';
 
-const CACHE_NAME = 'police-thief-v2-2';
+const CACHE_NAME = 'police-thief-v2-3';
 const PRECACHE = [
   './',
   './index.html',
