@@ -12,7 +12,7 @@
 
 ## 0. 작업 시작 (매 작업마다)
 1. 이 파일과 `TASK.md`를 끝까지 읽는다. `TASK.md`의 수치·항목이 이 파일과 다르면 `TASK.md`가 우선한다.
-2. `git log --oneline -5`, 루트 `index.html`(단일 파일 앱), `sw.js`(현재 `CACHE_NAME = 'police-thief-v2-5'`), `tests/`, `manifest.webmanifest`를 확인한다.
+2. `git log --oneline -5`, 루트 `index.html`(단일 파일 앱), `sw.js`(현재 `CACHE_NAME = 'police-thief-v2-6'`), `tests/`, `manifest.webmanifest`를 확인한다.
 3. `TASK.md`의 번호 항목을 그대로 나열해 계획을 세우고, 항목 하나도 빠뜨리지 않고 끝까지 완수한다.
 4. 이전 작업이 있으면 `REPORT.md` · `PROPOSALS.md`를 읽어 맥락을 잇는다.
 
@@ -21,7 +21,7 @@
 2. **스스로 검증한다**: 고쳤으면 반드시 실행해서 확인한다. Playwright로 실제 브라우저를 띄워 확인하고, 콘솔·페이지 에러가 0이 될 때까지 **스스로 찾아 고친다**. "수정했습니다"만 있고 검증 결과가 없으면 미완료다.
 3. **스스로 제안한다**: 작업이 끝나면 `PROPOSALS.md`에 다음 개선 아이디어를 스스로 찾아 적는다. TASK.md 범위 밖이라 이번에 하지 않은 것은 구현하지 말고 `PROPOSALS.md`에만 적는다.
 4. **추측 보고 금지**: 확인하지 못한 사실(수치·규칙·동작·데이터)을 지어내지 않는다. 확인 못 한 것은 `REPORT.md`에 "미확인"이라고 적는다.
-5. **기존 강점 보존**: 기존 버전의 핵심 컨셉 — 감옥 대탈출 스테이지 18단계, 물음표 미로 3종, 도둑 잡기 모드(내가 경찰), 미니게임, 아이템샵(도구 4종 + 도둑·경찰 스킨 각 3종), 3D 카툰 로비, 코인/별 — 과 아이가 쌓은 저장 데이터(코인·별·스킨·도구·기록)를 임의로 삭제하거나 퇴화시키지 않는다.
+5. **기존 강점 보존**: 기존 버전의 핵심 컨셉 — 감옥 대탈출 스테이지 18단계, 물음표 미로 3종, 도둑 잡기 모드(내가 경찰), 미니게임, 아이템샵(도구 5종 — 상점 판매 4종 + 도둑·경찰 스킨 각 3종), 📒 스티커북 24장, 🎡 놀이터(🌺 무궁화 꽃이 피었습니다), 3D 카툰 로비, 코인/별 — 과 아이가 쌓은 저장 데이터(코인·별·스킨·도구·기록)를 임의로 삭제하거나 퇴화시키지 않는다.
 6. **토큰/비용 절약**: 불필요한 장황한 설명을 줄이고, 파일 단위로 구조화해 필요한 부분만 수정한다.
 7. **6세 아동 눈높이·안전**: 큰 글씨·직관적 아이콘·즉각 보상(코인/별)·친절한 실패 처리·한국어 해요체. 진행 초기화 같은 파괴적 동작은 확인 단계를 거치는 설정 쪽에만 둔다.
 
@@ -56,15 +56,18 @@
 - **배포**: https://banotame-ai.github.io/Police-Thief-Escape/ (GitHub Pages 프로젝트 사이트 → 하위 경로 `/Police-Thief-Escape/`). 갤럭시 탭 크롬 `⋮ → 앱 설치`로 설치해 쓴다.
 - **파일 (저장소 루트)**:
   - `index.html` — **단일 파일 앱**(약 88KB 이상, 인라인 CSS + JS). Canvas 2D에 16×16 도트 스프라이트를 절차적으로 그려(`mk`, `spr`, `framesFor`) 확대 렌더링, WebAudio 비프(`SFX`). 외부 CDN 없음.
-  - `sw.js` — 서비스워커. `CACHE_NAME = 'police-thief-v2-5'`, HTML은 network-first(3초 타임아웃 `AbortController` → 캐시 폴백 `request → ./index.html → ./`, 모두 `ignoreSearch:true`, 캐시가 비면 밝은 HTML 오프라인 카드), 프리캐시는 항목별 `fetch`+`cache.put`(`cache.addAll` 금지), 이미지·아이콘·매니페스트는 stale-while-revalidate, `skipWaiting` + `clients.claim`.
+  - `sw.js` — 서비스워커. `CACHE_NAME = 'police-thief-v2-6'`, HTML은 network-first(3초 타임아웃 `AbortController` → 캐시 폴백 `request → ./index.html → ./`, 모두 `ignoreSearch:true`, 캐시가 비면 밝은 HTML 오프라인 카드), 프리캐시는 항목별 `fetch`+`cache.put`(`cache.addAll` 금지), 이미지·아이콘·매니페스트는 stale-while-revalidate, `skipWaiting` + `clients.claim`.
   - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `lobby-hero.jpg`, `.nojekyll`
-  - `tests/` — 검증 스크립트(`check-maps.js`, `verify-task001.js` 등, Playwright). 커밋해도 되지만 대용량 산출물·스크린샷은 저장소 밖에 둔다.
+  - `tests/` — 검증 스크립트(`check-maps.js`, `verify-task001.js`~`verify-task003.js`, Playwright. `verify-task003.js`가 최신 회귀 기준 — `/*LEVELS*/` 블록을 TASK 002 머지 커밋 `d5b6122`와 비교). 커밋해도 되지만 대용량 산출물·스크린샷은 저장소 밖에 둔다.
 - **자산 경로**: 상대 경로(`./`)만 사용. `navigator.serviceWorker.register('./sw.js')`.
 
 ### 저장 (`localStorage`)
 - 키: **`policeThiefEscape_v2`** (`SKEY`, JSON). 없으면 구버전 키 **`policeThiefEscape_v1`** (`OLDKEY`)을 한 번 읽어 온다. 항상 `loadSave()` / `writeSave()` 를 거친다.
 - 구조(`SAVE`):
-  `{unlocked, stars:[단계별 별 0~3], snd, cur, coins, inv:{cloak,donut,shoes,box}, skins:{thief:['classic'], police:['classic']}, skin:{thief:'classic', police:'classic'}, hunt:[], maze:[], fc:{lv:{},maze:{},hunt:{}}, hint}`
+  `{unlocked, stars:[단계별 별 0~3], snd, cur, coins, inv:{cloak,donut,shoes,box,banana}, skins:{thief:['classic'], police:['classic']}, skin:{thief:'classic', police:'classic'}, hunt:[], maze:[], fc:{lv:{},maze:{},hunt:{}}, hint, ext}`
+- **확장 저장 `ext`** (TASK 003, 새 데이터는 전부 여기에만): `ext:{v, stk:{스티커id:1, 마일스톤 '_r6'·'_r12'·'_r18'·'_r24'}, cnt:{gems,tasks,bush,whistle,banana,donut2,boxnear,skin, used:{도구:1}, plays:{'lv1'..'lv18':횟수}}, mg:{best:0~3, plays}, opt:{bgm:true}}`.
+  `loadSave()`가 형이 틀리면 기본값으로 정리하고, `ext.v<1`일 때만 1회 마이그레이션(원본에 `inv.banana`가 없으면 무료 바나나 1 + 기록에서 파생되는 스티커 소급 + 마일스톤 코인) 후 `v=1`. 멱등. 2·3차 키(`tre, pet, day, stamp, vs, heli`)는 `ext` 안에 키만 더하면 된다.
+  보호자용 백업: `📖 놀이 방법` 맨 아래 `💾 저장 백업`(`exportSave()`/`importSave(json)` — 검증 실패 시 저장 무변경).
 - **키 이름·기존 필드 의미·배열 인덱스(`stars[i]` = i번째 단계) 변경 금지.** 새 필드는 `loadSave()`에서 기본값으로 병합해 옛 저장 JSON에서도 코인·별·스킨·도구가 그대로 남게 한다. `skins`/`skin` 값은 반드시 `SKIN_DEFS`에 있는 id여야 한다.
 
 ### 게임 데이터 · 규칙
@@ -72,18 +75,20 @@
   - 테마(`THEME`): `in`, `out`, `sewer`, `night`, `port`, `maze`(미로 전용) 등.
   - 맵 문자: `#` 벽, `.` 바닥, `P` 시작, `E` 탈출구, `T` 미션(등장 순서대로 `L.tasks[n]`), `?` 아이템 줍기(등장 순서대로 `L.items[n]`), `*` 보석, `a`/`b`/`c` 열쇠, `A`/`B`/`C` 잠긴 문, `L` 숨는 덤불, `u v w x y z m n q r` 경찰 순찰 지점.
   - `TASKS` 미니게임: `wire`(전선 잇기), `num`(숫자), `switch`, `dig`, `match`, `timing`, `count`, `catch`.
-- **모드**: 단계 탈출(`startLevel`), 물음표 미로(`startMaze`, `MAZES` 3종: 작은/보통/큰 미로, `genMaze`), 도둑 잡기(`startHunt`, 내가 경찰 — `whistle` 호루라기), 미니게임.
-- **상점**: `COIN_BY_STAR={1:30,2:50,3:80}`, `FIRST_BONUS=50`, `SHOP_TOOL_PRICES={cloak:40,shoes:40,donut:25}`
-  - 도구 `ITEMS`: `cloak`(투명 망토, 6초), `donut`(도넛, 경찰 유인), `shoes`(번개 신발, 8초), `box`(종이 상자, 10초 — 단계 아이템 전용). `useItem(k)`가 `G.fx[k]`·`G.donut`·`G.inv`를 다룬다.
+- **모드**: 단계 탈출(`startLevel`), 물음표 미로(`startMaze`, `MAZES` 3종: 작은/보통/큰 미로, `genMaze`), 도둑 잡기(`startHunt`, 내가 경찰 — `whistle` 호루라기), 미니게임, 🎡 놀이터 → 🌺 무궁화 꽃이 피었습니다(`startMugunghwa(dad)`, `MUGUNGHWA` 22×7 맵은 `LEVELS` 밖·`G.lv=-1`·`win()` 맨 앞 `mugWin()` 분기, 판정 상수 `MUG`, 전용 그리기 `drawMug`, 아빠가 술래 버튼 `#mugLook`).
+- **로비 버튼**: 플레이 · 도둑 잡기 · 물음표 미로 · 📒 스티커북(`#tStk`, N/24) · 🎡 놀이터(`#tPlay`) · 아이템샵 · 놀이 방법 · 이어하기.
+- **재미 요소(TASK 003)**: 📒 `STICKERS` 24장(진행·솜씨·웃음 각 8, `grantSticker(id)` 하나로 지급, 6·12·18·24장째 +50코인, 알림 레이어 `#stkfly`), 😜 표정 말풍선(`c.bub`·`G.pbub`, 1.2초), 🎵 `BGM`(WebAudio 합성 sneak 90/chase 150/exit 120bpm, `ext.opt.bgm`), 승리 3초 춤(`G.danceUntil`, 모달은 1.1초 뒤), 실패 문구 상수 `DEAD_MSG`.
+- **상점**: `COIN_BY_STAR={1:30,2:50,3:80}`, `FIRST_BONUS=50`, `SHOP_TOOL_PRICES={cloak:40,shoes:40,donut:25,banana:30}`
+  - 도구 `ITEMS` 5종: `cloak`(투명 망토, 6초), `donut`(도넛, 경찰 유인), `shoes`(번개 신발, 8초), `box`(종이 상자, 10초 — 단계 아이템 전용), `banana`(바나나 껍질, 설치형 — 경찰이 밟으면 `c.slip` 3초 넘어짐, 맵에 1개, 도둑 잡기 불가). `useItem(k)`가 `G.fx[k]`·`G.donut`·`G.banana`·`G.inv`를 다룬다. 도구 줄은 미로에서도 보인다(도둑 잡기에서만 숨김).
   - 스킨 `SKIN_DEFS`: 도둑 `classic`/`ninja`(200)/`golden`(400), 경찰 `classic`/`cyber`(250)/`detective`(450). 각 스킨은 16×16 도트 `rows`(2프레임)와 팔레트 `pal`, 스프라이트 캐시 `SPR`·`framesFor(kind,id)`, 그리기 `draw()`에서 `framesFor(...)` 사용.
-- **입력**: 화면 `#pad` D-패드(`pointerdown` → `input.dir`), 키보드 방향키/WASD, `Space`/`하기` 버튼(`#act`). 이동은 `stepPlayer(dt)` 타일 단위(`canWalk`, `copPass`), 경찰은 `initCops`·`updCop`·시야 `los`·길찾기 `bfs`/`pathTo`.
+- **입력**: 화면 `#pad` 원형 가상 조이스틱(`#stick` 노브, 패드를 잡은 `pointerId` 하나만 추적·데드존 15%·8방향 → `setDir(주, 보조)` → `input.dir/dir2`, `clearPad()`는 노브 중앙 복귀), 키보드 방향키/WASD, `Space`/`#act`(✋ 하기·📣 호루라기 — `pointerdown` 즉시 `actPress()`, click 미사용, 글자는 `.act-ico`/`.act-lbl` 스팬을 `setActFace()`로만 갱신). 이동은 `stepPlayer(dt)` 타일 단위(`canWalk`, `copPass`), 경찰은 `initCops`·`updCop`·시야 `los`·길찾기 `bfs`/`pathTo`.
 - **화면**: `.screen` 요소 + `show('title'|'levels'|'game'|...)`. 홈/로비 `updateLobby()`, 게임 HUD `updateHUD()`.
-- **검증용 핸들**: `window.__game` = `{G, SAVE, startHunt, startMaze, startLevel, genMaze, MAZES, copPass, pathTo, canWalk, cam, TS, update, LEVELS, SKIN_DEFS, SPR, framesFor, openShop, renderShop, buyTool, buySkin, updateLobby, awardCoins, useItem, whistle, win, huntWin, show, showHuntMenu, showMazeMenu, openModal, closeModal, screen, ITEMS, TASKS, input, STAT, skinOf, checkAll, arrive, loadSave, writeSave, draw, COIN_BY_STAR, FIRST_BONUS}`. 기존 공개 이름·동작을 깨지 말고 필요하면 새 이름만 더한다.
+- **검증용 핸들**: `window.__game` = `{G, SAVE, startHunt, startMaze, startLevel, genMaze, MAZES, copPass, pathTo, canWalk, cam, TS, update, LEVELS, SKIN_DEFS, SPR, framesFor, openShop, renderShop, buyTool, buySkin, updateLobby, awardCoins, useItem, whistle, win, huntWin, show, showHuntMenu, showMazeMenu, openModal, closeModal, screen, ITEMS, TASKS, input, STAT, skinOf, checkAll, arrive, loadSave, writeSave, draw, COIN_BY_STAR, FIRST_BONUS, finaleFX, STICKERS, grantSticker, openStickerBook, MUGUNGHWA, startMugunghwa, BGM, exportSave, importSave, actPress, setActFace, clearPad, PAD, openPlayground, openBackup, showHelp, mugPress, MUG, DEAD_MSG, SLIP_TIME, stkCount, toggleSnd, updCop, bubTick, cBub, mugTick, retroN}`. 기존 공개 이름·동작을 깨지 말고 필요하면 새 이름만 더한다.
 
 ### 필수 기술 기준 (공통)
 - **단일 오리진 / 오프라인 우선**: 외부 CDN 금지, 상대 경로 `./`만 사용.
 - **모바일/태블릿**: 폰 세로 `390×844`, 갤럭시 탭 가로 `1280×800` 양쪽에서 잘리지 않게. 하단 HUD/버튼에 `env(safe-area-inset-bottom)`(`--sab`/`--sat`), 터치 타겟 최소 44px, `touch-action:none` 캔버스 위에서도 버튼이 잘 눌리게.
-- **PWA 패키지 필수 파일**: `index.html`, `manifest.webmanifest`, `sw.js`(HTML network-first, 자산 stale-while-revalidate), 아이콘, `.nojekyll`. HTML이 바뀌면 `sw.js` `CACHE_NAME`을 올린다(예: `police-thief-v2-5` → `police-thief-v2-6`).
+- **PWA 패키지 필수 파일**: `index.html`, `manifest.webmanifest`, `sw.js`(HTML network-first, 자산 stale-while-revalidate), 아이콘, `.nojekyll`. HTML이 바뀌면 `sw.js` `CACHE_NAME`을 올린다(예: `police-thief-v2-6` → `police-thief-v2-7`).
 
 ---
 
