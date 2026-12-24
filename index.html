@@ -144,6 +144,13 @@ h1 small{display:block;font-size:.5em;color:#fff}
 /* modal */
 #modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:40;padding:14px 14px calc(14px + var(--sab))}
 #modal.on{display:flex}
+/* 18단계 완주 축하 연출 (TASK 002) — 모달 위에 잠깐 떠오르는 불꽃·트로피, 터치는 통과 */
+#finale{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+#finale .fw{position:absolute;bottom:-60px;font-size:40px;line-height:1;animation:fwup 1.8s ease-out forwards}
+#finale .tro{position:absolute;left:50%;top:14%;font-size:min(22vw,110px);transform:translateX(-50%) scale(.2);animation:tropop 1.9s ease-out forwards;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+@keyframes fwup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translateY(calc(-1 * var(--h,70vh))) scale(1.25) rotate(var(--r,0deg));opacity:0}}
+@keyframes tropop{0%{transform:translateX(-50%) scale(.2);opacity:0}25%{transform:translateX(-50%) scale(1.2);opacity:1}45%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{transform:translateX(-50%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#finale .fw{display:none}}
 #mbox{background:#f4f1e4;color:#1a1a1a;border:5px solid #000;border-radius:18px;box-shadow:0 8px 0 #000;width:min(94vw,460px);max-height:92vh;overflow:auto;padding:14px 16px 18px;text-align:center}
 #mbox button{min-height:44px}
 #mtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -286,7 +293,7 @@ h1 small{display:block;font-size:.5em;color:#fff}
       <div class="hero-title"><span class="t1">경찰과 도둑</span><span class="t2">🚨 감옥 대탈출 🚨</span></div>
     </div>
     <div class="lobby-btns">
-      <button class="lbtn play" id="tStart"><span class="ic">▶️</span><b>플레이</b><small>감옥 탈출 <span id="lvCount">9</span>단계</small></button>
+      <button class="lbtn play" id="tStart"><span class="ic">▶️</span><b>플레이</b><small>감옥 탈출 <span id="lvCount">18</span>단계</small></button>
       <button class="lbtn hunt" id="tHunt"><span class="ic">👮</span><b>도둑 잡기</b><small>내가 경찰!</small></button>
       <button class="lbtn maze" id="tMaze"><span class="ic">❓</span><b>물음표 미로</b><small>탈출구를 찾아!</small></button>
       <button class="lbtn shop" id="tShop"><span class="ic">🛒</span><b>아이템샵</b><small>도구 · 스킨</small></button>
@@ -518,7 +525,105 @@ const LEVELS=[
 '#.?.#.#.#.T.c*..#.#.#.....#',
 '#.#.#...#########...#.#...#',
 '#..?...w.......T.......w..#',
-'###########################']}
+'###########################']},
+/* ── 새 스테이지 (13~18단계, TASK 002): 기존 12단계 뒤에만 덧붙인다. 별 인덱스 0~11은 그대로. ── */
+{name:'장난감 공장',theme:'in',speed:2.85,range:5.75,detect:.49,tasks:['switch','num','catch'],items:['shoes','cloak'],
+ intro:'🧸 밤의 장난감 공장이에요! 🔑 빨강·파랑 열쇠를 모으고 미션 3개를 하면 오른쪽 위 🚪 탈출구가 열려요. 💎 보석도 하나 있어요!',map:[
+'#########################',
+'#P..#.........u.......#E#',
+'#.a.#.#####.#####.###.#B#',
+'#...A.#T..#.#..?#...#...#',
+'#####.#...#.#...###.#.#.#',
+'#.....##.##.##.##...#.#.#',
+'#.L..........v..........#',
+'#.###.###.#####.###.###.#',
+'#.#?#.#.....#.....#.#T#.#',
+'#.#.#.#.*.L.#.b.T.#.#.#.#',
+'#.....###.###.###.#.....#',
+'#.L....w.........w....L.#',
+'#########################']},
+{name:'지하 수로',theme:'sewer',speed:2.9,range:5.8,detect:.47,tasks:['timing','count','wire','odd'],items:['donut','box','shoes'],
+ intro:'💧 졸졸 흐르는 지하 수로예요! 🔑 열쇠 3개가 차례로 문을 열어 줘요. 빨강 → 파랑 → 보라 순서로 찾아봐요!',map:[
+'###########################',
+'#P.#.......v.......#.....E#',
+'#a.#.#####.#.#####.#C######',
+'#..A.#T..#.#.#*..#.#...#..#',
+'####.#...#.#.#...#.#.T.#?.#',
+'#....##.##.#.##.##...#.#..#',
+'#.L......u.....u.....#.b..#',
+'#.##.###.#####.###.###.##.#',
+'#.#*.#.....#.....#.#c#....#',
+'#.##.#.?.T.#.L...#.#B#.#..#',
+'#....###.###.###.#...#.#.T#',
+'#.##.....w.........w...#..#',
+'#.L...m.......m.....L...?.#',
+'###########################']},
+{name:'별빛 놀이공원',theme:'night',speed:2.95,range:5.85,detect:.46,tasks:['match','catch','timing','count'],items:['cloak','donut','shoes'],
+ intro:'🎡 반짝반짝 별빛 놀이공원이에요! 💎 보석 3개와 미션 4개를 찾아요. 🌳 덤불에 쏙 숨으면 경찰이 못 봐요!',map:[
+'#############################',
+'#P..#.....................#E#',
+'#.a.#.##.L.##...##.L.##.#.#B#',
+'#...A.#..*..#...#..T..#.#...#',
+'#####.#..T..#...#.....#.#.#.#',
+'#.....##...##...##...##.#?#.#',
+'#.L.......w.........w.......#',
+'#....##...##...##...##...##.#',
+'#.##.#.....#...#..*..#...#b.#',
+'#.?#.#..T..#..T#.....#.v.#..#',
+'#.##.##.L.##...##.L.##...##.#',
+'#?.*.........u..............#',
+'#.L..m................m...L.#',
+'#############################']},
+{name:'야간 부두',theme:'port',speed:3.0,range:5.9,detect:.44,tasks:['wire','odd','dig','catch'],items:['box','cloak','donut'],
+ intro:'⚓ 깜깜한 밤 부두예요! 🔑 파란 열쇠로 창고 문을 열고, 보라 열쇠로 아래쪽 🚪 탈출구 문을 열어요. 📦 상자에 숨어도 좋아요!',map:[
+'#############################',
+'#P.#........v..............?#',
+'#a.#.####.#####.#####.####.##',
+'#..A.#T.#.#*..#.#..T#.#b.#.##',
+'####.#..#.#...#.#...#.#..#..#',
+'#....##.#.##.##.##.##.##.##.#',
+'#.L.......u...........u.....#',
+'#.####.###.#####.###.####B###',
+'#.#?.#.#*#.#T..#.#.#.#....T.#',
+'#.#..#.#.#.#.L.#.#.#.#.....c#',
+'#.##.#...#.##.#.#...#########',
+'#.L.......w.........w..C...E#',
+'#.##.###.#####.###.###.######',
+'#..?..m...............m..L..#',
+'#############################']},
+{name:'비밀 과수원',theme:'out',speed:3.05,range:5.95,detect:.42,tasks:['count','switch','match','timing'],items:['shoes','donut','cloak'],
+ intro:'🍎 사과가 주렁주렁 비밀 과수원이에요! 🌳 나무 덤불이 많아서 숨기 좋아요. 💎 보석 3개를 모으고 파란 열쇠로 탈출구를 열어요!',map:[
+'###########################',
+'#P.#....L.....v.....L.?.#E#',
+'#a.#.##.##.###.###.##.#.#B#',
+'#..A..#T..#.*..#..T.#..#..#',
+'####..#...#.....#....#..#.#',
+'#.L...L...L.....L...L.....#',
+'#.##.###.#.###.###.#.###.##',
+'#.#*.#..w..#.......#b.#.?.#',
+'#.#..#.....#...T...#..#...#',
+'#.##.###.##.#####.##.##.#.#',
+'#.....L......L.......L..T.#',
+'#.###.###.###.#.###.###.#.#',
+'#.?.x.....*...x.....y...y.#',
+'###########################']},
+{name:'별빛 다리 대탈출',theme:'night',speed:3.1,range:6.0,detect:.4,tasks:['wire','timing','odd','catch','match'],items:['cloak','shoes','donut','box'],
+ intro:'🏆 진짜 마지막 대탈출이에요! 🔑 열쇠 3개, 💎 보석 3개, 미션 5개를 모두 하면 맨 아래 가운데 🚪 마지막 문이 열려요. 도구를 아끼지 말고 써요. 할 수 있어!',map:[
+'###############################',
+'#P.#.........u................#',
+'#a.#.####.#####.#####.#####.#.#',
+'#..A.#T.#.#*..#.#.T.#.#b..#.#?#',
+'####.#..#.#...#.#...#.#...#.#.#',
+'#....##.#.##.##.##.##.##.##.#.#',
+'#.L........v..........v.....L.#',
+'#.####.###.#####.###.##B###.#.#',
+'#.#?.#.#*#.#T..#.#...#.c..#.#.#',
+'#.#..#.#.#.#.L.#.#.T.#...T#.#.#',
+'#.##.#...#.##.##.#...######.#.#',
+'#.L.....w.........w.....L...*.#',
+'#.##.###.####.#C#.####.###.##.#',
+'#..?..m.......#E#......m..?...#',
+'###############################']}
 ];
 /*END*/
 const KEYCOL={a:'#ef4444',b:'#3b82f6',c:'#a855f7'},KEYN={a:'빨강',b:'파랑',c:'보라'};
@@ -713,7 +818,7 @@ function startLevel(i,resume,Lx){
   updateHUD();
   toast(G.hunt?'👮 도둑을 모두 잡아라!':G.maze?'🚪 경찰을 피해 탈출구를 찾아라!':i===0&&!resume?'🔑 화살표로 움직여 열쇠를 찾자!':`${i+1}단계 · ${L.name}`);
   /* 처음 들어온 단계(아직 별 없음)는 아이용 안내 문구를 보여 준다 */
-  if(!resume&&L.intro&&!SAVE.stars[i])openModal(`${i+1}단계 · ${L.name}`,'',b=>{b.appendChild(el('div','introbig',{night:'🌙🎠',port:'⛵🗼',out:'🌲🌳'}[L.theme]||'🚨'));
+  if(!resume&&L.intro&&!SAVE.stars[i])openModal(`${i+1}단계 · ${L.name}`,'',b=>{b.appendChild(el('div','introbig',{night:'🌙🎠',port:'⛵🗼',out:'🌲🌳',in:'🧸🏭',sewer:'💧🐀'}[L.theme]||'🚨'));
     b.appendChild(el('p','',L.intro));b.lastChild.style.cssText='font-size:19px;line-height:1.55;margin:0 4px';
     const r=el('div','row');r.appendChild(btn('▶ 출발!','px green',()=>{closeModal(true);G.safe=Math.max(G.safe,2);}));b.appendChild(r);},true);
 }
@@ -924,7 +1029,14 @@ function win(){if(G.maze){G.state='win';SFX.win();const stars=G.catches===0?3:G.
   openModal(last?'🎉 완전 탈출 성공!':'🎉 탈출 성공!',last?'감옥 밖으로 나왔어! 정말 대단해!':`남은 하트 ${'❤️'.repeat(G.hp)}`,b=>{
     b.appendChild(el('div','stars','⭐'.repeat(stars)+'<span style="opacity:.25">'+'⭐'.repeat(3-stars)+'</span>'));b.appendChild(coinRewardEl(cr));const r=el('div','row');
     if(!last)r.appendChild(btn('▶ 다음 단계','px green',()=>{closeModal(true);startLevel(G.lv+1);}));
-    r.appendChild(btn('🔁 다시','px blue',()=>{closeModal(true);startLevel(G.lv);}));r.appendChild(btn('🏠 홈','px gray',()=>{closeModal(true);show('title');}));b.appendChild(r);},true);}
+    r.appendChild(btn('🔁 다시','px blue',()=>{closeModal(true);startLevel(G.lv);}));r.appendChild(btn('🏠 홈','px gray',()=>{closeModal(true);show('title');}));b.appendChild(r);},true);
+  if(last)finaleFX();}
+/* 마지막 단계(18단계) 완주 축하: 🏆 + 🎆 불꽃 약 2초, 끝나면 스스로 사라진다 */
+function finaleFX(){const old=$('finale');if(old)old.remove();const f=el('div','');f.id='finale';
+  f.appendChild(el('div','tro','🏆'));const em=['🎆','🎇','✨','⭐','🎉'];
+  for(let n=0;n<16;n++){const s=el('span','fw',em[n%em.length]);s.style.left=(4+Math.random()*88)+'%';s.style.animationDelay=(Math.random()*.5).toFixed(2)+'s';
+    s.style.setProperty('--h',(45+Math.random()*40).toFixed(0)+'vh');s.style.setProperty('--r',((Math.random()-.5)*60).toFixed(0)+'deg');f.appendChild(s);}
+  document.body.appendChild(f);setTimeout(()=>{if(f.isConnected)f.remove();},2600);return f;}
 function useItem(k){if(!G||G.state!=='play'&&G.state!=='paused')return false;if(!G.inv[k]){toast('아직 없어요!');SFX.bad();return false;}
   const p=G.p;
   if(k==='donut'){if(G.hunt||G.maze&&!G.cops.length){toast('여기서는 도넛이 필요 없어요');SFX.bad();return false;}if(!copPass(p.tx,p.ty)){toast('여기에는 놓을 수 없어요');SFX.bad();return false;}G.donut={x:p.tx,y:p.ty,t:9,max:9};let n=0;
@@ -1189,7 +1301,7 @@ LEVELS.forEach(L=>L.map.forEach((r,y)=>{const x=r.indexOf('E');if(x>=0){L.ex=x;L
 
 let last=0;function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(G&&G.state==='play')update(dt);draw(ts/1000);requestAnimationFrame(frame);}
 show('title');requestAnimationFrame(frame);
-window.__game={get G(){return G;},get SAVE(){return SAVE;},startHunt,startMaze,startLevel,genMaze,MAZES,copPass,pathTo,canWalk,cam,get TS(){return TS;},update,LEVELS,SKIN_DEFS,SPR,framesFor,openShop,renderShop,buyTool,buySkin,updateLobby,awardCoins,useItem,whistle,win,huntWin,show,showHuntMenu,showMazeMenu,openModal,closeModal,get screen(){return screen;},ITEMS,TASKS,input,STAT,skinOf,checkAll,arrive,loadSave,writeSave,draw,COIN_BY_STAR,FIRST_BONUS};
+window.__game={get G(){return G;},get SAVE(){return SAVE;},startHunt,startMaze,startLevel,genMaze,MAZES,copPass,pathTo,canWalk,cam,get TS(){return TS;},update,LEVELS,SKIN_DEFS,SPR,framesFor,openShop,renderShop,buyTool,buySkin,updateLobby,awardCoins,useItem,whistle,win,huntWin,show,showHuntMenu,showMazeMenu,openModal,closeModal,get screen(){return screen;},ITEMS,TASKS,input,STAT,skinOf,checkAll,arrive,loadSave,writeSave,draw,COIN_BY_STAR,FIRST_BONUS,finaleFX};
 </script>
 <script>
 /* PWA: 서비스 워커 등록 — 새 버전이 올라오면 다음에 열 때 자동으로 최신 화면으로 바뀐다.

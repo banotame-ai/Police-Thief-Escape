@@ -12,7 +12,7 @@
 
 ## 0. 작업 시작 (매 작업마다)
 1. 이 파일과 `TASK.md`를 끝까지 읽는다. `TASK.md`의 수치·항목이 이 파일과 다르면 `TASK.md`가 우선한다.
-2. `git log --oneline -5`, 루트 `index.html`(단일 파일 앱), `sw.js`(현재 `CACHE_NAME = 'police-thief-v2-3'`), `tests/`, `manifest.webmanifest`를 확인한다.
+2. `git log --oneline -5`, 루트 `index.html`(단일 파일 앱), `sw.js`(현재 `CACHE_NAME = 'police-thief-v2-5'`), `tests/`, `manifest.webmanifest`를 확인한다.
 3. `TASK.md`의 번호 항목을 그대로 나열해 계획을 세우고, 항목 하나도 빠뜨리지 않고 끝까지 완수한다.
 4. 이전 작업이 있으면 `REPORT.md` · `PROPOSALS.md`를 읽어 맥락을 잇는다.
 
@@ -21,7 +21,7 @@
 2. **스스로 검증한다**: 고쳤으면 반드시 실행해서 확인한다. Playwright로 실제 브라우저를 띄워 확인하고, 콘솔·페이지 에러가 0이 될 때까지 **스스로 찾아 고친다**. "수정했습니다"만 있고 검증 결과가 없으면 미완료다.
 3. **스스로 제안한다**: 작업이 끝나면 `PROPOSALS.md`에 다음 개선 아이디어를 스스로 찾아 적는다. TASK.md 범위 밖이라 이번에 하지 않은 것은 구현하지 말고 `PROPOSALS.md`에만 적는다.
 4. **추측 보고 금지**: 확인하지 못한 사실(수치·규칙·동작·데이터)을 지어내지 않는다. 확인 못 한 것은 `REPORT.md`에 "미확인"이라고 적는다.
-5. **기존 강점 보존**: 기존 버전의 핵심 컨셉 — 감옥 대탈출 스테이지 12단계, 물음표 미로 3종, 도둑 잡기 모드(내가 경찰), 미니게임, 아이템샵(도구 4종 + 도둑·경찰 스킨 각 3종), 3D 카툰 로비, 코인/별 — 과 아이가 쌓은 저장 데이터(코인·별·스킨·도구·기록)를 임의로 삭제하거나 퇴화시키지 않는다.
+5. **기존 강점 보존**: 기존 버전의 핵심 컨셉 — 감옥 대탈출 스테이지 18단계, 물음표 미로 3종, 도둑 잡기 모드(내가 경찰), 미니게임, 아이템샵(도구 4종 + 도둑·경찰 스킨 각 3종), 3D 카툰 로비, 코인/별 — 과 아이가 쌓은 저장 데이터(코인·별·스킨·도구·기록)를 임의로 삭제하거나 퇴화시키지 않는다.
 6. **토큰/비용 절약**: 불필요한 장황한 설명을 줄이고, 파일 단위로 구조화해 필요한 부분만 수정한다.
 7. **6세 아동 눈높이·안전**: 큰 글씨·직관적 아이콘·즉각 보상(코인/별)·친절한 실패 처리·한국어 해요체. 진행 초기화 같은 파괴적 동작은 확인 단계를 거치는 설정 쪽에만 둔다.
 
@@ -56,7 +56,7 @@
 - **배포**: https://banotame-ai.github.io/Police-Thief-Escape/ (GitHub Pages 프로젝트 사이트 → 하위 경로 `/Police-Thief-Escape/`). 갤럭시 탭 크롬 `⋮ → 앱 설치`로 설치해 쓴다.
 - **파일 (저장소 루트)**:
   - `index.html` — **단일 파일 앱**(약 88KB 이상, 인라인 CSS + JS). Canvas 2D에 16×16 도트 스프라이트를 절차적으로 그려(`mk`, `spr`, `framesFor`) 확대 렌더링, WebAudio 비프(`SFX`). 외부 CDN 없음.
-  - `sw.js` — 서비스워커. `CACHE_NAME = 'police-thief-v2-3'`, HTML은 network-first, 이미지·아이콘·매니페스트는 stale-while-revalidate, `skipWaiting` + `clients.claim`.
+  - `sw.js` — 서비스워커. `CACHE_NAME = 'police-thief-v2-5'`, HTML은 network-first(3초 타임아웃 `AbortController` → 캐시 폴백 `request → ./index.html → ./`, 모두 `ignoreSearch:true`, 캐시가 비면 밝은 HTML 오프라인 카드), 프리캐시는 항목별 `fetch`+`cache.put`(`cache.addAll` 금지), 이미지·아이콘·매니페스트는 stale-while-revalidate, `skipWaiting` + `clients.claim`.
   - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `lobby-hero.jpg`, `.nojekyll`
   - `tests/` — 검증 스크립트(`check-maps.js`, `verify-task001.js` 등, Playwright). 커밋해도 되지만 대용량 산출물·스크린샷은 저장소 밖에 둔다.
 - **자산 경로**: 상대 경로(`./`)만 사용. `navigator.serviceWorker.register('./sw.js')`.
@@ -68,7 +68,7 @@
 - **키 이름·기존 필드 의미·배열 인덱스(`stars[i]` = i번째 단계) 변경 금지.** 새 필드는 `loadSave()`에서 기본값으로 병합해 옛 저장 JSON에서도 코인·별·스킨·도구가 그대로 남게 한다. `skins`/`skin` 값은 반드시 `SKIN_DEFS`에 있는 id여야 한다.
 
 ### 게임 데이터 · 규칙
-- `LEVELS` — **12단계**: 감방 탈출 · 긴 복도 · 식당 · 창고 · 운동장 · 정문 대탈출 · 하수도 · 밤 골목 · 항구 대탈출 · 달빛 놀이터 · 등대 섬 · 비밀 숲길 대탈출. 각 단계: `{name, theme, speed, range, detect, tasks:[...], items:[...], map:[문자열 행]}`
+- `LEVELS` — **18단계**: 감방 탈출 · 긴 복도 · 식당 · 창고 · 운동장 · 정문 대탈출 · 하수도 · 밤 골목 · 항구 대탈출 · 달빛 놀이터 · 등대 섬 · 비밀 숲길 대탈출 · 장난감 공장 · 지하 수로 · 별빛 놀이공원 · 야간 부두 · 비밀 과수원 · 별빛 다리 대탈출(마지막, 클리어 시 `finaleFX()` 🏆🎆 연출). 각 단계: `{name, theme, speed, range, detect, tasks:[...], items:[...], map:[문자열 행]}`
   - 테마(`THEME`): `in`, `out`, `sewer`, `night`, `port`, `maze`(미로 전용) 등.
   - 맵 문자: `#` 벽, `.` 바닥, `P` 시작, `E` 탈출구, `T` 미션(등장 순서대로 `L.tasks[n]`), `?` 아이템 줍기(등장 순서대로 `L.items[n]`), `*` 보석, `a`/`b`/`c` 열쇠, `A`/`B`/`C` 잠긴 문, `L` 숨는 덤불, `u v w x y z m n q r` 경찰 순찰 지점.
   - `TASKS` 미니게임: `wire`(전선 잇기), `num`(숫자), `switch`, `dig`, `match`, `timing`, `count`, `catch`.
@@ -83,7 +83,7 @@
 ### 필수 기술 기준 (공통)
 - **단일 오리진 / 오프라인 우선**: 외부 CDN 금지, 상대 경로 `./`만 사용.
 - **모바일/태블릿**: 폰 세로 `390×844`, 갤럭시 탭 가로 `1280×800` 양쪽에서 잘리지 않게. 하단 HUD/버튼에 `env(safe-area-inset-bottom)`(`--sab`/`--sat`), 터치 타겟 최소 44px, `touch-action:none` 캔버스 위에서도 버튼이 잘 눌리게.
-- **PWA 패키지 필수 파일**: `index.html`, `manifest.webmanifest`, `sw.js`(HTML network-first, 자산 stale-while-revalidate), 아이콘, `.nojekyll`. HTML이 바뀌면 `sw.js` `CACHE_NAME`을 올린다(예: `police-thief-v2-3` → `police-thief-v2-4`).
+- **PWA 패키지 필수 파일**: `index.html`, `manifest.webmanifest`, `sw.js`(HTML network-first, 자산 stale-while-revalidate), 아이콘, `.nojekyll`. HTML이 바뀌면 `sw.js` `CACHE_NAME`을 올린다(예: `police-thief-v2-5` → `police-thief-v2-6`).
 
 ---
 
