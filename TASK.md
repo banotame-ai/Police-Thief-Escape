@@ -4,6 +4,7 @@
 대상 저장소: `banotame-ai/Police-Thief-Escape` (루트 `index.html` 단일 파일 앱, 배포 https://banotame-ai.github.io/Police-Thief-Escape/)
 이전 발주: `TASK-002-done.md` (TASK 002 — 감옥 탈출 13~18단계·완주 연출·서비스워커 오프라인 강화, 완료·머지됨)
 기획 원문: `work/Police-Thief-Escape-ideas.md` (클로드 기획안) — 아래 세부 스펙은 원문의 **T0 · 안1 바나나 · 안9 표정·음악 · 안5 스티커북 · 안2 무궁화**를 **18단계(TASK 002 완료) 기준으로 조정**한 것이다. 원문과 이 발주서가 다르면 이 발주서가 우선한다.
+추가 발주(T5): 📣 **호루라기 멀티터치 즉시 반응 + 🕹️ 축구게임형 원형 가상 조이스틱** — T0~T4와 함께 진행한다. 세부 스펙은 맨 아래 **T5** 섹션 참고(조작 입력만 고치며 규칙·수치·맵·저장은 그대로).
 
 ---
 
@@ -265,6 +266,62 @@
 
 ---
 
+## T5. 📣 호루라기 멀티터치 즉시 반응 + 🕹️ 축구게임형 원형 가상 조이스틱 (0.5~1일 · 조작 버그 수정 + 조작감)
+
+**목표:** 아들이 **도둑 잡기(내가 경찰)**를 할 때 왼손 엄지로 이동 패드를 누른 채 오른손으로 호루라기를 누르면 잘 안 눌리던 문제를 고치고, 4방향 화살표 버튼 패드를 **축구 게임처럼 손가락을 밀면 둥근 노브가 따라오는 원형 가상 조이스틱(아날로그 스틱 느낌)**으로 바꾼다. **새 기능이 아니라 입력(조작)만 고친다** — 게임 규칙·수치·맵·경찰 AI·`whistle()` 본문·`G.wcd` 8초 쿨타임·`G.boost`·저장(`SAVE`·`ext`)은 한 글자도 바꾸지 않는다. T0~T4 구현과 함께 이번 TASK 003에 포함해 작업한다.
+
+### 기준 코드 (지금 main `index.html` 실측 — T0~T4 작업 후에는 줄 번호가 달라지므로 **id·함수 이름**으로 찾는다)
+- `$('act').onclick = …` (현재 1183행): `click`은 손을 **뗄 때** 나는 이벤트라, 다른 손가락으로 `#pad`를 누른 채(멀티터치)이거나 손가락이 조금 밀리면 브라우저가 click을 지연하거나 누락한다.
+- `updateHUD` (1017행): 도둑 잡기에서 0.4초마다(내부 `updateHUD()` 호출 시마다) `$('act').textContent = al`로 버튼 **텍스트 노드를 통째로 갈아 끼운다**(`📣 ${Math.ceil(G.wcd)}초` / `📣 호루라기`). `startLevel` 816행도 `$('act').textContent = G.hunt?'📣 호루라기':'✋ 하기'`로 통째 교체 → 터치 입력과 충돌할 수 있다.
+- 키보드 `Space` (1201행): `$('act').click()` 호출 — click 핸들러를 없애면 Space도 같이 죽으므로 반드시 새 실행 함수를 부르게 고친다.
+- `#pad` (272~275행 `<button id="pU/pL/pR/pD">`, 124~128행 CSS, 1186~1196행 `PADB`·`clearPad()`·`padShow()`·`setDir()`·`dirAt(e)`): 패드 전체가 터치 영역이고 손가락 방향(각도)으로 `setDir(d, d2)` → `input.dir / input.dir2`를 채운다. `pickStep()`의 대각선 보조·코너 슬립·되돌아서기(6세 조작 보정)와 `stepPlayer()`는 그대로 이 입력을 쓴다.
+- `clearPad()` 호출처: `die()`(983)·`mazeCaught()`(932)·`openTask()`(1108)·`blur`(1203). `padShow()`는 `setDir()` 안에서만 호출.
+
+### 1. 호루라기 버튼(`#act`) — 누르는 순간 즉시 실행 (멀티터치에서도 100%)
+1. **`actPress()` 하나로 통합, `pointerdown`으로 발동**
+   - 기존 1183행 핸들러 본문을 그대로 옮긴 함수:
+     ```js
+     function actPress(){ if(!G||G.state!=='play')return; if(G.hunt){whistle();return;} const s=stationHere(); if(s)openTask(s); else toast('미션 기계 위에서 눌러요'); }
+     ```
+   - `#act`에는 **`pointerdown` 핸들러만** 단다: `$('act').addEventListener('pointerdown', e=>{ if(e.pointerType==='mouse'&&e.button!==0)return; e.preventDefault(); actPress(); });` — 누르는 즉시(같은 프레임) 발화하고, 손가락마다 고유한 `pointerId`라 다른 손가락(조이스틱)과 완전히 독립이다. **기존 `onclick` 핸들러는 제거**한다(click으로 다시 부르지 않는다 — 이중 발동 금지).
+   - 키보드 `Space`의 `$('act').click()` → **`actPress()` 직접 호출**로 변경(Space 동작 유지, `e.preventDefault()` 유지).
+   - `#act` CSS: `touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;` 추가. 눌림 피드백은 `:active`(또는 `.press` 클래스)로 준다(예: `transform: translateY(3px)` — `.on`의 `pulse` 애니메이션과 겹치지 않게). `.on`(녹색 점등) 조건은 지금처럼 `G.hunt?G.wcd<=0:!!stationHere()` 유지.
+2. **버튼 내부 구조 분리 — 바뀐 글자만 갱신**
+   - HTML을 `<button id="act"><span class="act-ico">📣</span><span class="act-lbl">호루라기</span></button>` 형태로 분리(기본은 ✋ 하기). 표시 규칙: **도둑 잡기** = ico `📣`, lbl = 쿨타임 중 `${Math.ceil(G.wcd)}초` 아니면 `호루라기`(화면상 지금처럼 📣 아이콘 + 글자); **일반 단계·미로** = ico `✋`, lbl `하기`.
+   - 갱신은 헬퍼 하나(예: `setActFace()`)로: 쿨타임 숫자(`act-lbl.textContent`)만 **이전 값과 다를 때** 바꾼다(같으면 DOM 대입조차 하지 않음 — 기존 `if($('act').textContent!==al)`처럼 비교). **버튼을 통째로 다시 그리거나 `innerHTML`·`textContent` 교체 금지**(스팬 노드 유지). `startLevel` 816행과 `updateHUD` 1017행의 `$('act').textContent=…`를 모두 이 헬퍼로 교체한다.
+   - `.act-ico`·`.act-lbl` 정렬: `display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05` 등으로 아이콘 크게 + 라벨 `white-space:nowrap`, 쿨타임 숫자(`6초`)가 잘리지 않게.
+   - 완료 기준: `#act` 안의 `.act-lbl`이 쿨타임 동안 1초에 한 번(숫자가 바뀔 때)만 바뀌고, `.act-ico` 노드는 유지(교체 0).
+3. **터치 영역 확대(모든 모드 공통):** 기존 112×76px에서 넉넉하게 — **한 축 이상 ≥ 76px**(권장: 높이 84px 이상, `min-width:112px` 유지 또는 지름 92px 내외의 **원형 버튼**, 어느 쪽이든 터치 영역은 가로·세로 모두 ≥76px). 도둑 잡기·일반 단계의 `#act` 모두 같은 크기·스타일, 기존 `#hud.hunt #act{font-size:18px;padding:0 4px}` 같은 축소 규칙은 새 구조에 맞게 정리. 폰 390×844·태블릿 1024×768 가로에서 `#right`(도구 줄 + `#act`)가 화면 밖으로 잘리거나 다른 HUD와 겹치지 않게.
+
+완료 기준(1): 도둑 잡기에서 왼손 조이스틱을 `pointerdown`으로 잡은 **채로** 오른손으로 `#act`를 `pointerdown` → 즉시 `whistle()` 발동(`G.wcd===8`, `G.boost===1.4`, 토스트), 쿨타임 중 다시 누르면 `📣 N초 뒤에 다시 불 수 있어요` 토스트·`G.wcd` 불변, Space 키 동작 유지, click 핸들러 제거로 중복 발동 0. 버튼 터치 영역 ≥76×76px.
+
+### 2. 🕹️ 원형 가상 조이스틱 (축구 게임형)
+1. **DOM/CSS 교체:** `#pad` 안의 `#pU/#pL/#pR/#pD` 버튼 4개와 관련 CSS(`#pad button`, `#pU…`, `.h`, `#pad::after` 가운데 점)를 지우고
+   ```html
+   <div id="pad"><div id="stick"></div></div>
+   ```
+   로 바꾼다. `#pad`는 그대로 원형 베이스(186px, `left:10px;bottom:calc(14px + var(--sab))`, `touch-action:none`, 기존 radial 배경 유지 또는 테두리 링 한 겹 추가). `#stick`은 가운데 놓인 원형 노브(약 76~84px, 흰 바탕+검은 테두리+그림자, 가운데 점/작은 이모지)로 `pointer-events:none`. 노브는 `transform: translate(dx,dy)`로 손가락을 따라 **베이스 반지름 − 노브 반지름**까지 움직인다. `#pad`가 이미지를 가리지 않게 `z-index`·터치 순서는 기존과 동일.
+2. **포인터 처리 — 조이스틱·`#act` 완벽 분리:** `#pad`의 `pointerdown`에서 그 `pointerId`만 `padPid`로 잡고 `try{pad.setPointerCapture(pid)}catch(_){}`. `pointermove`/`pointerup`/`pointercancel`/`lostpointercapture`는 **`e.pointerId!==padPid`면 무시**. `#act`는 `#pad`가 아닌 형제(`#right`)에서 자기 `pointerdown`을 받으므로 두 손가락이 서로를 뺏지 않는다 — 조이스틱을 잡은 손가락이 `#pad` 밖으로 밀려도 포인터 캡처 덕에 계속 추적하고, 오른손 `#act` 연타는 `padPid`·`input.dir`·노브 위치를 건드리지 않는다. `#pad` `pointerdown`은 `e.preventDefault()`로 스크롤·길게 눌러 메뉴·선택을 막는다.
+3. **벡터·방향 계산(기존 `setDir(d,d2)` 그대로 재사용):**
+   - 기준: `#pad`의 `getBoundingClientRect()` 중심 `(cx,cy)`, 반지름 `r=width/2`. 손가락 `dx=e.clientX−cx, dy=e.clientY−cy`, `dist=Math.hypot(dx,dy)`.
+   - **데드존 = 반지름의 14~18%(0.15 권장):** `dist < r*0.15`면 방향 없음 → `setDir(null,null)`(노브는 손가락 쪽으로 살짝만 따라와도 됨).
+   - **노브 위치:** `k=Math.min(1,dist/r)`, `maxMove = r − knobRadius(≈ 0.42~0.46·r)`, `(dx,dy)`를 `dist`로 나눠 `min(dist,maxMove)`만큼 이동해 `#stick.style.transform = `translate(${x}px,${y}px)``. 손가락이 베이스 밖으로 나가도 **각도는 유지**, 노브는 가장자리에 머문다.
+   - **8방향:** `angle=Math.atan2(dy,dx)`. 주 방향 = 큰 축(`|dx|>=|dy|` → `r`/`l`, 아니면 `d`/`u`), 보조 방향 = `Math.min(|dx|,|dy|)/Math.max(|dx|,|dy|) >= Math.tan(Math.PI/8)(≈0.414)`일 때만 작은 축 방향(대각선). 항상 `setDir(주, 보조|undefined)`를 호출 → `input.dir`/`input.dir2`, `input.buf`(0.35초 톡 기억), `pickStep()`의 대각선 보조·코너 슬립·반대 방향 되돌아서기, `stepPlayer()`를 **한 글자도 바꾸지 않고** 그대로 쓴다. `input.dir` 값은 `'u','d','l','r'` 그대로.
+   - **릴리스·취소:** `pointerup`/`pointercancel`/`lostpointercapture`에서 `padPid=null`, `input.dir2=null`, 키보드 키가 눌려 있으면(`held.length>0`) `keyDir()`로 키보드 방향을 복원하고 아니면 `input.dir=null`. 노브는 **중심으로 부드럽게 복귀**(CSS `#stick{transition:transform .12s ease-out}`, 드래그 중에는 `.drag` 클래스로 transition 해제하거나 JS 보간 — 어느 쪽이든 0.15초 안에 중앙 복귀). `blur` 리스너도 동일하게 정리.
+   - **기존 호출 정리:** `PADB`·`padShow()`는 제거(또는 빈 함수)하고 `setDir`에서 호출을 뺀다. **`clearPad()`는 이름 유지** — "노브 중앙 복귀 + `padPid=null`(및 `input.dir2=null`)" 함수로 새로 쓴다. `die()`·`mazeCaught()`·`openTask()`·`blur`가 `input.dir=null; clearPad();`로 부르므로 그 호출처들은 손대지 않아도 된다(노브가 남아 있지 않게).
+   - 키보드 `KEYMAP`·`held`·`keyDir()`·`Space`(→`actPress()`)는 그대로 동작. `setDir` 안의 `padShow()` 호출만 제거.
+4. **보이는 느낌:** 베이스 옅은 링/그라데이션, 누르면 노브 살짝 커짐 + 베이스 밝아짐 정도의 절제된 피드백. `@media (orientation:landscape) and (max-height:520px)`의 `scale(.8)` 규칙 유지. 390×844 폰·1024×768 태블릿 가로에서 `#pad`가 화면 밖으로 잘리거나 `#right`(도구 줄·호루라기)·HUD와 겹치지 않게. 모든 모드(일반·미로·도둑 잡기·무궁화)에서 같은 조이스틱이 보이고 동작한다(무궁화의 `p.moving` 정지 판정·아빠가 술래 버튼과 충돌 없음).
+
+완료 기준(2): 조이스틱 `pointerdown`→`pointermove`로 위/아래/왼쪽/오른쪽·4대각선 각각 → `#stick` transform이 그 방향(각 방향 성분 부호·최대 반경 이내)으로 이동, 캐릭터가 그 방향으로 이동(`input.dir`·`input.dir2` + 실제 좌표 변화), 데드존 안에서는 정지, 릴리스/`pointercancel`/`lostpointercapture` → `input.dir===null`·노브 중심 복귀. 조이스틱을 잡은 채 `#act` `pointerdown` → 캐릭터는 계속 이동 + 호루라기 즉시 발동. 벽·코너에서 끼임 없이 기존 코너 슬립·대각선 보조 동작, 키보드 이동·Space 정상.
+
+### 3. 검증 추가 항목 (아래 `검증` 체크리스트에 **더해서**)
+- **멀티터치 시뮬레이션(Playwright):** 조이스틱에 `pointerdown`(pointerId 1)+`pointermove` 유지 상태에서 `#act`에 `pointerdown`(pointerId 2) → `whistle()` 즉시 발동·`G.wcd>0`(8) 확인, 이어서 조이스틱 `input.dir` 유지·캐릭터 계속 이동·노브 위치 유지. 쿨타임 중 `#act` 재입력 → `G.wcd` 불변·안내 토스트. Space 키 1회 → `G.wcd===8`(발동 시).
+- **조이스틱 4방/대각선 드래그:** 각 방향 노브 위치 이동 + `input.dir/dir2` + 캐릭터 좌표 이동, 릴리스 시 노브 중앙 복귀·`input.dir===null`, 데드존 정지, 베이스 밖으로 나가도 각도 유지·노브 최대 반경 클램프.
+- **스크린샷:** 도둑 잡기 화면에서 **원형 조이스틱과 호루라기 버튼이 함께 보이는** 폰 390×844 · 태블릿 1024×768 가로 컷(기본 / 조이스틱 누른 상태(노브 이동) / 호루라기 쿨타임 숫자 표시), 가로 스크롤 0·겹침 0.
+- **회귀:** 일반 단계 `✋ 하기`(미션 기계)·미로·도둑 잡기에서 `#act` 표시·동작, `whistle()` 본문·`G.wcd` 8초·`G.boost`·도둑 멈춤(`freeze`) 수치 불변, `window.__game` 기존 이름(특히 `input`·`STAT`) 유지, `sw.js` `CACHE_NAME==='police-thief-v2-6'` 유지.
+
+---
+
 ### 검증 (필수 — CLAUDE.md §5 절차 그대로, `REPORT.md`에 실측값 표로)
 
 `tests/verify-task003.js`(Playwright)를 새로 만들어 아래를 자동 점검하고, `tests/check-maps.js`는 기존 그대로 통과시킨다.
@@ -280,6 +337,9 @@
 - [ ] **서비스워커 오프라인 유지**: `CACHE_NAME === 'police-thief-v2-6'`, 프리캐시 7항목 저장, `cache.addAll` 미사용. 하위 경로 `/Police-Thief-Escape/` 로컬 서버 + 새 컨텍스트 + `set_offline`으로 **S1**(온라인 1회 → 오프라인 루트: 200 `text/html`, 앱 화면·에러 0), **S2**(오프라인 `?test=1`: 앱 화면), **S3b**(캐시 전부 비움 → 오프라인 루트: `text/html` 밝은 HTML 카드 `🔄 다시 시도` 버튼) 통과. (S3a `index.html` 삭제 폴백은 유지 확인.)
 - [ ] **스크린샷 목록**(저장소 밖 폴더, 커밋 금지; REPORT에 경로): 폰·태블릿 로비(새 버튼 2개) / 스티커북(일부 획득·전부 획득, 폰 4열·태블릿 6열) / 바나나 설치·경찰 미끄러짐·복귀 / 표정 말풍선 8종 / 승리 춤(2프레임) / 놀이터 메뉴 / 무궁화: 구호·예고 ❗·돌아봄·걸림 후퇴·깃발 승리·아빠가 술래 버튼 / 저장 백업 모달 / SW S1·S2·S3b / 각 화면 크기별 가로 스크롤 0 확인.
 - [ ] **회귀**: 1·18단계 시작·클리어(완주 연출 유지), 도둑 잡기 3종·미로 3종 시작, 상점 구매·장착, 기존 도구 4종 사용, `📲 앱 설치` 흐름 유지.
+- [ ] **(T5) 호루라기 멀티터치**: 조이스틱 `pointerdown`+`pointermove` 유지 상태에서 `#act` `pointerdown` → `whistle()` 즉시 발동·`G.wcd>0`, 캐릭터·조이스틱 상태 유지, click 중복 발동 0, Space 유지, `#act` 터치 영역 ≥76px, 버튼 내부는 쿨타임 숫자만 갱신.
+- [ ] **(T5) 원형 조이스틱**: 4방·4대각선 드래그 시 노브 위치 이동 + 캐릭터 이동 + `input.dir/dir2`, 데드존 정지, 릴리스/`pointercancel`/`lostpointercapture` 시 중앙 복귀·`input.dir===null`, 코너 슬립·대각선 보조·키보드 유지, 모든 모드에서 동작.
+- [ ] **(T5) 스크린샷**: 도둑 잡기 화면에서 원형 조이스틱과 호루라기 버튼이 함께 보이는 폰 390×844·태블릿 1024×768 가로 컷(기본/누른 상태/쿨타임 숫자), 겹침·잘림 0.
 - 결과는 `REPORT.md`에 `항목 | 결과 | 실측 근거` 표로, `PROPOSALS.md` 갱신, `CLAUDE.md`의 단계 수·도구 5종·`ext` 구조·새 모드/버튼·`__game` 목록·캐시 버전(`police-thief-v2-6`)을 맞춰 적는다.
 
 ### Git · 보고
