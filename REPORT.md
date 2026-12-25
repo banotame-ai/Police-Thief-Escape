@@ -1,99 +1,72 @@
-# REPORT.md — TASK 003 결과 보고
+# REPORT.md — TASK 004: 기본 조작을 ✥ 십자 방향키(D-pad)로 교체 + 🕹️ 원형 조이스틱은 옵션 (SW v2-7)
+
+브랜치 `claude/task-5fc9667` · 기준 커밋 `6b84c85`(TASK 003+T5 머지) · TASK.md 커밋 `5fc9667`
 
 ## 1. 요약
-- **T0~T5 전부 구현·검증 완료.** 새 데이터는 `policeThiefEscape_v2` 안 `ext` 키 하나에만 담았고, 기존 12개 필드·18단계 `/*LEVELS*/` 블록(TASK 002 머지 커밋 `d5b6122`와 한 글자도 같음)·경찰 수치·도구 4종·스킨 6종은 그대로예요.
-- 🍌 바나나(30코인, 설치형, 경찰 3초 넘어짐) · 😜 표정 말풍선 8종 + 🎵 WebAudio BGM 3패턴 + 승리 3초 춤 · 📒 스티커북 24장(마일스톤 +50×4) · 🎡 놀이터 → 🌺 무궁화(경찰/아빠 술래) · 📣 `pointerdown` 즉시 호루라기 + 🕹️ 원형 가상 조이스틱.
-- `tests/verify-task003.js`(Playwright) **108개 점검 전부 통과(PASS 108 / FAIL 0)**, 모든 컨텍스트 `console.error` 0 · `pageerror` 0. `node tests/check-maps.js` → `ALL MAPS OK (18)`.
-- `sw.js`는 `CACHE_NAME = 'police-thief-v2-6'` 한 줄만 바꿈(나머지 TASK 002 로직과 바이트 단위로 같음, 스크립트로 확인).
+- 왼쪽 아래 조작 영역 `#pad`(id 유지)에 **십자 방향키 `#dpad`**(▲◀▶▼ 버튼 4개, 62×62px·간격 4px → 194×194px)를 기본 조작으로 넣었습니다. 기존 원형 조이스틱 `#stick`은 그대로 두고 **스틱 모드에서만** 보여요.
+- 방향키는 손가락(`pointerId`)마다 방향 집합을 따로 관리하는 `DPAD`를 씁니다(버튼별 포인터 캡처, 끌면 방향 다시 판정, 안쪽 모서리 = 대각선). 결과는 **기존 `setDir(주, 보조)`로만** 넘겨서 `pickStep`/`stepPlayer` 이동 판정은 한 글자도 바꾸지 않았어요.
+- `❓ 놀이 방법`에 `#padTgl`(`🎮 조작: ✥ 방향키` ↔ `🎮 조작: 🕹️ 조이스틱`)을 추가했고, `SAVE.ext.opt.pad`(`'dpad'` 기본 | `'stick'`)에 저장합니다. 옛 저장이나 잘못된 값은 `'dpad'`로 정리돼요.
+- `sw.js`는 `CACHE_NAME`만 `police-thief-v2-7`로 올렸습니다. TASK 1~6항목을 모두 끝냈고, 새 `tests/verify-task004.js`가 **PASS 54/54**입니다.
 
 ## 2. 요청 대응표
 | TASK.md 항목 | 결과 | 상태 |
 |---|---|---|
-| T0-1 `SAVE.ext` (v·stk·cnt·mg·opt) + 형 검사 + `inv.banana` 기본 0 (원본에 banana가 있었는지 병합 **전에** 기억) | `normExt()`, `loadSave()`의 `hadBanana` | 완료 |
-| T0-2 1회성 마이그레이션 `ext.v<1` (무료 바나나·소급 스티커·로비 토스트 1번·멱등) | `loadSave()` 안에서만, `retroN` → 로비 토스트 | 완료 |
-| T0-3 옛 저장 3종 fixture 호환 | v1 키 2장 / v2 초반 3장 / v2 전부 13장(+100코인) — 기존 필드 불변, 2회 새로고침 중복 0 | 완료 |
-| T0-4 저장 백업(놀이 방법 맨 아래 💾, 복사·불러오기, 검증 실패 시 무변경, `ask()` 확인) + `exportSave`/`importSave` | `openBackup()`·`validSave()` | 완료 |
-| T0-5 회귀 기준 문서화(LEVELS 블록 비교, check-maps) | `verify-task003.js` 0번 섹션 | 완료 |
-| T1-1 `ITEMS.banana`(t 없음)·`SHOP_TOOL_PRICES.banana=30`·상점 4번째·HUD `it_banana`(2행 3열) | 완료 | 완료 |
-| T1-2 `useItem` 별도 `banana` 분기(도둑 잡기 차단·copPass·맵에 1개·차감·효과음·burst) | 완료 | 완료 |
-| T1-3 `c.slip` — `copMove()` 한 곳에서 도착 순간 발동, 3초 시야/사격/발소리/meter 0, 미로 잡힘 제외, 90°×4 회전, 800→200Hz 하강음 | `bananaAt`/`slipCop`/`slipTick`, `SFX.fall` | 완료 |
-| T1-4 18단계+미로 3종 사용, 미로에서 도구 줄 보이기, 도둑 잡기 숨김·차단, 이어하기 미저장 | CSS `#hud.hunt #items` 숨김으로 변경 | 완료 |
-| T1-5 첫 만남 반짝임 + 시작 토스트 | `.it.glow`, startLevel 2.3초 뒤 토스트 | 완료 |
-| T2-1 표정 말풍선(경찰 💤❓😠😋😵 / 도둑 😱🤫😆), 1.2초(마지막 0.4초 흐려짐), 캐릭터당 1개, 기존 😋/🤤 일원화 | `cBub`/`pBub`/`drawBub` | 완료 |
-| T2-2 BGM 3패턴(90/150/120bpm, 8박, 0.2초 선예약), 모드별 전환 규칙, 음소거·음악만 끄기·로비·숨김 정지·모달 덕킹 40%, `__game.BGM` 훅 | `BGM` 모듈, 놀이 방법 `🎵 음악` 버튼 | 완료 |
-| T2-3 탈출 3초 춤(좌우 뒤집기+튕김)+색종이, 모달 떠도 그림 | `startDance`/`danceTick`. 무궁화 승리에도 적용 | 완료 |
-| T2-4 실패 문구 유지 + `DEAD_MSG` 상수 | 문구 그대로 | 완료 |
-| T3-1 `STICKERS` 24개(표의 id 그대로) | 완료 | 완료 |
-| T3-2 `grantSticker` 단일 경로·마일스톤 6/12/18/24 +50·알림 큐(1.5초, 0.5초 간격, pointer-events:none, z 70)·소급 | 완료 | 완료 |
-| T3-3 로비 📒 버튼(N/24)·스티커북 모달(폰 4열/태블릿 6열, 회색 미획득, 탭 확대) | 완료 | 완료 |
-| T3-4 첫 만남 연출(첫 스티커 크게, 버튼 반짝임) | 완료 | 완료 |
-| T4-1 로비 🎡 놀이터(`tPlay`)·메뉴(그림 안내·최고 기록·🤖/👨 버튼 56px+·첫 안내) | 완료 | 완료 |
-| T4-2 `MUGUNGHWA` 22×7(LEVELS 밖), `startLevel(-1,null,MUGUNGHWA)`, `win()` 맨 앞 `mugWin()`, 전용 `drawMug`, 한 화면 표시 | 완료 | 완료 |
-| T4-3 구호 1.5~4초(한 자씩·계단 음)→예고 0.4초(❗·소리 끊김)→돌아봄 1.2초, 유예 0.25초, 걸림 시 하트 불변·3칸 후퇴·1초 무적, streak≥3이면 구호 연장 | `mugTick`/`mugCatch` | 완료 |
-| T4-4 아빠가 술래(👀 버튼 → 0.4초 예고 → 최대 1.5초, 다시 누르면 일찍 끝 → 1초 대기) | `#mugLook`·`mugPress` | 완료 |
-| T4-5 별/코인(3별 20·2별 15·1별 10, 첫 보너스 없음)·`ext.mg` 저장·승리 모달 3버튼 | 완료 | 완료 |
-| T5-1 `actPress()` + `#act` `pointerdown`만(onclick 제거), Space → `actPress()`, 스팬 분리·`setActFace()`, 터치 영역 120×86 | 완료 | 완료 |
-| T5-2 원형 조이스틱(`#pad > #stick`, pointerId 캡처, 데드존 15%, 8방향 tan22.5°, 클램프, 릴리스/취소 중앙 복귀, `clearPad()` 재작성) | 완료 | 완료 |
-| T5-3 멀티터치·4방/대각선·스크린샷 검증 | CDP 실제 2손가락 터치 포함 | 완료 |
-| CLAUDE.md 갱신(단계 수·도구 5종·ext·새 모드/버튼·`__game` 목록·캐시 v2-6) | 완료 | 완료 |
-
-### 내가 정한 것 (발주서에 없던 세부 결정)
-- **승리 모달 1.1초 지연**: 폰에서 모달이 화면 가운데 도둑을 가려 춤이 안 보여서, `G.state='win'`·저장·코인은 바로 처리하고 **모달만 1.1초 뒤** 열어요(춤 3초는 모달 뒤에서도 계속).
-- **호루라기 카운트(f_whistle20)**: T5가 `whistle()` 본문 불변을 요구해서 본문은 그대로 두고, `actPress()`에서 쿨타임이 새로 시작될 때만 +1 해요. (`__game.whistle()`을 직접 부르면 세지 않아요.)
-- **미끄러짐 😵**: 첫 1.2초는 말풍선, 그 뒤 남은 시간은 머리 위 맨 이모지 — 동시에 하나만 보여요.
-- **무궁화 BGM**: 구호 중에만 살금살금, 예고·돌아봄 때는 꺼서 "소리 끊김"이 들리게 했어요. 승리·쓰러짐 상태에서도 BGM을 끄고 효과음만 들려요.
-- **무궁화 타일 크기**: 발주 식 + 위·아래 HUD 여백 조건을 더함 → 폰 17px · 1024×768 46px · 1280×800 55px. 걸리면 조이스틱 입력도 끊어서 손을 다시 대야 움직여요(미로에서 잡힐 때와 같음).
-- **함께 고친 잠재 버그**: 미로에서 도넛이 끝난 경찰이 `home` 상태로 멈추던 문제(이전에는 미로에서 도구 줄이 숨겨져 드러나지 않음) → 미로면 `roam`으로 복귀. 무궁화에서 💾 저장 차단(`lv:-1` 이어하기 깨짐 방지), ↩️는 홈으로.
+| 1-1 DOM: `#pad` 유지, `#dpad[role=group][aria-label=방향키]` 안에 `#dU/#dL/#dR/#dD`(`data-dir`, `type=button`) 3×3 십자 배치, 가운데 장식 점, `#stick` 유지·스틱 모드에서만 표시, `#pad.dpad`/`#pad.stick` | 원형 베이스·`::before` 점선 링·`.on` 배경을 모두 `#pad.stick`에만 적용. 첫 화면 깜빡임이 없도록 HTML 초기 클래스는 `dpad` | 완료 |
+| 1-2 크기·모양 | 62×62, 간격 4px, 반투명 `rgba(22,26,38,.62)` + 4px 검은 테두리 + 3px 흰 링, 흰 글리프 30px(▲▼◀▶에 `U+FE0E` 붙여 이모지로 바뀌지 않게), `.press` = scale(1.08)·`#ffd23f` 바탕·검은 화살표, `vibrate(8)`(try/catch), touch-action/user-select/callout/tap-highlight 차단, pointerdown `preventDefault` | 완료 |
+| 1-2 390px 폰 실측 | 방향키 오른쪽 끝 204px, 도구 줄 왼쪽 끝 210px → **여유 6px, 겹침 0**. 좁은 가로(844×390)에서는 기존 scale(.8) 규칙이 그대로 적용돼 버튼 **49.6px** | 완료 |
+| 1-3 입력: pointerId별 `DPAD.ptrs` Map, 캡처, move 재판정(확장 `간격/2+4 = 6px`), 합집합 → 주(가장 최근)/보조(직각), 반대 두 방향은 나중 것만, 3개 이상은 마지막 직각 2개 | `dpadHit`/`dpadSet`/`dpadApply`. 순서 규칙은 키보드 `keyDir()`과 같은 방식 | 완료 |
+| 1-3 해제: up/cancel/lostpointercapture, 캡처가 없을 때만 pointerleave, blur·visibilitychange(hidden) 전체 해제, 끝나면 `held.length?keyDir():null` | 완료 | 완료 |
+| 1-3 `clearPad()` 확장(이름·호출처 유지), `applyPadMode()`(startLevel·전환·불러오기·초기화 때 적용), 십자 모드에서는 조이스틱 IIFE 가드(`PAD.pid` 안 잡힘) | `importSave` 성공 뒤에도 `applyPadMode()` 호출 | 완료 |
+| 1-3 스틱 모드 = T5 조이스틱 그대로 | `PAD={pid,dead:.15,knob:.44}`·`stickTo`·`at()` 그대로. TASK 003 T4/T5 테스트 전부 통과(아래 검증 참고) | 완료 |
+| 1-4 토글 `#padTgl`(놀이 방법, `btn()` 헬퍼, ≥44px), `extDefaults` `pad:'dpad'`, `normExt` 정리, 저장·라벨·즉시 반영, HUD에는 토글 없음, 안내 첫 줄 변경 | 첫 줄: `🕹️ 화살표 방향키로 움직여요. (조이스틱은 여기서 바꿀 수 있어요)` | 완료 |
+| 1-5 `window.__game`: 기존 이름 유지 + `DPAD, setPadMode, getPadMode, applyPadMode` | `setPadMode`는 `'dpad'|'stick'`이 아닌 값을 무시 | 완료 |
+| 1-6 모드별 화면(일반 단계·미로·도둑 잡기·무궁화·아빠가 술래) | 모두 방향키가 보이고 동작함, 겹침·잘림 0 | 완료 |
+| 검증 `tests/verify-task004.js` 새로 작성, `verify-task003.js` 수정 안 함 | 아래 표 | 완료 |
+| SW `CACHE_NAME = 'police-thief-v2-7'`만 변경 | 기준 `sw.js` 대비 바뀐 줄이 이 한 줄뿐임을 확인 | 완료 |
+| CLAUDE.md 입력 설명·`ext.opt`·`__game` 목록·캐시 버전 갱신 | 완료 | 완료 |
 
 ## 3. 검증 표 (실측)
-실행: `node tests/verify-task003.js D:\pickle-junior\_qa\shots\pte-task003` (로컬 http 서버, 하위 경로 `/Police-Thief-Escape/`, Chromium `--autoplay-policy=no-user-gesture-required`) · `node tests/check-maps.js`
-결과: **PASS 108 / FAIL 0**, 로그 `D:\pickle-junior\_qa\shots\pte-task003-log.txt`, 수치 `…\pte-task003\report.json`
+실행 명령:
+- `node tests/check-maps.js` → `ALL MAPS OK (18)`
+- `node tests/verify-task004.js ../_qa/shots/pte-task004` → **PASS 54 / FAIL 0**
+- `node tests/verify-task003.js ../_qa/shots/pte-task004-reg003` (회귀, 기본 방향키 상태) → PASS 94 / FAIL 14 — 실패 원인은 아래 회귀 행에 정리
+- 기본값만 임시로 `'stick'`으로 바꾼 사본으로 `verify-task003.js` 실행(스틱 모드 회귀) → **PASS 104 / FAIL 4**(실패 4건은 모두 캐시 이름 v2-6 고정 문제). 실행 뒤 원본 `index.html`로 복원했고 diff로 확인함
 
 | 항목 | 결과 | 실측 근거 |
 |---|---|---|
-| 문법·기준선 | ✅ | 스크립트 3개 구문 오류 0, `ALL MAPS OK (18)`, LEVELS 블록 == `d5b6122`, `whistle()` 4줄 == 기준, sw.js는 CACHE_NAME만 다름 |
-| 옛 저장 3종 | ✅ | ① v1 키: 스티커 2장·코인 90 그대로 / ② 3장·120 / ③ 13장·`_r6,_r12`·5000→5100. 세 경우 모두 기존 필드 불변(코인은 소급 마일스톤만큼만 증가)·바나나 1·토스트 "📒 새 스티커 N장이 붙었어요!"·새로고침 2회 + `loadSave()` 재호출에도 중복 0 |
-| 저장 백업 | ✅ | export == localStorage. 빈 저장에 import → 코인·별·스킨·도구·ext 10개 필드 동일. 잘못된 입력 6종 거부·무변경. UI 붙여넣기 → ask → 적용(4321) |
-| T1 바나나 | ✅ | 상점 🍌🪙30 구매 → 바나나 1→2·코인 100→70. 순찰 경찰이 1.8초 뒤 도착 → slip 3.00초, 그동안 바로 앞 도둑에 대해 sees 0·총알 0·meter 0·이동 0, 회전 프레임 4종 → `walk` 복귀. 미로: 미끄러진 경찰에 닿아도 잡힘 0 → `roam`. 도둑 잡기: false·차감 0. snapshot 키는 기존 그대로 |
-| T2 표정 | ✅ | 💤❓(hear 1·2)😠😋 / 😱🤫😆 각각 발동, 수명 1.20초, 덤불→덤불은 다시 안 뜸, 캐릭터당 1개 |
-| T2 BGM | ✅ | 단계 sneak 90 → chase 150(15ms) → exit 120(16ms) → sneak(15ms). 미로·도둑 잡기 규칙 통과. 🔊 off·`ext.opt.bgm` off·모달 ducked·숨김 off/복귀·로비 off. **60초 연속**: 10초마다 notes +12~14(고르게), 예약 대기 ≤40, JS heap 10MB 유지 |
-| T2 춤 | ✅ | win() 순간 danceUntil 약 2.9초 남음·😆·색종이 16개, 모달 1.1초 뒤 열림. 실패 문구 그대로 |
-| T3 스티커 | ✅ | 하나씩 붙이면 6·12·18·24장째에 +50(총 200), 다시 붙여도 0. 24개 조건을 실제 훅으로 재현 → 24장(미니게임은 19회를 카운터로 맞추고 마지막 1회를 실제 화면 클릭으로 성공시킴). 알림 pointer-events none·z 70·G.state 그대로. 폰 4열·태블릿 6열, 칸 ≥56px, 미획득 grayscale |
-| T4 무궁화 | ✅ | 22초 실측: 구호 [2.95,1.6,2.83,2.15,2.2]초, 예고 0.40~0.417초, 돌아봄 1.20~1.217초, 가만히 있으면 걸림 0. 실시간: 예고 410ms → 돌아봄 0.267초에 조이스틱 → 0.283초에 걸림, x8→5, 하트 3, 무적 1초. 정지·덤불·유예 0.2초·무적은 안 걸림, 벽 앞은 갈 수 있는 데까지. 보상 20/15/10, `ext.mg` 새로고침 유지, stars/unlocked/fc 불변. 아빠: 4.5초 자동 진행 없음 → 예고 0.4 → 돌아봄 1.517 → 대기 1.0, 다시 누르면 0.5초에 끝 |
-| T5 호루라기 | ✅ | 조이스틱(pointerId 1) 잡은 채 #act(pointerId 2) → wcd 8·boost 1.4·토스트, dir/노브/padPid 유지, 캐릭터 계속 이동. 쿨타임 재입력 → 안내·wcd 불변. click으로는 발동 0. `.act-ico`/`.act-lbl` 노드 유지, 라벨 8초→7초→6초(변경 2회). Space → wcd 7.98. **CDP 실제 2손가락 터치**도 통과. 터치 영역 120×86 |
-| T5 조이스틱 | ✅ | 14개 각도에서 노브 방향·dir/dir2·실제 이동 모두 맞음. 데드존 정지, 베이스 밖에서도 노브 52.1px에서 멈춤, pointercancel·lostpointercapture → null·중앙. 코너 슬립·키보드 유지. 단계·미로·도둑 잡기·무궁화 모두 표시 |
-| 화면 회귀 | ✅ | 폰 390×844 · 1024×768 · 1280×800 × 13개 화면: 가로 스크롤 0, HUD 겹침·잘림 0, 새 버튼 87px, 에러 0 |
-| 기능 회귀 | ✅ | 1단계 클리어(⭐3, +80), 18단계 `🎉 완전 탈출 성공!` + 🏆 finaleFX, 도둑 잡기 3종·미로 3종, 도구 4종(6/8/10/9초), 상점 구매·장착, 수치 불변, `__game` 기존 46개 + 새 이름, 📲 설치 안내 |
-| SW 오프라인 | ✅ | S1 v2-6 캐시 + 프리캐시 7항목 → 오프라인 200 text/html, 무궁화·단계 동작. S2 `?test=1`. S3a(index 삭제 → ./ 폴백). S3b 폰·태블릿 밝은 카드 + 🔄(64px). 온라인 network-first 업데이트 반영 |
-| 콘솔 | ✅ | 모든 컨텍스트 합계 console.error 0 · pageerror 0 |
+| 문법·기준선 | ✅ | 인라인 스크립트 3개 구문 오류 0. `/*LEVELS*/` 블록(10,996자)이 `6b84c85`과 동일. LEVELS 18·ITEMS 5·SKIN_DEFS 6·TASKS 9·STICKERS 24. `whistle`·`setDir`·`OPP`·`pickStep`·`stepPlayer`·`actPress`·`#act` pointerdown·`setActFace`·`KEYMAP`·`keyDir`·keydown/up·`PAD`·`stickTo`·`COIN_BY_STAR`·`SHOP_TOOL_PRICES`·`DEAD_MSG` 소스가 기준 커밋과 같음 |
+| 저장 | ✅ | 새 저장 `opt={"bgm":true,"pad":"dpad"}`. 옛 저장(`opt:{bgm:true}`) → `pad:'dpad'` 추가, 12필드 diff 0, ext(stk·cnt·mg) 유지. `pad:'joystick?'` → `'dpad'`(bgm:false 유지) |
+| D-pad 기본 표시 | ✅ | 폰·1024 모두 `#dpad` grid, `#stick` none, `#pad` radius 0·배경 none·`::before` none. 버튼 62/62/62/62px, 간격 가로 4·세로 4px, 십자 배치, aria-label(위로/왼쪽으로/오른쪽으로/아래로)과 글리프, 30px |
+| 겹침·잘림·가로 스크롤 | ✅ | 390×844·1024×768·844×390에서 `dU/dL/dR/dD` × `items/act/mis/tb/lvname/coinHud/hp/mugLook` 겹침 0, 화면 밖 0, `scrollWidth<=innerWidth`. 폰 방향키↔도구 줄 여유 6px |
+| 4방향 이동 | ✅ | 각 버튼 pointerdown → `input.dir` u/d/l/r, `.press`(transform 적용). 0.5초 누르면 1.9칸 이동, pointerup → dir null·`.press` 0 |
+| 대각선 | ✅ | ① 두 손가락 ↑(1)+→(2) → dir `r`/dir2 `u`. →가 막힌 칸에서 보조 ↑로 진행(dy −2, `STAT.diag` +2). → 떼면 ↑ 계속. ② 한 손가락 끌기: 모서리 → `ru` 둘 다, 가운데 → 정지, → 버튼 → `r`, 바깥 → 정지. ↑+↓ → `d`만. ↑→↓ → `d` 주·`r` 보조 |
+| 실제 입력 | ✅ | 폰: CDP 실제 터치로 ↑ → 모서리(`ru`) → 가운데(null) → →(r) → ↑ 끌기 확인. 왼손을 누른 채 오른손으로 `#act`를 터치하는 순간 wcd 8, 방향 `u` 유지·계속 이동, 라벨 `7초`, 다 떼면 null. 태블릿: 실제 마우스 포인터(캡처 `true`)로 버튼 경계를 넘어 끌어도 끊기지 않음 |
+| 안전 해제 | ✅ | pointercancel·lostpointercapture·blur·visibilitychange(hidden) → dir/dir2 null·`.press` 0·포인터 0. 캡처가 없는 pointerleave는 그 손가락만 해제(남은 → 유지). 승리 춤·미션(openTask)·미로 잡힘·`clearPad()` 뒤 잔상 0 |
+| 멀티터치 + 호루라기 | ✅ | 방향키(pid 1) 누른 채 `#act`(pid 2) → wcd 8·boost 1.4·토스트, 방향·`.press` 유지, 2.28칸 계속 이동. 쿨타임 중 재입력 → wcd 그대로·`📣 8초 뒤에 다시 불 수 있어요`. click 발동 0. `#act` 120×86(폰)·124×89(1024). Space → wcd 8 |
+| 토글 | ✅ | `#padTgl` 높이 44px. 누르면 `'stick'`이 localStorage에 저장되고 라벨이 바뀌며 `#pad.stick`(186px 원형) 표시. 조이스틱 노브 52px 이동·→·↗ 대각·데드존 정지·`#act` 독립·떼면 중앙. 새로고침 후에도 stick 유지. 조이스틱을 잡은 채 모달에서 dpad로 바꿔도 dir null·`PAD.pid` null·잔상 0. dpad 모드에서 `#pad` 빈 칸을 눌러도 `PAD.pid` 안 잡힘 |
+| 키보드 | ✅ | ArrowUp/ArrowLeft/w/d → u/l/u/r, 떼면 null, Space → 호루라기, Esc 동작 |
+| SW v2-7 | ✅ | 옛 `police-thief-v2-6` 캐시를 심어 둔 상태에서 설치 → 캐시 목록이 `["police-thief-v2-7"]`만 남고 프리캐시 7항목. S1 오프라인 루트 200 `text/html`, 앱 화면, 도둑 잡기+방향키 동작(폰·1024). S2 `?test=1` 앱 화면. S3b 캐시 전부 비움 → `오프라인 상태예요` + `🔄 다시 시도` |
+| console.error / pageerror | ✅ | 모든 컨텍스트 합계 0 / 0 |
+| 회귀(verify-task003, 기본 dpad) | ✅(설명된 실패만) | 94 통과. 실패 14건: ① `CACHE_NAME v2-6`을 못 박은 정적 검사 2건과 SW S1/S3a 2건(캐시 이름 고정) ② T5 조이스틱 7건과 T4 실시간 1건, T5 코너 슬립 2건 — 기본 조작이 조이스틱이라고 전제하고 `#pad`에 직접 포인터를 보내는 테스트라, 기본값을 `'stick'`으로 바꾸면 모두 통과함(아래 행). 옛 저장 3종·바나나·표정/BGM·스티커북·무궁화(아빠 포함)·상점/스킨/도구 5종·1·18단계 클리어·📲 앱 설치·화면 회귀(390/1024/1280)는 모두 통과 |
+| 회귀(verify-task003, 스틱 모드) | ✅ | 104 통과. T4 실시간 판정, T5 멀티터치(합성+CDP), 14각도 8방향, 데드존·클램프, 코너 슬립 모두 통과. 실패 4건은 캐시 이름 고정 문제뿐 |
 
 ## 4. 변경 파일 · 커밋
-- 수정: `index.html`(T0~T5 전부), `sw.js`(CACHE_NAME v2-6), `CLAUDE.md`(구조 갱신), `PROPOSALS.md`
-- 추가: `tests/verify-task003.js`, `REPORT.md`(이 파일, 갱신)
-- 커밋: `ee05b44 TASK 003: ext 저장·바나나·표정&BGM·스티커북 24장·놀이터 무궁화(아빠가 술래)·호루라기 멀티터치+원형 조이스틱 + SW v2-6` + 이 보고서 커밋
+- 수정: `index.html`(CSS `#pad`/`#dpad`, HTML `#pad.dpad` 안의 방향키 4개, JS `DPAD`·`dpadHit/Set/Apply/Paint/Release`·`getPadMode/applyPadMode/setPadMode`, `clearPad` 확장, 조이스틱 모드 가드, `visibilitychange` 해제, `extDefaults/normExt` `pad`, `showHelp` `#padTgl`·첫 줄, `startLevel`/`importSave`에 `applyPadMode()`, `__game` 새 이름), `sw.js`(CACHE_NAME 한 줄), `CLAUDE.md`, `REPORT.md`, `PROPOSALS.md`
+- 생성: `tests/verify-task004.js`
+- 커밋: `TASK 004: 기본 조작 십자 방향키(D-pad)+조이스틱 옵션 토글·SW v2-7` (해시는 `git log -1`로 확인 — 이 파일이 같은 커밋에 들어가서 여기에는 적을 수 없어요)
 
 ## 5. 스크린샷 (저장소 밖, 커밋 안 함)
-`D:\pickle-junior\_qa\shots\pte-task003\` — 이번 실행 파일은 `t0-*`·`t1-*`~`t5-*`·`reg-*`·`sw-*` 접두어. (`01-…`~`13-…` 파일은 이전 실행이 남긴 것으로 이번 결과가 아님)
-- 로비 새 버튼 2개: `t3-lobby-new-buttons-phone`, `reg-lobby-{phone,tab1024,tab1280}`
-- 스티커북: `t3-stickerbook-partial-{phone,tab1024,tab1280}`, `t3-stickerbook-all-{tab1024,tab1280}`, `t3-stickerbook-tap-phone`, 알림 `t3-sticker-fly-phone`
-- 바나나: `t1-shop-banana-phone`, `t1-banana-placed-phone`, `t1-cop-slipping-phone`, `t1-cop-recovered-phone`, 미로 도구 줄 `t1-maze-items-phone`
-- 표정: `t2-bubbles-cops-tab`(💤❓😠😋😵+😱), `t2-bubble-thief-{hush,key}-tab` / 춤: `t2-dance-frame1-tab`, `t2-dance-frame2-tab`, `t2-dance-with-modal-tab`
-- 놀이터·무궁화: `t4-playground-menu-*`, `t4-mug-chant-*`, `t4-mug-warn-phone`, `t4-mug-look-phone`(돌아봄 시작 흰 플래시 순간), `t4-mug-caught-retreat-phone`, `t4-mug-flag-win-phone`, `t4-mug-dad-button-*`
-- 백업: `t0-help-modal-phone`, `t0-backup-modal-phone`
-- T5: `t5-hunt-basic-*`, `t5-hunt-joystick-pressed-*`, `t5-hunt-whistle-cooldown-*` (폰·1024)
-- SW: `sw-S1-offline-root`, `sw-S2-offline-query`, `sw-S3b-offline-card-{phone,tab1024}`
-- 직접 열어 확인한 것: 로비(폰·1024), 1단계 HUD(도구 2행 3열·조이스틱·✋ 하기), 바나나 미끄러짐, 표정 말풍선, 춤+색종이, 스티커북 4열, 무궁화(폰·1024, 아빠 버튼), 도둑 잡기 조이스틱+호루라기 — 겹침·잘림·검은 화면 없음.
+`D:\pickle-junior\_qa\shots\pte-task004\` — 폰(phone)·태블릿(tab1024) 각각
+① `01-hunt-default-*` ② `02-dpad-pressed-up-*`(↑ 노란 눌림) ③ `03-dpad-plus-whistle-cooldown-*`(↑ 누른 채 호루라기 `7초`) ④ `04-dpad-diagonal-*`(↑·→ 동시 눌림) ⑤ `05-level-items-*`(도구 줄 + 하기) ⑥ `06-mugunghwa-*`·`06b-mugunghwa-dad-*` ⑦ `07-help-pad-toggle-*` ⑧ `08-stick-mode-hunt-*`(원형 조이스틱 복귀) ⑨ `09-offline-v2-7-*` + `10-landscape-844x390`, `sw-S3b-offline-card`.
+직접 확인한 내용: 십자 버튼 윤곽과 화살표가 어두운 미로·밝은 식당 맵 모두에서 또렷하고, 도구 줄·하기·호루라기와 겹치지 않습니다. 참고로 `05`·`06` 폰 스크린샷에는 직전 테스트 단계(미로 잡힘)의 `잡혔다!` 배너(1.5초 뒤 자동으로 사라짐)와 스티커 알림이 함께 찍혀 있어요. 테스트 순서 때문이고 방향키 표시와는 관계없습니다.
+TASK 003 회귀 스크린샷: `D:\pickle-junior\_qa\shots\pte-task004-reg003\`, `...-reg003-stick\`
 
 ## 6. 미확인·한계
-- **실제 소리**: 헤드리스라 BGM·효과음은 들을 수 없어요. 패턴·bpm·예약 음 수·정지 상태로만 확인했어요. 음색·음량 체감은 미확인.
-- **30분 연속 재생·실기기 60fps(갤럭시 탭 S8)**: 미확인. 60초 연속 재생(끊김 없음·대기 노드 일정·heap 10MB)까지만 확인했어요.
-- **실기기 멀티터치**: CDP 터치 이벤트(Chromium)로 2손가락을 재현했고, 실제 갤럭시 탭 손가락 입력은 미확인.
-- **클립보드 복사**: 헤드리스에서는 권한 문제로 `📋 복사`의 실제 붙여넣기 결과는 미확인. 실패하면 글자 전체 선택 + 안내로 대신해요.
-- 폰 세로에서 무궁화 맵 타일이 17px(발주 기준)이라 캐릭터가 작아요 → PROPOSALS 1번.
-- `tests/verify-task002.js`는 `v2-5`를, `verify-task001.js`는 12단계를 기대해서 이제 해당 항목이 실패해요(의도된 변화). 최신 회귀 기준은 `verify-task003.js`예요.
+- **실기기(갤럭시 탭 크롬) 조작감은 미확인**이에요. 헤드리스 Chromium의 합성 PointerEvent, CDP 실제 터치, 마우스로만 확인했습니다. 진동(`navigator.vibrate(8)`)은 헤드리스에서 체감할 수 없어 호출해도 에러가 없다는 것만 확인했어요.
+- 대각선 동작은 기존 이동 모델을 그대로 따릅니다. 주 방향으로 갈 수 있으면 주 방향으로 가고, 막혔을 때 보조 방향으로 갑니다(`pickStep`, 변경 금지 항목). 그래서 열린 공간에서 ↑+→를 누르면 지그재그가 아니라 마지막에 누른 방향으로 갑니다. 조이스틱 시절과 같은 동작이에요.
+- 안쪽 모서리 대각선 구역은 확장 6px 기준으로 8×8px 정도라 한 손가락으로 끌어서 대각선을 만들기는 어렵습니다. 두 손가락으로 동시에 누르는 쪽이 주된 대각선 방법이에요(PROPOSALS 참고).
+- `tests/verify-task003.js`는 수정하지 않는다는 지시 때문에 기본 dpad 상태에서는 위 14건이 실패로 나옵니다. 앞으로 회귀 기준은 `verify-task004.js`예요.
 
-## 7. 남은 결정 사항 (한 실장)
-- **push·main 머지**: 저는 push하지 않았어요. 자동워커가 `claude/task-3753238`을 올린 뒤 검수하고 머지해 주세요.
-- **실패 문구 "물총" 변경 여부** — 보스 확정 대기. 지금은 기존 문구를 유지하고, 정해지면 `DEAD_MSG` 한 줄만 고치면 돼요.
-- **실기기(갤럭시 탭) 확인 필요**: BGM 음량·음색, 30분 연속 플레이 안정성, 60fps, 손가락 멀티터치(호루라기+조이스틱), 무궁화 폰 화면 크기.
-- 12단계 intro "마지막 대탈출" 문구 수정 허락 여부(LEVELS 동결 규칙 때문에 이번에도 손대지 않음).
+## 7. 남은 결정 사항 (한 실장·보스)
+- 이 브랜치 push와 `main` 머지·배포 (저는 push하지 않았어요).
+- 보스 실기기 확인 요청: ① 버튼 크기 62px·간격 4px이 아이 손가락에 맞는지 ② 위치(왼쪽 아래 10px, 바닥 14px+안전 영역) ③ 눌림 노란색·진동 체감 ④ 두 손가락 대각선이 편한지 ⑤ 조이스틱으로 바꾸는 토글이 놀이 방법 안에 있는 게 괜찮은지.
