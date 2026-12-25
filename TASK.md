@@ -2,352 +2,107 @@
 
 발주자: 한 실장(Pickle) · 검수: 한 실장
 대상 저장소: `banotame-ai/Police-Thief-Escape` (루트 `index.html` 단일 파일 앱, 배포 https://banotame-ai.github.io/Police-Thief-Escape/)
-이전 발주: `TASK-002-done.md` (TASK 002 — 감옥 탈출 13~18단계·완주 연출·서비스워커 오프라인 강화, 완료·머지됨)
-기획 원문: `work/Police-Thief-Escape-ideas.md` (클로드 기획안) — 아래 세부 스펙은 원문의 **T0 · 안1 바나나 · 안9 표정·음악 · 안5 스티커북 · 안2 무궁화**를 **18단계(TASK 002 완료) 기준으로 조정**한 것이다. 원문과 이 발주서가 다르면 이 발주서가 우선한다.
-추가 발주(T5): 📣 **호루라기 멀티터치 즉시 반응 + 🕹️ 축구게임형 원형 가상 조이스틱** — T0~T4와 함께 진행한다. 세부 스펙은 맨 아래 **T5** 섹션 참고(조작 입력만 고치며 규칙·수치·맵·저장은 그대로).
+이전 발주: `TASK-003-done.md` (TASK 003+T5 — ext 저장·바나나·표정&BGM·스티커북 24장·놀이터 무궁화·호루라기 멀티터치·원형 조이스틱, 완료·머지됨 `6b84c85`)
 
 ---
 
-## TASK 003 — 1차 재미 요소: 🧱 공통 기반(ext) + 🍌 미끌미끌 바나나 + 😜 깔깔 표정 & 두근두근 음악 + 📒 반짝 스티커북 24장 + 🎡 놀이터 · 🌺 무궁화 꽃이 피었습니다(아빠가 술래 포함)
+## TASK 004 — 기본 조작계를 십자 방향키 D-pad(↑ ↓ ← →)로 교체 + 원형 조이스틱은 옵션으로 (SW v2-7)
 
 ### 왜
-- 아이가 **감옥 탈출 18단계(13~18단계 포함)를 다 깼고**, 물음표 미로·도둑 잡기까지 즐긴다. 이제 **새 맵이 아니라, 이미 있는 18단계·미로·도둑 잡기를 다시 할 이유와 웃음**이 필요하다.
-- 1차 묶음은 셋이 한 장면에서 맞물린다: **바나나에 경찰이 넘어지고(기믹) → 😵 표정과 소리(연출) → '첫 미끌' 스티커가 붙는다(수집)**. 아이 반응을 3일 보고 2차 순서는 다시 정한다.
-- 로비에 새로 생기는 버튼은 **📒 스티커북 · 🎡 놀이터** 두 개뿐이다.
-- **기존 18단계 맵·경찰 수치·이어하기·아이가 쌓은 저장(코인·별·스킨·도구·기록)은 100% 그대로** 두고, 새 데이터는 `policeThiefEscape_v2` 안의 최상위 **`ext` 키 하나**에만 담는다.
+보스 실기기 피드백(2026-12-25 23:18 KST, 갤럭시 탭 · 경찰과 도둑):
+> "왼쪽 아래 그 조이스틱 감도가 별로 좋지 않은 것 같다. 이거 차라리 그냥 화살표 켜기 전에 그 키보드처럼 좌상하좌우로 표시하는, 표현해 주는 게 좋을 것 같아."
 
-### 기준 상태 (TASK 002 머지 후 main — 이 상태를 기준으로 작업)
-- 기준 커밋: TASK 002 머지 커밋 `d5b6122` (이후 main). `LEVELS.length === 18` (13~18단계 추가, 18단계 클리어 시 `win()`의 `last` 분기 → `finaleFX()`).
-- `sw.js` `CACHE_NAME = 'police-thief-v2-5'` (항목별 프리캐시·`ignoreSearch`·HTML 3초 타임아웃·S3b 밝은 HTML 카드 구현 상태) → 이번에 **`police-thief-v2-6`**으로 올린다.
-- `ITEMS`는 4종(`cloak`, `donut`, `shoes`, `box`), 상점 판매 도구는 3종(`SHOP_TOOL_PRICES = {cloak:40, shoes:40, donut:25}`, `renderShop`이 `['cloak','shoes','donut']`만 그림).
-- `SAVE` 필드 12개: `unlocked, stars, snd, cur, coins, inv, skins, skin, hunt, maze, fc, hint` — 키 이름·의미·`stars[i]` 인덱스 변경 금지.
-- `window.__game`은 TASK 002에서 `finaleFX`가 더해진 상태 — 기존 공개 이름·동작 유지, **새 이름만 추가**.
+- TASK 003 T5에서 4방향 화살표 버튼 패드를 원형 가상 조이스틱(데드존 15%·8방향 아날로그)으로 바꿨는데, 아들이 실기기에서 감도를 불편해한다. 6세 손가락에는 **보고 바로 누르면 그 방향으로 가는 뚜렷한 십자 방향키**가 더 잘 맞는다.
+- 이번에는 **입력(조작 표현)만** 바꾼다. 게임 규칙·수치·맵·경찰 AI·호루라기·저장(`SAVE`)·18단계·T0~T5 기능·오프라인은 100% 그대로 둔다.
+
+### 기준 상태 (TASK 003+T5 머지 후 main `6b84c85` — 이 상태를 기준으로 작업)
+- 기준 커밋: **`6b84c85`** (merge claude/task-3753238, "경찰과 도둑 TASK 003+T5 … SW v2-6"). 작업 시작 시 `git log --oneline -1`이 이 커밋인지 확인한다.
+- `sw.js` 10행: `CACHE_NAME = 'police-thief-v2-6'` → 이번에 **`police-thief-v2-7`**.
+- `SAVE.ext.opt = {bgm:true}` (`extDefaults()` 718행, `normExt()` 725행) → 이번에 `pad` 키 추가(기본 `'dpad'`).
+- `index.html` 실측(줄 번호는 `6b84c85` 기준 — 작업 후에는 달라지므로 **id·함수명**으로 찾는다):
+  - CSS: `#pad` 132~135행(186×186 원형 베이스, `left:10px;bottom:calc(14px + var(--sab))`, radial 배경·점선 링 `::before`), `#stick` 136~139행(노브 80px·`.on` 시 86px), `#right` 140행, `#items` 141~142행(`repeat(3,52px)`+gap 6 = 168px), `#act` 150~158행, 좁은 가로 `@media (orientation:landscape) and (max-height:520px){#pad{transform:scale(.8)…}#right{…}}` 278행.
+  - HUD 숨김 규칙 101~105행: `#hud.maze #act{display:none}`, `#hud.hunt #items{display:none}`, `#hud.hunt #act{display:flex}`, `#hud.mug #right{display:none}` — 무궁화에서도 `#pad`는 보인다.
+  - HTML 324~328행: `<div id="pad"><div id="stick"></div></div>` / `<div id="right"><div id="items"></div><button id="act"><span class="act-ico">✋</span><span class="act-lbl">하기</span></button></div>`.
+  - JS: `input` 704행 `{dir,dir2,buf}`; `OPP` 1029행; `pickStep()` 1032~1043·`stepPlayer()` 1045~ (이동 판정); `whistle()` 1146~1149; `showHelp()` 1342~1347(`.help-tools`에 `#bgmTgl`·`#bkBtn`, `btn()` 헬퍼 사용); `actPress()` 1425·`#act` pointerdown 1426·`actFace`/`setActFace()` 1428~1431; 조이스틱: `PAD` 1433 · `stickTo()` 1434 · `clearPad()` 1435 · `setDir()` 1436 · IIFE(`at()` 1438~1442, `pointerdown`/`pointermove`/`up` 1443~1446); `KEYMAP` 1448 · `held` 1449 · `keyDir()` 1450 · `keydown`/`keyup` 1451~1452 · `blur` 1453; `window.__game` 1681~1683.
+  - `clearPad()` 호출처(그대로 둔다): `mazeCaught()` 1120, `die()` 1173, `startDance()` 1240, `openTask()` 1326, `mugCatch()` 1521, `blur` 1453. `startLevel()` 987행 근처에서 `actFace.ico=actFace.lbl=null;setActFace();`.
+  - 현재 기본 조작: **원형 조이스틱(`#pad`+`#stick`)** + 키보드 방향키/WASD(`KEYMAP`) + `#act`(✋ 하기 / 📣 호루라기). `#act`는 T5에서 `pointerdown` 즉시 `actPress()`, click 미사용, 내부 스팬(`.act-ico`/`.act-lbl`)만 `setActFace()`로 갱신 — **이 구조는 그대로 둔다**.
 
 ### 건드리면 안 되는 것 (회귀 0)
-- `/*LEVELS*/`~`/*END*/` 안의 **18단계 데이터 한 글자**(이름·테마·수치·`tasks`/`items`·`intro`·`map`). 새 타일 문자도 추가하지 않는다(이번 5개 작업 중 기존 맵을 고치는 것은 없다).
-- 경찰 수치·`COIN_BY_STAR={1:30,2:50,3:80}`·`FIRST_BONUS=50`·`SKIN_DEFS`(6종)·기존 도구 4종의 동작·가격·`HIDE_TIME`.
-- 물음표 미로(`startMaze`/`genMaze`/`MAZES`), 도둑 잡기(`startHunt`/`updThief`/`whistle`/`huntWin`), 미니게임 `TASKS` 9종(단, 스티커 판정 한 줄과 바나나 대응은 예외), `📲 앱 설치` 흐름, 아이콘·매니페스트·`lobby-hero.jpg`.
-- 서비스워커의 TASK 002 로직(설치·HTML 타임아웃·폴백·오프라인 카드). **`CACHE_NAME`만 `police-thief-v2-6`으로 올린다.**
-- `snapshot()`(이어하기)의 구조와 등장 순서 규칙 — 이번 작업은 이어하기에 새 항목을 저장하지 않는다(놓은 바나나·무궁화 진행은 저장 대상 아님).
+- `/*LEVELS*/`~`/*END*/` 18단계 데이터 한 글자, 경찰 수치, `COIN_BY_STAR`, `FIRST_BONUS`, `SKIN_DEFS`, `SHOP_TOOL_PRICES`, `ITEMS` 5종, `TASKS` 9종, `MAZES`, `MUGUNGHWA`·`MUG`·`MUG_TXT`, `STICKERS` 24장·`grantSticker`·`stkCount`, `BGM`, `DEAD_MSG`, `SLIP_TIME`.
+- `whistle()` 본문(1146~1149) — `G.wcd=8`·`G.boost=1.4`·`G.pulse`·`c.freeze=2.5`·토스트 문구. `actPress()`·`#act` pointerdown·`setActFace()`(1425~1431) 문구·동작. Space 키 → `actPress()`.
+- 이동 판정: `setDir()`의 `input.dir/dir2/buf/tDown` 의미, `pickStep()`(대각선 보조·코너 슬립·되돌아서기·`STAT.diag/reverse/buffered`), `stepPlayer()`, `OPP`, `DIRS`, 키보드 `KEYMAP`/`held`/`keyDir`.
+- `SAVE` 12필드와 `ext` 기존 키(`v, stk, cnt, mg, opt.bgm`) 이름·의미, `snapshot()` 이어하기 구조, `exportSave`/`importSave`.
+- 서비스워커 로직(`sw.js` 설치·HTML network-first 3초 타임아웃·폴백·오프라인 카드·`cache.addAll` 미사용) — **`CACHE_NAME`만 `police-thief-v2-7`로 올린다**.
+- 아이콘·매니페스트·`lobby-hero.jpg`·`📲 앱 설치` 흐름. `tests/verify-task003.js`는 TASK 003 시점 기록이므로 수정하지 않는다(새 `tests/verify-task004.js`를 만든다).
 
 ---
 
 ### 무엇을
 
-## T0. 공통 기반 — `ext` 저장·옛 저장 3종 호환·저장 백업 (0.5일)
+## 1. 십자 방향키 D-pad — 기본 조작 (`SAVE.ext.opt.pad === 'dpad'`)
 
-**목표:** 앞으로의 모든 확장(이번 T1~T4, 2·3차 펫·미션·보물)이 기댈 저장 그릇과 회귀 기준을 먼저 만든다.
+**목표:** 키보드 방향키처럼 **상/하/좌/우 4개 버튼이 뚜렷하게 보이는 십자(＋) 패드**. 6세 아이가 보고 바로 누를 수 있게 크고 선명하게, 누른 즉시 그 방향으로 이동.
 
-1. **`SAVE.ext` 최상위 키 하나** (키가 없거나 형이 틀리면 기본값으로 되돌린다):
-   ```js
-   ext: {
-     v: 0,                                  // 확장 저장 버전 — ext가 처음 생길 때 0, 1회성 마이그레이션이 끝나면 1
-     stk: {},                               // 붙인 스티커 id → 1 (보상 수령 표시는 특수 키 '_r6','_r12','_r18','_r24')
-     cnt: { gems:0, tasks:0, bush:0, whistle:0, banana:0, donut2:0, boxnear:0, skin:0,
-            used:{}, plays:{} },             // 누적 횟수 (used: 도구별 1, plays: 'lv1'..'lv18' → 놀이 횟수)
-     mg: { best:0, plays:0 },               // 무궁화 최고 별(0~3) · 플레이 횟수
-     opt: { bgm: true }                     // 음악만 켜기/끄기 (기본 켜짐)
-   }
-   ```
-   - `loadSave()`에서 기존 기본값 병합 뒤에 `ext`를 병합한다: `SAVE.ext`가 없거나 객체가 아니면 위 기본값으로 만들고(**`v:0`으로 시작해야 마이그레이션이 한 번 돈다**), `stk`·`opt` 객체 확인, `cnt`의 숫자 키 8개(`gems, tasks, bush, whistle, banana, donut2, boxnear, skin`)는 없거나 숫자가 아니면 0, `used`/`plays`는 객체, `mg.best` 0~3 정수·`plays` 정수, `opt.bgm` 불리언(아니면 `true`), `v` 정수.
-   - `SAVE.inv` 기본값 병합에 `banana:0`을 더한다. **주의(순서 버그):** T1의 "첫 1개 무료"를 판별하려면 기본값 병합 **전에** 원본 저장(`JSON.parse` 직후 `raw.inv`)에 `banana` 키가 있었는지 기억해야 한다. 먼저 `banana:0`을 깔면 '없었음'을 구분할 수 없다.
-   - 이번에 만드는 `ext` 하위 키는 위 5개(`v, stk, cnt, mg, opt`)뿐이다. 2·3차용(`tre, pet, day, stamp, vs, heli`)은 지금 넣지 않는다(나중에 `ext` 안에 키만 더해도 호환이 유지되게 하라).
+1. **DOM — `#pad`는 왼쪽 아래 조작 영역 컨테이너로 유지(id 유지), 안에 두 표현을 둔다:**
+   - `<div id="dpad" role="group" aria-label="방향키">` 안에 4개 `<button type="button">` — `#dU`(↑) `#dL`(←) `#dR`(→) `#dD`(↓), 각각 `data-dir="u|l|r|d"`. **3×3 그리드 십자 배치**(위 = 1행 2열, 왼 = 2행 1열, 오 = 2행 3열, 아래 = 3행 2열; 가운데·네 모서리 칸은 버튼 아님 — 가운데는 작은 장식 점 정도).
+   - 기존 `<div id="stick"></div>`는 그대로 두고 **스틱 모드에서만** 보이게 한다.
+   - `#pad`에 모드 클래스를 나눈다(예: `#pad.dpad` / `#pad.stick`). **기본 화면에는 십자 방향키만** 보이고 원형 베이스(`border-radius:50%`·radial 배경)·`::before` 점선 링·`#stick` 노브·`.on` 배경은 십자 모드에서 숨긴다(원형 스타일은 `.stick`일 때만).
+2. **크기·모양 (6세 손가락 기준, 실측):**
+   - 버튼당 **최소 56×56px, 권장 62×62px**, 간격 **4~6px**. 예: 62px·간격 4px → 십자 전체 194×194px.
+   - **390×844 폰 실측 제약**: `#pad{left:10px}` + 194px → 오른쪽 끝 204px. 도구 줄 `#items`(168px)의 왼쪽 끝은 `390−12−168=210px` → 여유 6px. 62px·4px이면 겹침 0; 다른 크기로 조정하면 `56~62px`·간격 `4~6px` 안에서 겹침 0이 되는 값을 실측해 REPORT에 적는다. 도둑 잡기(`#items` 숨김)·미로·무궁화에서도 잘림 0.
+   - **반투명 고대비**: 예) 바탕 `rgba(22,26,38,.62)`(또는 흰 반투명) + `3~4px` 검은 테두리 + 바깥 흰/밝은 링·그림자, 화살표 글리프 `▲ ▼ ◀ ▶` 또는 `↑ ↓ ← →` **font-size 28~34px**, 밝은 색(흰색 또는 `#ffd23f`). 밝은 맵(`out`·`night` 도트)과 어두운 맵 어디서도 버튼 윤곽·화살표가 또렷해야 한다.
+   - **눌림 피드백**: `.press` 클래스를 pointerdown에서 즉시 붙이고 해제 시 제거 — 예) `transform:scale(1.08)`, 바탕 `#ffd23f`·화살표 `#111`, `box-shadow` 눌림. `:active`에만 기대지 말고(멀티터치·포인터 캡처에서 상태가 어긋날 수 있음) **누른 포인터 집합에서 파생**해 클래스를 맞춘다.
+   - **가벼운 진동**: `pointerdown` 때 `try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}` (미지원 기기는 조용히 무시, 에러 0).
+   - `touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent` 를 `#pad`/`#dpad`/버튼에. 버튼 `pointerdown`은 `e.preventDefault()`(스크롤·길게 눌러 메뉴·글자 선택·포커스 링 방지). 좁은 가로 `transform:scale(.8)` 규칙(278행)이 십자에도 적용되게 유지(62px×.8=49.6px — 실측 보고).
+3. **입력 처리 — `pointerId`별 분리 관리(멀티터치 완벽):**
+   - 상태: `DPAD = { ptrs: Map<pointerId, Set<dir>> }`(또는 동등 구조) — 손가락마다 현재 활성 방향 집합. 전역 활성 방향 = 지금 눌린 모든 방향의 합집합.
+   - `pointerdown`(버튼): 그 `pointerId`를 기록하고 `try{btn.setPointerCapture(e.pointerId)}catch(_){}` → `pointerup`/`pointercancel`/`lostpointercapture`가 그 버튼으로 온다. **다른 손가락·`#act`의 pointerId는 절대 건드리지 않는다**(`#act`는 `#pad` 밖 형제 — T5 구조 그대로, `#act` `pointerdown` → `actPress()` 즉시 발동).
+   - `pointermove`(캡처된 버튼): `e.clientX/Y`로 **지금 손가락 밑의 방향을 다시 판정**해 그 pointerId의 집합을 갱신 → 한 손가락으로 누른 채 이웃 방향으로 끌면 방향이 따라 바뀐다.
+   - **판정 규칙(대각선 포함):** 4개 버튼 rect 각각을 바깥으로 `간격/2 + 4px`(≈6~8px) 확장한 영역으로 포인터 위치를 검사해, 걸리는 방향을 **모두** 그 포인터의 활성 방향으로 삼는다.
+     - 한 버튼 한가운데 → 그 방향 1개.
+     - 인접 두 버튼의 확장 영역이 겹치는 안쪽 모서리 구역(가운데 둘레 4곳) → 두 방향 = **대각선**.
+     - 가운데 빈 칸 한가운데와 십자 바깥 → 방향 없음(안전 정지).
+   - **합집합 → `setDir(주, 보조)`:** 0개 → `setDir(null,null)`. 1개 → `setDir(d)`. 직각인 2개 → `setDir(주, 보조)`(주 = **가장 최근에 새로 눌림/바뀐 방향**, 보조 = 수직 방향). 서로 반대인 2개(↑+↓) → 나중 것 하나만. 3개 이상이면 마지막 2개(직각)만.
+     - `setDir(d,d2)`는 기존 함수를 그대로 호출한다. `input.dir`/`dir2`는 방향 단위 모델이라 대각선도 이미 같은 속도(정규화)로 처리된다 — `pickStep()`의 대각선 보조·코너 슬립·되돌아서기와 `stepPlayer()`를 **한 글자도 바꾸지 않고** 그대로 쓴다. 새 벡터 이동·새 속도·새 충돌을 만들지 말 것. `input.buf`(0.35초 톡 기억)·`input.tDown`도 `setDir`이 그대로 채운다.
+   - **해제·취소:** `pointerup` / `pointercancel` / `lostpointercapture`에서 그 `pointerId`를 제거 → 남은 손가락으로 합집합 재계산. 모두 0이면 `held.length?keyDir():input.dir=null`(기존 조이스틱 릴리스와 같은 키보드 복원 규칙). `blur`·`visibilitychange`(hidden)에서도 전체 해제. `pointerleave`는 **포인터 캡처가 안 걸린 경우의 안전 해제로만** 쓰고, 캡처 중 버튼 경계를 넘을 때 오는 `pointerleave`로 방향을 끊지 말 것(`pointermove` 위치 판정이 이미 방향을 갱신·해제한다).
+   - **`clearPad()`(이름 유지) 확장:** `PAD.pid=null; input.dir2=null; #pad.on 제거; stickTo(0,0);` + **DPAD 포인터 전부 비우기·`.press` 전부 제거**. 호출처(`die`·`mazeCaught`·`openTask`·`startDance`·`mugCatch`·`blur`)는 손대지 않는다.
+   - **모드 적용 `applyPadMode()`:** `SAVE.ext.opt.pad` 값에 따라 `#pad` 클래스와 `#dpad`/`#stick` 표시를 바꾸고, 전환 시 `clearPad()`로 입력을 안전하게 초기화. `startLevel()`(게임 시작)과 로비 전환 뒤에도 현재 모드가 적용돼야 한다. **십자 모드에서는 조이스틱 IIFE의 `at()`/`pointermove`가 동작하지 않아야** 한다(`#pad`에 직접 포인터 이벤트를 다는 구조라면 모드 가드 필수 — 십자 모드에서 `PAD.pid`가 잡히면 안 됨).
+   - **스틱 모드(`'stick'`)는 기존 T5 원형 조이스틱 그대로** 동작해야 한다(`PAD={pid,dead:.15,knob:.44}`, `#stick` 노브 `translate`, 데드존 15%, 8방향, 멀티터치·`#act` 독립, `#stick`/`#pad` 원형 스타일).
+4. **방향키/조이스틱 전환 토글 — `❓ 놀이 방법` 모달에 작게:**
+   - `showHelp()`의 `.help-tools`(`#bgmTgl`·`#bkBtn` 옆)에 작은 버튼 `#padTgl` 추가: 라벨 `🎮 조작: ✥ 방향키` / `🎮 조작: 🕹️ 조이스틱`(현재 값을 보여 주고 누르면 즉시 전환). 높이 44px 이상, 기존 `btn()` 헬퍼 사용.
+   - 저장: **`SAVE.ext.opt.pad = 'dpad' | 'stick'`** — `extDefaults()`에 `pad:'dpad'`, `normExt()`에서 `e.opt.pad==='stick' ? 'stick' : 'dpad'`(옛 저장·잘못된 값 모두 `'dpad'`). 전환 시 `writeSave()`, 라벨 갱신, `applyPadMode()` 즉시 반영. **HUD에는 토글을 두지 않는다**(기본 화면은 깔끔한 십자 방향키만).
+   - 놀이 방법 안내 첫 줄도 맞춘다: 예) `🕹️ 화살표 방향키로 움직여요. (조이스틱은 여기서 바꿀 수 있어요)` — 다른 줄은 그대로.
+5. **`window.__game`:** 기존 이름 전부 유지(`PAD`, `clearPad`, `actPress`, `setActFace`, `input`, `STAT` …). 새 이름 추가: `DPAD`(상태), `setPadMode(m)`(저장+적용, `'dpad'|'stick'` 외 무시), `getPadMode()`, `applyPadMode()`. 기존 `PAD`의 `pid/dead/knob` 필드 유지.
+6. **모드별 화면:** 일반 단계(도구 줄 + ✋ 하기)·물음표 미로(`#act` 숨김)·도둑 잡기(📣 호루라기)·무궁화(`#right` 숨김, `#mugLook`은 화면 위쪽) 모두에서 같은 십자 방향키가 보이고 동작하며, `#items`/`#act`/`#mugLook`/HUD와 겹침 0.
 
-2. **1회성 마이그레이션 (`ext.v < 1` → 1):** `loadSave()` 안에서만, 멱등하게(여러 번 불러도 한 번만).
-   - `ext.v`가 없거나 1 미만이면: (a) 원본에 `inv.banana`가 없었으면 **`SAVE.inv.banana = 1`**(T1 무료 1개), (b) **소급 스티커 지급**(T3 표의 '소급' 칸, 아래 T3 참고), (c) 기록된 진행·솜씨 수치에서 파생되는 것만 지급하고 알림 폭탄은 금지 — 소급으로 N장이 붙으면 로비 진입 때 `📒 새 스티커 N장이 붙었어요!` 토스트 한 번, (d) `SAVE.ext.v = 1`, `writeSave()`.
-   - 이미 `ext.v >= 1`인 저장은 아무것도 다시 지급하지 않는다. 새 플레이어(`localStorage` 비어 있음)도 `ext`가 `v:0`으로 새로 생기므로 같은 경로로 무료 바나나 1개를 받는다.
-   - `loadSave()`는 시작 시 1회 호출되지만 테스트에서 다시 부를 수 있으니, 지급·마이그레이션은 반드시 `ext.v < 1` 조건 안에서만 일어나게 해 **멱등**으로 만든다.
-
-3. **옛 저장 3종 호환 (자동 점검에 쓸 fixture 3개를 테스트에 내장)**
-   - ① **v1 저장**: `policeThiefEscape_v1` 키에만 저장(구 9단계 시절 형태), `policeThiefEscape_v2` 없음.
-   - ② **v2 초반**: `policeThiefEscape_v2`, `unlocked:4`, `stars:[3,2,1,0]`, 코인 120, 닌자 스킨 보유, 도구 일부.
-   - ③ **v2 전부 클리어**: `unlocked:18`, `stars` 18칸 모두 3, `maze:[3,3,3]`, `hunt:[3,3,3]`, 코인·스킨·도구 풍부.
-   - 셋 다: 로드 후 **기존 12개 필드 값이 로드 전과 완전히 같다**(코인·별·스킨·도구·해금·`cur`·`fc`·`hunt`·`maze`). `ext`만 새로 붙고, ①·②·③ 모두 무료 바나나 1개와 소급 스티커가 규칙대로 한 번만 적용된다. 새로고침 2회째에 중복 지급 0.
-
-4. **저장 백업(내보내기/불러오기)** — 보호자용, 아이 동선을 방해하지 않게:
-   - `📖 놀이 방법` 모달 맨 아래에 작은 버튼 `💾 저장 백업`(높이 44px 이상). 누르면 백업 모달:
-     - 안내 한 줄: "업데이트·새로 설치 전에 꼭 복사해 둬요."
-     - `policeThiefEscape_v2` **전체 JSON**을 textarea에 표시(읽기 전용 아님) + `📋 복사`(클립보드, 실패 시 자동 선택 안내) + `📥 붙여넣은 저장 불러오기`.
-     - 불러오기: `JSON.parse` → 객체인지·`SAVE` 기본 형태인지 검증 → 실패하면 저장을 **바꾸지 않고** 토스트로 알림. 성공이면 확인 모달(`⭕ 응`/`❌ 아니`, 기존 `ask()` 재사용) → `localStorage`에 기록 후 새로고침(또는 동일 병합 경로로 적용). 잘못 붙여넣은 값으로 저장이 깨지지 않게 하라.
-   - `window.__game`에 `exportSave()`(JSON 문자열 반환)·`importSave(json)`(검증 후 적용, 테스트용) 추가.
-
-5. **회귀 기준 문서화:** `tests/verify-task003.js`에 "TASK 002 머지 커밋의 `LEVELS` JSON == 현재 `LEVELS` JSON" 비교를 넣는다(예: `git show <기준커밋>:index.html` 또는 저장해 둔 스냅샷과 `/*LEVELS*/`~`/*END*/` 문자열 비교). `node tests/check-maps.js`는 `ALL MAPS OK (18)`.
-
-완료 기준(T0): 옛 저장 3종 로드 → 기존 필드 불변·`ext` 생성·무료 바나나·소급 스티커 1회. 내보내기→불러오기 왕복으로 코인·별·스킨·도구·`ext`가 그대로 복원. 잘못된 JSON 불러오기는 저장 무변경. `LEVELS.length === 18`·`check-maps.js` 통과.
-
----
-
-## T1. 🍌 미끌미끌 바나나 (1일 · 안1)
-
-**목표:** 도넛처럼 **내 발밑에 놓는 30코인 도구**. 걷던 경찰이 밟으면 3초 동안 빙글빙글 넘어져 보지도 쏘지도 못한다. 새 제스처 없음.
-
-1. **상점·데이터**
-   - `ITEMS`에 `banana: {icon:'🍌', name:'바나나 껍질', desc:'바닥에 놓으면 경찰이 밟고 3초 동안 넘어져요'}` 추가(`t` 없음 — 지속시간형이 아니라 설치형).
-   - `SHOP_TOOL_PRICES`에 `banana:30` 추가. `renderShop`의 도구 탭 목록 `['cloak','shoes','donut']`에 `'banana'`를 더해 `🪙 30` 구매 버튼이 보이게 한다(상점 판매 도구 4번째). `updateLobby`의 `SAVE.inv` 표시는 기존 그대로.
-   - `SAVE.inv.banana` 기본 0(T0에서 병합), 첫 실행/마이그레이션 때 **1개 무료**(T0 규칙).
-   - HUD 도구 줄·`🎒 내 도구`는 `ITEMS` 순회로 자동 생성되므로 `banana`가 자동으로 붙는다(버튼 id `it_banana`, 2행 3열 배치 확인).
-
-2. **사용 규칙 (`useItem('banana')`)**
-   - `useItem`의 기존 `if(k==='donut'){…} else { G.fx[k]=ITEMS[k].t; … }` 구조에 **반드시 별도 `else if(k==='banana')` 분기**를 둔다(그대로 두면 `ITEMS.banana.t`가 없어 `G.fx`에 이상한 값이 들어간다).
-   - `G.hunt`(도둑 잡기)에서는 사용 불가: 차감 없이 `false` 반환 + 토스트 `도둑 잡기에서는 바나나를 쓸 수 없어요`. 도둑 잡기에서는 도구 줄 자체가 숨겨져 있지만(`#hud.maze #items`) `useItem`에서도 막는다.
-   - 놓을 수 있는 칸: 도넛과 같이 `copPass(p.tx,p.ty)`인 칸(경찰이 지나가는 바닥)만. 아니면 기존 안내 토스트(`여기에는 놓을 수 없어요`)를 재사용하고 차감하지 않는다.
-   - 한 판에 **맵에는 1개만**: 이미 `G.banana`가 있으면 `이미 바나나가 놓여 있어요` 토스트, 차감 없음. 한 번 밟히면 사라진다.
-   - 성공 시: `G.banana = {x:p.tx, y:p.ty}`, 기존 도구처럼 `G.inv.banana--`·`SAVE.inv.banana--`·`writeSave()`, `SFX.use()`/전용 효과음, `burst` 🍌✨, `updateHUD()`.
-   - 맵 위 표시: 반짝이는 🍌(도넛처럼 발밑 칸 중심, 약간 둥실), 미니맵 표시는 선택.
-
-3. **경찰 미끄러짐 (`c.slip`)**
-   - `initCops()`의 경찰 객체에 `slip:0` 추가. **`copMove()`에서** 경찰이 다음 칸을 고르는/도착하는 순간 `G.banana && c.tx===G.banana.x && c.ty===G.banana.y && !(c.slip>0)`이면 발동 — 이 한 곳이면 **순찰(`walk`)·복귀(`home`)·도넛(`donut`)·미로 추격(`chase`/`roam`) 모두** 걸린다. **서서 지켜보는(`guard`/`wait`) 경찰은 걷지 않으므로 안 걸린다**(의도).
-   - 발동: `c.slip = 3`, `G.banana = null`, `c.sees=false`·`c.meter=0`·`c.hear=0`·경로 비움, `SFX`에 **800→200Hz 0.4초 하강음**(기존 `beep` 두세 번 또는 주파수 스윕) 추가, `burst(c.x,c.y,['⭐','💫','😵'],8)`, 약한 `shakeCam`, 토스트 `🍌 꽝! 경찰이 넘어졌다!`.
-   - 미끄러지는 동안(3초): `c.slip`을 `updCop`(미로는 `updMazeCop`)에서 `dt`만큼 줄이고, **이동 없음·시야 판정 없음(`c.sees=false`)·사격 없음·발소리 반응 없음(`c.hear=0`, 듣기 판정도 건너뜀)·`c.meter=0`**. 미로에서는 **`mazeCaught()` 판정에서 이 경찰을 제외**(넘어진 경찰에 닿아도 안 잡힘 = 무적). 도넛 중이었어도 미끄러지면 그 상태를 끊는다.
-   - 3초가 끝나면 정상 순찰 복귀: 단계 = `copResume(c)`(체크포인트가 1곳이면 `home`), 미로 = `c.state='roam'` + `mazeTarget(c)`. `c.slip=0`.
-   - 기존 `G.donut` 타이머 정리 코드는 그대로(미끄러진 경찰이 `donut`/`eat` 상태가 아니어도 문제없게).
-   - 연출: 경찰 스프라이트를 **90도씩 4회 회전**(3초 동안 0.75초마다 한 번 = `Math.floor((3-c.slip)/0.75)%4 * 90°`, 중심 축), 머리 위 😵(T2 말풍선과 겹치지 않게 하나만), ⭐💫 파티클.
-
-4. **미로·도둑 잡기 범위**
-   - **18단계 전부 + 물음표 미로 3종**에서 사용 가능.
-   - **주의(현재 코드):** CSS가 `#hud.maze #items`를 숨겨 미로에서는 도구 줄이 보이지 않는다. 미로에서 🍌 버튼이 **보이고 눌려야** 하므로, 미로에서 도구 줄 전체를 보이게 하거나(`cloak/shoes/box/donut`도 미로에서 동작하는지 확인 — 코드상 `hidden()`·`stepPlayer`·`useItem('donut')` 모두 미로와 충돌 없음) 최소 `#it_banana`만 보이게 조정한다. 미니맵·기존 미로 HUD와 겹침 0.
-   - 도둑 잡기(`G.hunt`)에서는 버튼 비활성(숨김 유지 + `useItem` 차단), 카운트 불변.
-   - 이어하기: 놓인 바나나는 저장하지 않는다(`snapshot()` 변경 금지). 개수는 사용 시점에 차감(기존 도구와 동일).
-
-5. **첫 만남 연출:** `ext.cnt.banana===0 && G.inv.banana>0`인 동안 `it_banana` 버튼에 반짝임(기존 `.it`/`pulse` 계열 CSS) + 단계 시작 시 한 번 토스트 `🍌 바나나를 발밑에 놓아 봐! 경찰이 미끄러져!`.
-
-완료 기준(T1): 상점에서 30코인 구매 → `SAVE.inv.banana` +1. 단계에서 놓기 → 경찰이 그 칸에 도착하는 순간 3초 미끄러짐 → 그동안 시야/사격 0, 3초 뒤 원래 순찰 복귀. 미로에서도 동일. 도둑 잡기에서는 차감·설치 0. 밟히지 않은 바나나는 이어하기에 저장되지 않음. 옛 저장(banana 없음) 로드 시 0 또는 무료 1개 규칙대로.
-
----
-
-## T2. 😜 깔깔 표정 & 두근두근 음악 (1.5일 · 안9)
-
-**목표:** 캐릭터 머리 위에 표정 말풍선이 뜨고, 들키면 음악이 빨라진다. **그리기·소리에만 얹는다 — 판정·수치·맵 불변. 말소리(TTS)는 넣지 않는다.**
-
-1. **표정 말풍선 (Canvas 한 겹 추가)**
-   - 모양: 흰 원(검은 테두리) + 이모지 1개, 캐릭터 머리 위 **0.9칸(0.9×TS)**. 1.2초 표시 뒤 남은 0.4초 동안 흐려짐. **캐릭터당 동시에 1개**(새 표정이 오면 교체).
-   - 경찰(단계·미로): 상태 변화의 **순간(edge)**에 하나씩
-     - 💤 졸 때: `state==='guard'`에 들어갈 때, 또는 그 상태에서 몇 초마다 한 번(과하지 않게).
-     - ❓ 소리를 들으면: `c.hear`가 0→1 또는 1→2가 되는 순간.
-     - 😠 발견하면: `c.sees`가 false→true가 되는 순간.
-     - 😋 도넛 앞에서: `state==='donut'/'eat'`에 들어갈 때(기존에 머리 위에 그리는 😋/🤤 이모지와 중복되지 않게 일원화).
-     - 😵 미끄러지면: `c.slip` 시작(T1 연출과 같은 이모지 하나만).
-   - 도둑(플레이어, 단계·미로):
-     - 😱 들키면: `G.alarm`이 false→true가 되는 순간.
-     - 🤫 덤불 속에서: `'L'` 칸에 들어가 숨은 순간(매 칸마다 반복하지 않게 진입 시점만).
-     - 😆 열쇠를 얻으면: `arrive()`의 열쇠 획득 순간. (탈출 `win()` 순간에도 😆 — 아래 춤과 함께.)
-   - 도둑 잡기 모드는 기존 표시(🌿·💦·😵)와 잡는 재미를 해치지 않게 그대로 둔다(새 말풍선은 필수 아님; 바꿀 경우 기존 표시와 중복 0).
-   - 기존 `!`/`!!` 표시는 유지하고 옆에 말풍선을 더한다(겹치지 않는 위치).
-   - 구현 힌트: 경찰 `c.bub={txt,t:1.2}`, 플레이어 `G.pbub={txt,t:1.2}`. 시간 감소는 `update(dt)`에서. 그리기는 기존 캐릭터 루프 뒤에 한 겹.
-
-2. **두근두근 BGM (WebAudio 합성, 외부 파일·CDN 금지)**
-   - 패턴 3개, 각 **8박 반복**: 🐾 살금살금 **90bpm** / 🚨 쫓김 **150bpm** / 🚪 탈출구 열림 **120bpm**. 밝은 음계·통통 튀는 짧은 음색(사인/트라이앵글 계열), 음량은 효과음(`beep`)보다 작게(예: gain 0.03~0.04).
-   - 예약 재생: `AudioContext.currentTime` 기준 **0.2초 앞서** 다음 박을 예약해 끊김을 막는다(50~100ms 간격 타이머 또는 메인 `frame()`에서 `BGM.tick()` 호출 — 단, 탭이 숨겨지면 멈춤). 같은 `AudioContext`를 재사용하거나 전용 gain 노드를 두고, `AC_OK`·`SAVE.snd`·`ext.opt.bgm`을 매번 확인.
-   - **전환 규칙(우선순위):**
-     1. 어느 경찰이든 `c.sees`가 true(단계의 `G.alarm`) → **쫓김**. (미로: `G.cops.some(c=>c.sees)`)
-     2. 아니면, **단계(탈출)**에서 `G.exitOpen` → **탈출구 열림**.
-     3. 아니면 **살금살금**.
-     - **주의(현재 코드):** 미로와 도둑 잡기는 `keys/tasks/gems`가 비어 있어 `startLevel`에서 `G.exitOpen`이 **시작부터 true**다. 그래서 ②는 **일반 단계에서만** 적용하고, **미로**는 출구가 가까울 때(기존 `ed<8` 기준)만 '출구 열림', **도둑 잡기**는 ②를 쓰지 않고 `도둑이 도망(flee) 중이면 쫓김, 아니면 살금살금`. 그 외에는 ③.
-     - 전환은 **0.3초 안에** 들리게(패턴이 바뀌면 다음 박부터 새 패턴).
-   - **정지·음소거:** 로비·단계 선택 등 `screen!=='game'`이면 재생 안 함(`show()`에서 정지, `G=null` 포함). `document`의 `visibilitychange`로 숨겨지면 정지, 돌아오면 재개. **`SAVE.snd === false`면 완전 무음**(기존 🔊/🔇 토글 `toggleSnd` — 로비 `#tSnd`·HUD `#bSnd` 둘 다 — 과 즉시 연동, 다시 켜면 재개). **`ext.opt.bgm === false`면 BGM만 꺼짐**(효과음은 유지).
-   - **음악만 끄는 스위치:** `📖 놀이 방법` 모달에 `🎵 음악` 켜기/끄기 버튼 1개(상태는 `ext.opt.bgm`에 저장, 문구 `🎵 음악 켜짐`/`🔇 음악 꺼짐`). 기본 켜짐.
-   - **집중 보조:** 미니게임 등 모달(`#modal.on`)이 열려 있으면 BGM 음량을 낮추고(예: 40%), 닫으면 복귀.
-   - **테스트 훅:** `window.__game.BGM` = `{get state(), get pattern(), get enabled(), get notes(), stop, tick}` — 현재 패턴 이름(`'sneak'|'chase'|'exit'|'off'`)과 예약한 음 수(`notes`)를 읽을 수 있게 해 Playwright가 전환·정지를 검증한다(소리는 헤드리스에서 안 들리므로 상태로 확인).
-
-3. **탈출 3초 춤**
-   - 단계·미로에서 `win()`이 되는 순간, 도둑이 **3초 동안 좌우 뒤집기 + 위아래 튕김**으로 춤추고 🎉✨ 색종이 파티클이 터진다(모달이 떠 있어도 보이게 그리기 — `win()` 상태에서 `update`가 멈추므로 `performance.now()` 기준 `danceUntil` 같은 값으로 `draw()`에서 계산). 도둑 잡기(내가 경찰)는 기존 그대로. 무궁화(T4) 깃발 승리 때도 같은 춤을 쓰면 좋다(선택).
-   - 18단계 `finaleFX()`·완주 모달은 그대로.
-
-4. **실패 문구 — 보스 확정 전이므로 기본은 기존 유지**
-   - `die()` 모달의 `총에 3번 맞았어요. 처음부터 다시 해 볼까?`와 `놀이 방법` 문구는 **이번 발주에서 바꾸지 않는다.** 보스가 나중에 "물총" 표현으로 바꾸기로 정하면 `die()`의 그 문자열 한 곳만 고치면 되도록, 코드에 `const DEAD_MSG='총에 3번 맞았어요. 처음부터 다시 해 볼까?';` 처럼 상수로 빼 두는 것은 권장(강제 아님). `REPORT.md`의 '남은 결정'에 "실패 문구 물총 변경 여부 — 보스 확정 대기, 현재 기존 문구 유지"라고 적는다.
-
-완료 기준(T2): 경찰 💤·❓·😠·😋·😵 / 도둑 😱·🤫·😆 말풍선이 각 트리거에서 뜨고 1.2초 뒤 사라짐, 캐릭터당 1개. BGM이 살금→쫓김→출구 열림으로 상태와 0.3초 안에 일치(패턴·bpm 값 확인), 도둑 잡기·미로 규칙대로. 🔊 끄면 BGM·효과음 완전 무음, `ext.opt.bgm` 끄면 BGM만 꺼짐. 로비에서 무음, 화면 숨김 시 정지. 승리 춤 3초+색종이. 콘솔 에러 0. (가능하면 60~120초 연속 재생으로 끊김·`notes` 누적·메모리 안정 확인, 30분 실기기는 '미확인'으로 REPORT에 적기.)
-
----
-
-## T3. 📒 반짝 스티커북 — 24장 (1.5일 · 안5, 18단계 기준 조정)
-
-**목표:** 웃긴 일·잘한 일마다 스티커가 **'짠!' 하고 날아와 붙는다**. 24장(진행 8 · 솜씨 8 · 웃음 8). 깬 단계를 다시 할 이유이자 2차 미션·보물의 보상 그릇.
-
-1. **데이터 (`STICKERS` 배열, 24개)** — 2·3차에서 뒤에 덧붙일 수 있게 배열 하나로. 각 항목 `{id, cat:'prog'|'skill'|'fun', icon, pics, name}`. `pics`는 글 대신 **그림 3개**로 조건을 알려 주는 이모지 조합. `id`는 아래 표 그대로(테스트·저장 호환).
-
-| id | cat | icon | pics | 이름 | 얻는 조건 / 지급 시점 | 소급(옛 저장) |
-|---|---|---|---|---|---|---|
-| `p_first` | prog | 🚪 | 🚪 🎉 ✨ | 첫 탈출 | 아무 단계나 클리어(`win()`, 미로 제외) | `stars` 중 하나라도 >0 |
-| `p_lv6` | prog | 📦 | 6️⃣ 🚪 ✨ | 6단계 탈출 | `G.lv===5` 클리어 | `stars[5]>0` |
-| `p_lv9` | prog | 🌃 | 9️⃣ 🚪 ✨ | 9단계 탈출 | `G.lv===8` 클리어 | `stars[8]>0` |
-| `p_lv12` | prog | 🧭 | 1️⃣2️⃣ 🚪 ✨ | 12단계 탈출 | `G.lv===11` 클리어 | `stars[11]>0` |
-| `p_lv18` | prog | 🏆 | 1️⃣8️⃣ 🏆 🎆 | 18단계 완주 | `G.lv===17` 클리어(`last`) | `stars[17]>0` |
-| `p_maze` | prog | ❓ | ❓ 🚪 ✨ | 미로 첫 탈출 | 물음표 미로 아무거나 클리어 | `maze` 중 하나라도 >0 |
-| `p_bigmaze` | prog | 🌀 | 🌀 🚪 ⭐ | 큰 미로 탈출 | 큰 미로(`G.L.size===2`) 클리어 | `maze[2]>0` |
-| `p_hunt` | prog | 👮 | 👮 🦹 ⛓️ | 도둑 첫 검거 | 도둑 잡기 클리어(`huntWin()`) | `hunt` 중 하나라도 >0 |
-| `s_heart3` | skill | ❤️ | ❤️❤️❤️ 🚪 | 하트 3개로 탈출 | 단계 클리어 시 `G.hp===3` | `stars` 중 하나라도 ===3 |
-| `s_stealth` | skill | 👻 | 👻 👮 🚪 | 안 들키고 탈출 | `G.everSeen`(그 판에서 `G.alarm`이 한 번도 true가 안 됨)인 채 단계 클리어 | — (기록 없음) |
-| `s_gems10` | skill | 💎 | 💎 ×10 | 보석 누적 10개 | `ext.cnt.gems>=10` (`arrive()` 보석 획득마다 +1) | — |
-| `s_tasks20` | skill | 🎮 | 🎮 ×20 ✅ | 미니게임 20번 성공 | `ext.cnt.tasks>=20` (`openTask` 성공 콜백마다 +1) | — |
-| `s_maze0` | skill | 🚪 | ❓ 🙅 🚪 | 미로에서 0번 잡힘 | 미로 클리어 별 3(`G.catches===0`) | `maze[k]===3` |
-| `s_hunt3` | skill | ⭐ | 👮 ⭐⭐⭐ | 도둑 잡기 별 3개 | `huntWin()` 별 3 | `hunt[k]===3` |
-| `s_stars20` | skill | 🌟 | 🌟 ×20 | 단계 별 누적 20개 | `SAVE.stars` 합계 ≥20 (클리어 후 판정) | `stars` 합계 ≥20 |
-| `s_all3_12` | skill | 👑 | 1️⃣2️⃣ ⭐⭐⭐ | 12단계까지 모두 별 3개 | `stars[0..11]` 모두 3 | `stars[0..11]` 모두 3 |
-| `f_banana` | fun | 🍌 | 🍌 👮 😵 | 바나나로 첫 미끌 | `ext.cnt.banana>=1` (T1 미끄러짐 발동 때 +1) | — |
-| `f_donut2` | fun | 🍩 | 🍩 👮👮 💕 | 도넛에 경찰 2명 이상 모으기 | `useItem('donut')` 때 유인된 경찰 `n>=2` → `ext.cnt.donut2=1` | — |
-| `f_bush10` | fun | 🌳 | 🌳 🤫 ×10 | 덤불에 누적 10번 숨기 | `ext.cnt.bush>=10` (`arrive()`에서 `'L'` 칸 도착마다 +1) | — |
-| `f_box2` | fun | 📦 | 📦 👮 📏 | 상자 쓴 채 경찰 2칸 안에서 버티기 | 단계에서 `G.fx.box>0 && !p.moving`이고 2칸 안에 (미끄러지지 않은) 경찰이 있을 때 → `ext.cnt.boxnear=1` | — |
-| `f_whistle20` | fun | 📣 | 📣 ×20 | 호루라기 누적 20번 | `ext.cnt.whistle>=20` (`whistle()` 성공 호출마다 +1) | — |
-| `f_skin` | fun | 👕 | 👕 🔁 ✨ | 스킨 갈아입기 | 상점 `입기` 또는 스킨 구매(자동 착용) 순간 → `ext.cnt.skin=1` | — |
-| `f_same5` | fun | 🔁 | 🔁 1️⃣ ×5 | 같은 단계 5번 놀기 | `ext.cnt.plays['lv1'..'lv18']` 중 하나 ≥5 (`startLevel` 새로 시작할 때 +1, 미로·무궁화·이어하기 제외) | — |
-| `f_alltools` | fun | 🧰 | 🧰 5️⃣ ✅ | 도구 5종 모두 써 보기 | `ext.cnt.used`에 `cloak, donut, shoes, box, banana`가 모두 1 (`useItem` 성공 때 기록) | — |
-
-2. **지급·보상**
-   - `grantSticker(id)` 하나로 통일: 이미 `SAVE.ext.stk[id]`면 무시(중복 0). 없으면 `1`로 기록 → `writeSave()` → 알림 예약 → 마일스톤 확인.
-   - **마일스톤:** 스티커 총 장수(특수 키 `_`로 시작하는 키 제외)가 **6·12·18·24장**이 되는 순간 각각 **+50 코인**. `ext.stk._r6`/`_r12`/`_r18`/`_r24`로 1회만 지급(총 최대 200코인). `SAVE.coins += 50`.
-   - **알림(플레이를 멈추지 않음):** 화면에 스티커가 날아와 `짠! 새 스티커 · <이름>`을 **1.5초** 보여 주는 고정 레이어(`pointer-events:none`, 모달보다 위 z-index). 한 번에 여러 장이면 0.5초 간격 큐. 마일스톤이면 뒤이어 `🪙 +50 코인!` 토스트. **모달·입력·`G.state`를 건드리지 않는다.**
-   - **소급 지급(1회):** T0 마이그레이션에서 위 표 '소급' 칸만 계산해 `grantSticker(id,{silent:true})`로 조용히 붙이고(마일스톤 코인은 지급), 로비 진입 시 `📒 새 스티커 N장이 붙었어요!` 토스트 한 번. 소급으로 넘긴 마일스톤도 1회 지급한다. (③ 전부 클리어 저장이면 13장 → `_r6`, `_r12` → +100코인. 테스트 기대값에 넣을 것.)
-   - 판정 위치: `win()`(일반·미로 분기 각각), `huntWin()`, `useItem()`, `whistle()`, `arrive()`, `openTask()` 성공 콜백, `renderShop` 입기 핸들러/`buySkin`, `startLevel()` — 기존 함수 끝에 한두 줄씩. **수치·판정 로직은 바꾸지 않는다.**
-
-3. **화면**
-   - 로비 버튼 `📒 스티커북` (`.lobby-btns` 그리드에 추가, **높이 56px 이상** — 기존 `.lbtn` 최소 74px 유지, 작은 글씨에 `N/24`). `🎡 놀이터`(T4)와 함께 2열 그리드 한 줄을 이룬다. `updateLobby()`에서 `N/24` 갱신.
-   - 누르면 모달 `openModal('📒 내 스티커북', …)`: 상단에 선택한 스티커 크게(약 72px) + 이름 한 줄 + `pics`(조건 그림) 표시, 아래 스티커 격자. 처음 열면 안내 한 줄(예: `스티커를 눌러 보세요!`).
-   - 격자: **폰 4열 / 태블릿(가로, `min-width:760px`) 6열**, 행은 자동. 얻은 것은 컬러(이모지 그대로 + 밝은 카드), 아직은 **같은 그림을 회색 단색**(`filter:grayscale(1); opacity:.35`)으로. 스티커를 누르면 확대+이름이 바뀐다. 터치 영역 56px 이상.
-   - 모달이 길어도 `#mbox`의 기존 `max-height:92vh;overflow:auto`로 스크롤되고 가로 스크롤 0.
-
-4. **첫 만남 연출:** 첫 스티커 획득 알림이 크게 보이고, 스티커북 버튼에 새 스티커가 있으면 N/24 표시와 함께 한 번 반짝임(선택).
-
-완료 기준(T3): `window.__game` 훅으로 24개 조건을 각각 재현 → 각각 1장씩, 중복 지급 0, 총 24장. 6/12/18/24장째 +50코인 각 1회. 옛 저장 3종 소급 결과가 기록과 일치하고 새로고침해도 같은 장수·코인. 스티커북 화면 폰 4열·태블릿 6열, 획득/미획득 구분, 탭 확대.
-
----
-
-## T4. 🎡 놀이터 메뉴 + 🌺 무궁화 꽃이 피었습니다 ('아빠가 술래' 포함) (2일 · 안2)
-
-**목표:** 로비의 새 버튼 **🎡 놀이터** 안에, 아이가 이미 아는 놀이 **무궁화 꽃이 피었습니다**를 넣는다. 술래가 등을 돌린 동안만 다가가 깃발을 잡으면 승리. **걸려도 하트는 줄지 않는다.**
-
-1. **로비·메뉴**
-   - 로비 `.lobby-btns`에 `🎡 놀이터` 버튼 추가(T3의 `📒 스티커북`과 같은 줄, **높이 56px 이상**, 작은 글씨 `새 놀이!`). 버튼 id `tPlay`.
-   - 누르면 `openModal('🎡 놀이터', …)`: 놀이 카드 1개 — `🌺 무궁화 꽃이 피었습니다` 그림 안내(🙈 → 🚶 → 🚩) + 최고 기록(`최고 ⭐N · N번 놀이`, `SAVE.ext.mg`) + 시작 버튼 2개(각 56px 이상):
-     - `🤖 경찰이 술래` → `startMugunghwa(false)`
-     - `👨 아빠가 술래` → `startMugunghwa(true)`
-   - 첫 진입에는 그림 위주 짧은 안내 1회(예: "술래가 돌아볼 때 멈춰요! 🙈 → ✋ → 👀").
-
-2. **전용 맵 (`MUGUNGHWA`, `LEVELS` 밖에 별도 상수)**
-   - **가로 22칸 × 세로 7칸 고정 1종**, `theme:'out'`(또는 기존 테마 중 하나), `tasks:[]`, `items:[]`, `mug:true`. **`LEVELS` 배열에는 넣지 않는다**(`LEVELS.length`는 18 그대로, `check-maps.js` 영향 0).
-   - 기본안(워커가 조정해도 되지만 22×7·덤불 3곳·시작↔깃발 거리 약 18칸 유지):
-     ```
-     ######################
-     #........L...........#
-     #....................#
-     #P........L.........E#
-     #....................#
-     #..............L.....#
-     ######################
-     ```
-     (`P` 시작 x1,y3 · `E` 깃발 x20,y3 · `L` 덤불 3곳 (9,1)·(10,3)·(15,5))
-   - `startLevel(-1, null, MUGUNGHWA)`로 진입. `G.lv = -1`이므로 **`win()` 맨 앞에 `if(G.L.mug){ mugWin(); return; }` 분기**를 둬서 `SAVE.stars[-1]`·`awardCoins('lv',-1…)`에 절대 닿지 않게 한다. `startLevel`의 `lvname`·첫 토스트·`hud` 표시도 mug 분기(예: `#hud`에 `mug` 클래스를 켜 `#mis·#hp·#items·#act·#mtrack` 숨김, 이름 `🌺 무궁화 꽃이 피었습니다`). `G.exitOpen`은 빈 배열 덕에 자동 true(깃발 `E` 통과 가능).
-   - 술래 경찰은 **실제 경찰 엔티티가 아니다**(맵에 `u~r` 없음). `draw()` 맨 앞에서 `if(G && G.L.mug){ drawMug(now); return; }`로 **전용 그리기 함수**를 두고, 기존 단계·미로·도둑 잡기 그리기 코드는 건드리지 않는다. 술래는 오른쪽 끝 깃발 바로 옆(약 x19,y3)에 크게 그린다: 등을 돌림(🙈 또는 등 돌린 경찰) / ❗ 예고 / 돌아봄(😠·👀, 왼쪽을 봄).
-   - **맵 전체가 한 화면에:** mug 모드 전용 타일 크기 `mts = Math.max(14, Math.min(64, Math.floor((W-8)/22), Math.floor((H-260)/7)))` 식으로 계산해 22×7 전체를 카메라 이동 없이 중앙에 표시(폰 390×844 → 약 17px, 태블릿 1024×768 → 약 46px). 글자는 캔버스 큰 글씨. 가로 스크롤 0.
-
-3. **놀이 규칙(술래가 경찰일 때) — `G.mug = {phase, t, len, caught, streak, …}`**
-   - 순환: **구호(`chant`) → 예고(`warn` 0.4초) → 돌아봄(`look` 1.2초) → 구호**.
-   - 구호: `무 궁 화 꽃 이 피 었 습 니 다` 글자가 **한 자씩** 화면 위쪽에 크게 뜨고, 한 자마다 음 높이가 계단처럼 오르는 소리(`beep`, `SAVE.snd` 연동). 길이는 매번 **1.5~4초 무작위**.
-   - 예고: 0.4초. 술래 머리 위 **❗** + **구호 소리 끊김**(새 음 없음). 이때 아이가 손을 떼고 멈출 시간을 준다.
-   - 돌아봄: 시작할 때 화면 플래시. **판정: 돌아봄 시작 후 0.25초 유예가 지난 뒤에도 `p.moving`이 true이고, 플레이어가 덤불(`L`) 위에 있지 않고, 무적(`G.safe>0`)이 아니면 걸림.** 걸리면:
-     - 하트 불변(`G.hp` 건드리지 않음).
-     - **3칸 뒤로 후퇴**(시작 쪽으로, 막히면 갈 수 있는 칸까지) + `G.safe = Math.max(G.safe, 1)` **1초 무적** + `G.mug.caught++`, `streak++`, `G.state` 유지. 토스트 `🙈 걸렸다! 3칸 뒤로!`, `SFX.bad()`·약한 흔들림.
-     - 그 돌아봄 동안 걸림 없는 아이는 `streak=0`.
-   - `streak>=3`이면 다음 구호를 길게(최대 4초 근처, 예: `len = Math.min(4, len + 1.5)`), 과하지 않게.
-   - 이동: 기존 D-패드·키보드(`stepPlayer`/`canWalk`) 그대로. 손을 떼면(`p.moving===false`) 멈춤. 덤불 안은 돌아볼 때 움직여도 안 걸린다. `update(dt)`에서 mug 분기(`mugTick(dt)`)로 단계·미로·도둑 잡기 로직과 분리.
-
-4. **'아빠가 술래' 옵션 (`startMugunghwa(true)`)**
-   - 자동 구호 타이머 없이, 화면 **위쪽 가운데 큰 버튼 `👀 돌아보기!`**(높이 56px 이상, 가는 손가락이 아닌 아빠가 누르기 쉽게 큼직하게)가 구호 중에 활성.
-   - 아빠가 누르면 **0.4초 ❗ 예고 → 돌아봄**. 돌아봄은 **최대 1.5초 유지**(다시 누르면 일찍 끝냄) 후 1초 대기(버튼 비활성 표시) → 다시 `👀 돌아보기!`. 판정·후퇴·무적·보상은 경찰 술래와 동일.
-   - 버튼은 게임 HUD 위(z-index), 폰·태블릿에서 다른 요소와 겹침 0. 무궁화 모드가 아니면 숨김. `show('title')` 등으로 나가면 정리.
-   - `G.safe`가 시작 2초 무적을 주므로 첫 2초는 안 걸림(그대로 OK).
-
-5. **보상·저장**
-   - 깃발(`E`) 도착 → `mugWin()`: **별 = 걸린 적 0번 3별, 2번 이하 2별, 그 외 1별**(미로와 같은 규칙). **코인 = 3별 20 · 2별 15 · 1별 10**(본편 30/50/80보다 작게; `awardCoins`의 첫 클리어 +50 보너스는 주지 않는다 — 직접 `SAVE.coins += coin`).
-   - `SAVE.ext.mg.best = Math.max(best, stars)`, `SAVE.ext.mg.plays++`, `writeSave()`. `SAVE.stars`·`SAVE.unlocked`·`SAVE.fc`는 건드리지 않는다.
-   - 승리 모달(`🌺 깃발을 잡았어요!`): 별 표시 · 코인 문구 · 버튼 `🔁 한 판 더` / `🎡 놀이터` / `🏠 홈`. (T2 춤 3초가 되면 함께.)
-
-완료 기준(T4): 로비 `🎡 놀이터`(높이 ≥56px) → 메뉴 → 두 술래 모드 진입. 22×7 맵 전체가 폰 390×844·태블릿 1024×768에서 한 화면(가로 스크롤 0). 구호 1.5~4초·예고 0.4초(❗·소리 끊김)·돌아봄 1.2초·유예 0.25초가 코드/실측과 일치: 돌아봄 시작 0.26초에 움직임 → 걸림·3칸 후퇴·1초 무적·하트 불변, 정지·덤불 → 안 걸림. 걸림 0번 승리 → ⭐3·+20코인, 1~2번 → ⭐2·+15, 3번 이상 → ⭐1·+10, `ext.mg` 저장·새로고침 유지. 아빠가 술래: 버튼 → 0.4초 예고 → 돌아봄(최대 1.5초) → 1초 대기.
-
----
-
-## T5. 📣 호루라기 멀티터치 즉시 반응 + 🕹️ 축구게임형 원형 가상 조이스틱 (0.5~1일 · 조작 버그 수정 + 조작감)
-
-**목표:** 아들이 **도둑 잡기(내가 경찰)**를 할 때 왼손 엄지로 이동 패드를 누른 채 오른손으로 호루라기를 누르면 잘 안 눌리던 문제를 고치고, 4방향 화살표 버튼 패드를 **축구 게임처럼 손가락을 밀면 둥근 노브가 따라오는 원형 가상 조이스틱(아날로그 스틱 느낌)**으로 바꾼다. **새 기능이 아니라 입력(조작)만 고친다** — 게임 규칙·수치·맵·경찰 AI·`whistle()` 본문·`G.wcd` 8초 쿨타임·`G.boost`·저장(`SAVE`·`ext`)은 한 글자도 바꾸지 않는다. T0~T4 구현과 함께 이번 TASK 003에 포함해 작업한다.
-
-### 기준 코드 (지금 main `index.html` 실측 — T0~T4 작업 후에는 줄 번호가 달라지므로 **id·함수 이름**으로 찾는다)
-- `$('act').onclick = …` (현재 1183행): `click`은 손을 **뗄 때** 나는 이벤트라, 다른 손가락으로 `#pad`를 누른 채(멀티터치)이거나 손가락이 조금 밀리면 브라우저가 click을 지연하거나 누락한다.
-- `updateHUD` (1017행): 도둑 잡기에서 0.4초마다(내부 `updateHUD()` 호출 시마다) `$('act').textContent = al`로 버튼 **텍스트 노드를 통째로 갈아 끼운다**(`📣 ${Math.ceil(G.wcd)}초` / `📣 호루라기`). `startLevel` 816행도 `$('act').textContent = G.hunt?'📣 호루라기':'✋ 하기'`로 통째 교체 → 터치 입력과 충돌할 수 있다.
-- 키보드 `Space` (1201행): `$('act').click()` 호출 — click 핸들러를 없애면 Space도 같이 죽으므로 반드시 새 실행 함수를 부르게 고친다.
-- `#pad` (272~275행 `<button id="pU/pL/pR/pD">`, 124~128행 CSS, 1186~1196행 `PADB`·`clearPad()`·`padShow()`·`setDir()`·`dirAt(e)`): 패드 전체가 터치 영역이고 손가락 방향(각도)으로 `setDir(d, d2)` → `input.dir / input.dir2`를 채운다. `pickStep()`의 대각선 보조·코너 슬립·되돌아서기(6세 조작 보정)와 `stepPlayer()`는 그대로 이 입력을 쓴다.
-- `clearPad()` 호출처: `die()`(983)·`mazeCaught()`(932)·`openTask()`(1108)·`blur`(1203). `padShow()`는 `setDir()` 안에서만 호출.
-
-### 1. 호루라기 버튼(`#act`) — 누르는 순간 즉시 실행 (멀티터치에서도 100%)
-1. **`actPress()` 하나로 통합, `pointerdown`으로 발동**
-   - 기존 1183행 핸들러 본문을 그대로 옮긴 함수:
-     ```js
-     function actPress(){ if(!G||G.state!=='play')return; if(G.hunt){whistle();return;} const s=stationHere(); if(s)openTask(s); else toast('미션 기계 위에서 눌러요'); }
-     ```
-   - `#act`에는 **`pointerdown` 핸들러만** 단다: `$('act').addEventListener('pointerdown', e=>{ if(e.pointerType==='mouse'&&e.button!==0)return; e.preventDefault(); actPress(); });` — 누르는 즉시(같은 프레임) 발화하고, 손가락마다 고유한 `pointerId`라 다른 손가락(조이스틱)과 완전히 독립이다. **기존 `onclick` 핸들러는 제거**한다(click으로 다시 부르지 않는다 — 이중 발동 금지).
-   - 키보드 `Space`의 `$('act').click()` → **`actPress()` 직접 호출**로 변경(Space 동작 유지, `e.preventDefault()` 유지).
-   - `#act` CSS: `touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;` 추가. 눌림 피드백은 `:active`(또는 `.press` 클래스)로 준다(예: `transform: translateY(3px)` — `.on`의 `pulse` 애니메이션과 겹치지 않게). `.on`(녹색 점등) 조건은 지금처럼 `G.hunt?G.wcd<=0:!!stationHere()` 유지.
-2. **버튼 내부 구조 분리 — 바뀐 글자만 갱신**
-   - HTML을 `<button id="act"><span class="act-ico">📣</span><span class="act-lbl">호루라기</span></button>` 형태로 분리(기본은 ✋ 하기). 표시 규칙: **도둑 잡기** = ico `📣`, lbl = 쿨타임 중 `${Math.ceil(G.wcd)}초` 아니면 `호루라기`(화면상 지금처럼 📣 아이콘 + 글자); **일반 단계·미로** = ico `✋`, lbl `하기`.
-   - 갱신은 헬퍼 하나(예: `setActFace()`)로: 쿨타임 숫자(`act-lbl.textContent`)만 **이전 값과 다를 때** 바꾼다(같으면 DOM 대입조차 하지 않음 — 기존 `if($('act').textContent!==al)`처럼 비교). **버튼을 통째로 다시 그리거나 `innerHTML`·`textContent` 교체 금지**(스팬 노드 유지). `startLevel` 816행과 `updateHUD` 1017행의 `$('act').textContent=…`를 모두 이 헬퍼로 교체한다.
-   - `.act-ico`·`.act-lbl` 정렬: `display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05` 등으로 아이콘 크게 + 라벨 `white-space:nowrap`, 쿨타임 숫자(`6초`)가 잘리지 않게.
-   - 완료 기준: `#act` 안의 `.act-lbl`이 쿨타임 동안 1초에 한 번(숫자가 바뀔 때)만 바뀌고, `.act-ico` 노드는 유지(교체 0).
-3. **터치 영역 확대(모든 모드 공통):** 기존 112×76px에서 넉넉하게 — **한 축 이상 ≥ 76px**(권장: 높이 84px 이상, `min-width:112px` 유지 또는 지름 92px 내외의 **원형 버튼**, 어느 쪽이든 터치 영역은 가로·세로 모두 ≥76px). 도둑 잡기·일반 단계의 `#act` 모두 같은 크기·스타일, 기존 `#hud.hunt #act{font-size:18px;padding:0 4px}` 같은 축소 규칙은 새 구조에 맞게 정리. 폰 390×844·태블릿 1024×768 가로에서 `#right`(도구 줄 + `#act`)가 화면 밖으로 잘리거나 다른 HUD와 겹치지 않게.
-
-완료 기준(1): 도둑 잡기에서 왼손 조이스틱을 `pointerdown`으로 잡은 **채로** 오른손으로 `#act`를 `pointerdown` → 즉시 `whistle()` 발동(`G.wcd===8`, `G.boost===1.4`, 토스트), 쿨타임 중 다시 누르면 `📣 N초 뒤에 다시 불 수 있어요` 토스트·`G.wcd` 불변, Space 키 동작 유지, click 핸들러 제거로 중복 발동 0. 버튼 터치 영역 ≥76×76px.
-
-### 2. 🕹️ 원형 가상 조이스틱 (축구 게임형)
-1. **DOM/CSS 교체:** `#pad` 안의 `#pU/#pL/#pR/#pD` 버튼 4개와 관련 CSS(`#pad button`, `#pU…`, `.h`, `#pad::after` 가운데 점)를 지우고
-   ```html
-   <div id="pad"><div id="stick"></div></div>
-   ```
-   로 바꾼다. `#pad`는 그대로 원형 베이스(186px, `left:10px;bottom:calc(14px + var(--sab))`, `touch-action:none`, 기존 radial 배경 유지 또는 테두리 링 한 겹 추가). `#stick`은 가운데 놓인 원형 노브(약 76~84px, 흰 바탕+검은 테두리+그림자, 가운데 점/작은 이모지)로 `pointer-events:none`. 노브는 `transform: translate(dx,dy)`로 손가락을 따라 **베이스 반지름 − 노브 반지름**까지 움직인다. `#pad`가 이미지를 가리지 않게 `z-index`·터치 순서는 기존과 동일.
-2. **포인터 처리 — 조이스틱·`#act` 완벽 분리:** `#pad`의 `pointerdown`에서 그 `pointerId`만 `padPid`로 잡고 `try{pad.setPointerCapture(pid)}catch(_){}`. `pointermove`/`pointerup`/`pointercancel`/`lostpointercapture`는 **`e.pointerId!==padPid`면 무시**. `#act`는 `#pad`가 아닌 형제(`#right`)에서 자기 `pointerdown`을 받으므로 두 손가락이 서로를 뺏지 않는다 — 조이스틱을 잡은 손가락이 `#pad` 밖으로 밀려도 포인터 캡처 덕에 계속 추적하고, 오른손 `#act` 연타는 `padPid`·`input.dir`·노브 위치를 건드리지 않는다. `#pad` `pointerdown`은 `e.preventDefault()`로 스크롤·길게 눌러 메뉴·선택을 막는다.
-3. **벡터·방향 계산(기존 `setDir(d,d2)` 그대로 재사용):**
-   - 기준: `#pad`의 `getBoundingClientRect()` 중심 `(cx,cy)`, 반지름 `r=width/2`. 손가락 `dx=e.clientX−cx, dy=e.clientY−cy`, `dist=Math.hypot(dx,dy)`.
-   - **데드존 = 반지름의 14~18%(0.15 권장):** `dist < r*0.15`면 방향 없음 → `setDir(null,null)`(노브는 손가락 쪽으로 살짝만 따라와도 됨).
-   - **노브 위치:** `k=Math.min(1,dist/r)`, `maxMove = r − knobRadius(≈ 0.42~0.46·r)`, `(dx,dy)`를 `dist`로 나눠 `min(dist,maxMove)`만큼 이동해 `#stick.style.transform = `translate(${x}px,${y}px)``. 손가락이 베이스 밖으로 나가도 **각도는 유지**, 노브는 가장자리에 머문다.
-   - **8방향:** `angle=Math.atan2(dy,dx)`. 주 방향 = 큰 축(`|dx|>=|dy|` → `r`/`l`, 아니면 `d`/`u`), 보조 방향 = `Math.min(|dx|,|dy|)/Math.max(|dx|,|dy|) >= Math.tan(Math.PI/8)(≈0.414)`일 때만 작은 축 방향(대각선). 항상 `setDir(주, 보조|undefined)`를 호출 → `input.dir`/`input.dir2`, `input.buf`(0.35초 톡 기억), `pickStep()`의 대각선 보조·코너 슬립·반대 방향 되돌아서기, `stepPlayer()`를 **한 글자도 바꾸지 않고** 그대로 쓴다. `input.dir` 값은 `'u','d','l','r'` 그대로.
-   - **릴리스·취소:** `pointerup`/`pointercancel`/`lostpointercapture`에서 `padPid=null`, `input.dir2=null`, 키보드 키가 눌려 있으면(`held.length>0`) `keyDir()`로 키보드 방향을 복원하고 아니면 `input.dir=null`. 노브는 **중심으로 부드럽게 복귀**(CSS `#stick{transition:transform .12s ease-out}`, 드래그 중에는 `.drag` 클래스로 transition 해제하거나 JS 보간 — 어느 쪽이든 0.15초 안에 중앙 복귀). `blur` 리스너도 동일하게 정리.
-   - **기존 호출 정리:** `PADB`·`padShow()`는 제거(또는 빈 함수)하고 `setDir`에서 호출을 뺀다. **`clearPad()`는 이름 유지** — "노브 중앙 복귀 + `padPid=null`(및 `input.dir2=null`)" 함수로 새로 쓴다. `die()`·`mazeCaught()`·`openTask()`·`blur`가 `input.dir=null; clearPad();`로 부르므로 그 호출처들은 손대지 않아도 된다(노브가 남아 있지 않게).
-   - 키보드 `KEYMAP`·`held`·`keyDir()`·`Space`(→`actPress()`)는 그대로 동작. `setDir` 안의 `padShow()` 호출만 제거.
-4. **보이는 느낌:** 베이스 옅은 링/그라데이션, 누르면 노브 살짝 커짐 + 베이스 밝아짐 정도의 절제된 피드백. `@media (orientation:landscape) and (max-height:520px)`의 `scale(.8)` 규칙 유지. 390×844 폰·1024×768 태블릿 가로에서 `#pad`가 화면 밖으로 잘리거나 `#right`(도구 줄·호루라기)·HUD와 겹치지 않게. 모든 모드(일반·미로·도둑 잡기·무궁화)에서 같은 조이스틱이 보이고 동작한다(무궁화의 `p.moving` 정지 판정·아빠가 술래 버튼과 충돌 없음).
-
-완료 기준(2): 조이스틱 `pointerdown`→`pointermove`로 위/아래/왼쪽/오른쪽·4대각선 각각 → `#stick` transform이 그 방향(각 방향 성분 부호·최대 반경 이내)으로 이동, 캐릭터가 그 방향으로 이동(`input.dir`·`input.dir2` + 실제 좌표 변화), 데드존 안에서는 정지, 릴리스/`pointercancel`/`lostpointercapture` → `input.dir===null`·노브 중심 복귀. 조이스틱을 잡은 채 `#act` `pointerdown` → 캐릭터는 계속 이동 + 호루라기 즉시 발동. 벽·코너에서 끼임 없이 기존 코너 슬립·대각선 보조 동작, 키보드 이동·Space 정상.
-
-### 3. 검증 추가 항목 (아래 `검증` 체크리스트에 **더해서**)
-- **멀티터치 시뮬레이션(Playwright):** 조이스틱에 `pointerdown`(pointerId 1)+`pointermove` 유지 상태에서 `#act`에 `pointerdown`(pointerId 2) → `whistle()` 즉시 발동·`G.wcd>0`(8) 확인, 이어서 조이스틱 `input.dir` 유지·캐릭터 계속 이동·노브 위치 유지. 쿨타임 중 `#act` 재입력 → `G.wcd` 불변·안내 토스트. Space 키 1회 → `G.wcd===8`(발동 시).
-- **조이스틱 4방/대각선 드래그:** 각 방향 노브 위치 이동 + `input.dir/dir2` + 캐릭터 좌표 이동, 릴리스 시 노브 중앙 복귀·`input.dir===null`, 데드존 정지, 베이스 밖으로 나가도 각도 유지·노브 최대 반경 클램프.
-- **스크린샷:** 도둑 잡기 화면에서 **원형 조이스틱과 호루라기 버튼이 함께 보이는** 폰 390×844 · 태블릿 1024×768 가로 컷(기본 / 조이스틱 누른 상태(노브 이동) / 호루라기 쿨타임 숫자 표시), 가로 스크롤 0·겹침 0.
-- **회귀:** 일반 단계 `✋ 하기`(미션 기계)·미로·도둑 잡기에서 `#act` 표시·동작, `whistle()` 본문·`G.wcd` 8초·`G.boost`·도둑 멈춤(`freeze`) 수치 불변, `window.__game` 기존 이름(특히 `input`·`STAT`) 유지, `sw.js` `CACHE_NAME==='police-thief-v2-6'` 유지.
+**완료 기준(1):** 새 저장으로 시작하면 십자 방향키만 보이고(조이스틱·원형 링 없음) 버튼 4개 각각 ≥56px·십자 배치. `#dU/#dD/#dL/#dR` pointerdown → `input.dir` `u/d/l/r`·`.press` 피드백·캐릭터 실제 이동 → pointerup/cancel/lostpointercapture → `input.dir===null`·`.press` 0. 두 방향키 동시 또는 확장 영역 모서리 끌기 → `input.dir`/`dir2` 대각선. 방향키를 누른 채 `#act` pointerdown → 호루라기 즉시 발동(`G.wcd===8`)하면서 이동 계속. 놀이 방법의 `#padTgl` → `'stick'` 저장·새로고침 유지·기존 조이스틱 복귀, 다시 누르면 `'dpad'`.
 
 ---
 
 ### 검증 (필수 — CLAUDE.md §5 절차 그대로, `REPORT.md`에 실측값 표로)
 
-`tests/verify-task003.js`(Playwright)를 새로 만들어 아래를 자동 점검하고, `tests/check-maps.js`는 기존 그대로 통과시킨다.
+`tests/verify-task004.js`(Playwright)를 새로 만들어 아래를 자동 점검한다. `node tests/check-maps.js` → `ALL MAPS OK (18)`.
 
-- [ ] **문법·기준선**: 인라인 JS 구문 오류 0, `node tests/check-maps.js` → `ALL MAPS OK (18)`, `LEVELS.length === 18`, `ITEMS` 5종(`cloak, donut, shoes, box, banana`), `SKIN_DEFS` 6종, `window.__game` 기존 이름 전부 유지 + 새 이름(`STICKERS, grantSticker, openStickerBook, MUGUNGHWA, startMugunghwa, BGM, exportSave, importSave`) 정상. **`LEVELS` 1~18 데이터 JSON이 TASK 002 머지 커밋과 완전히 같음(회귀 0).**
-- [ ] **옛 저장 3종 호환**(T0 fixture ①②③): 로드 후 기존 12필드 값 불변, `ext` 기본값 병합, 무료 바나나 1회, 소급 스티커·마일스톤 코인 1회, 새로고침 2회째 중복 0. `policeThiefEscape_v1` 폴백 읽기 유지.
-- [ ] **저장 백업**: 내보내기 JSON = localStorage 값, 불러오기 왕복으로 코인·별·스킨·도구·`ext` 동일, 잘못된 JSON은 저장 무변경.
-- [ ] **T1 바나나**: 상점 구매(`SAVE.inv.banana` +1, 코인 −30) → 단계에서 놓기(`G.banana`) → 경찰 도착 → `c.slip` 3초(그동안 `sees=false`·총알 0·`meter=0`) → 3초 뒤 순찰 복귀. 미로 3종 중 하나에서 동일. 도둑 잡기에서 차감·설치 0. 이어하기 `snapshot()`에 바나나 없음.
-- [ ] **T2 표정·BGM**: 표정 8종(경찰 5·도둑 3) 각각 발동·1.2초 뒤 소멸·캐릭터당 1개. `BGM.pattern`이 상태에 따라 `sneak→chase→exit→sneak` 0.3초 안에 전환(단계·미로·도둑 잡기 각 규칙), `notes` 증가, `SAVE.snd=false`→`off`·무음, `ext.opt.bgm=false`→BGM만 `off`, 로비 무음, `visibilitychange` 숨김 시 정지. 승리 춤 3초(스크린샷 2장). 실패 문구 기존 그대로.
-- [ ] **T3 스티커북**: 24개 조건 각각 재현 → 24장·중복 0, 6/12/18/24장째 +50코인 각 1회(총 +200), 소급 결과 ①②③ 기대값 일치, 버튼 높이 ≥56px, 폰 4열/태블릿 6열, 미획득 회색, 탭 확대.
-- [ ] **T4 무궁화**: 위 완료 기준의 판정 시각(구호 1.5~4초 · 예고 0.4초 · 돌아봄 1.2초 · 유예 0.25초)을 실제 프레임 시간으로 기록, 하트 불변, 3칸 후퇴·1초 무적, 별/코인 3종, `ext.mg` 저장, 아빠가 술래 버튼 동작(0.4초→최대 1.5초→1초 대기), 폰·태블릿에서 22×7 전체 표시·겹침 0.
-- [ ] **화면 회귀**: 로비·단계 선택(18칸)·단계 플레이·미로·도둑 잡기·상점·놀이 방법·백업 모달·스티커북·놀이터·무궁화에서 **콘솔 `console.error` 0 · `pageerror` 0**, **폰 390×844 · 태블릿 1024×768 가로 · 1280×800** 모두 `scrollWidth <= innerWidth`(가로 스크롤 0), HUD·버튼 겹침/잘림 0, 새 버튼 터치 영역 ≥56px.
-- [ ] **서비스워커 오프라인 유지**: `CACHE_NAME === 'police-thief-v2-6'`, 프리캐시 7항목 저장, `cache.addAll` 미사용. 하위 경로 `/Police-Thief-Escape/` 로컬 서버 + 새 컨텍스트 + `set_offline`으로 **S1**(온라인 1회 → 오프라인 루트: 200 `text/html`, 앱 화면·에러 0), **S2**(오프라인 `?test=1`: 앱 화면), **S3b**(캐시 전부 비움 → 오프라인 루트: `text/html` 밝은 HTML 카드 `🔄 다시 시도` 버튼) 통과. (S3a `index.html` 삭제 폴백은 유지 확인.)
-- [ ] **스크린샷 목록**(저장소 밖 폴더, 커밋 금지; REPORT에 경로): 폰·태블릿 로비(새 버튼 2개) / 스티커북(일부 획득·전부 획득, 폰 4열·태블릿 6열) / 바나나 설치·경찰 미끄러짐·복귀 / 표정 말풍선 8종 / 승리 춤(2프레임) / 놀이터 메뉴 / 무궁화: 구호·예고 ❗·돌아봄·걸림 후퇴·깃발 승리·아빠가 술래 버튼 / 저장 백업 모달 / SW S1·S2·S3b / 각 화면 크기별 가로 스크롤 0 확인.
-- [ ] **회귀**: 1·18단계 시작·클리어(완주 연출 유지), 도둑 잡기 3종·미로 3종 시작, 상점 구매·장착, 기존 도구 4종 사용, `📲 앱 설치` 흐름 유지.
-- [ ] **(T5) 호루라기 멀티터치**: 조이스틱 `pointerdown`+`pointermove` 유지 상태에서 `#act` `pointerdown` → `whistle()` 즉시 발동·`G.wcd>0`, 캐릭터·조이스틱 상태 유지, click 중복 발동 0, Space 유지, `#act` 터치 영역 ≥76px, 버튼 내부는 쿨타임 숫자만 갱신.
-- [ ] **(T5) 원형 조이스틱**: 4방·4대각선 드래그 시 노브 위치 이동 + 캐릭터 이동 + `input.dir/dir2`, 데드존 정지, 릴리스/`pointercancel`/`lostpointercapture` 시 중앙 복귀·`input.dir===null`, 코너 슬립·대각선 보조·키보드 유지, 모든 모드에서 동작.
-- [ ] **(T5) 스크린샷**: 도둑 잡기 화면에서 원형 조이스틱과 호루라기 버튼이 함께 보이는 폰 390×844·태블릿 1024×768 가로 컷(기본/누른 상태/쿨타임 숫자), 겹침·잘림 0.
-- 결과는 `REPORT.md`에 `항목 | 결과 | 실측 근거` 표로, `PROPOSALS.md` 갱신, `CLAUDE.md`의 단계 수·도구 5종·`ext` 구조·새 모드/버튼·`__game` 목록·캐시 버전(`police-thief-v2-6`)을 맞춰 적는다.
+- [ ] **문법·기준선**: 인라인 JS 구문 오류 0, `pageerror` 0, `console.error` 0. `LEVELS.length===18`, `ITEMS` 5종, `SKIN_DEFS` 6종, `TASKS` 9종, `STICKERS` 24장, `window.__game` 기존 이름 전부 + 새 이름(`DPAD, setPadMode, getPadMode, applyPadMode`) 정상. **`LEVELS` 1~18 JSON이 기준 커밋 `6b84c85`과 완전히 같음(회귀 0).** `SAVE.ext.opt` = `{bgm, pad}` 기본 `pad:'dpad'`, 옛 저장(`opt:{bgm:true}`만 있음)도 로드 후 `pad:'dpad'`, 기존 12필드 불변.
+- [ ] **D-pad 기본 표시**: 새 저장으로 게임 시작(일반 단계·도둑 잡기·미로·무궁화) → `#dpad` 보임·`#stick` 숨김·원형 베이스/점선 링 안 보임. 4개 버튼 실측 크기 **≥56×56px(권장 62)**·간격 4~6px·십자 배치(위·아래 버튼이 가운데 열, 좌·우 같은 행), 버튼마다 방향을 알 수 있는 글리프/`aria-label`. 폰 390×844·태블릿 1024×768 가로에서 `#items`/`#act`/HUD와 겹침 0·화면 밖 잘림 0·가로 스크롤 0(`scrollWidth<=innerWidth`).
+- [ ] **4방향 이동**: `#dU/#dD/#dL/#dR` 각각 `pointerdown` → `input.dir` `u/d/l/r`, `.press` 표시, 실제 캐릭터 좌표(`G.p.fx/fy` 또는 `tx/ty`)가 그 방향으로 이동 → `pointerup` → `.press` 해제·`input.dir===null`. 버튼을 0.5초 누르고 있으면 계속 이동.
+- [ ] **대각선**: ① 두 손가락(pointerId 1·2)으로 직각 두 버튼(예 ↑+→) 동시 `pointerdown` → `input.dir`/`dir2`가 직각 두 방향, `STAT.diag` 증가 또는 캐릭터가 대각 방향으로 진행, 한쪽을 떼면 남은 한 방향으로 계속. ② 한 손가락을 ↑ 버튼에서 두 버튼 확장 영역이 겹치는 안쪽 모서리(↑↔→ 사이)로 `pointermove` → 두 방향 활성(대각선), 가운데 빈 칸 → 방향 없음, 다른 버튼으로 끌면 그 방향으로 바뀜. 반대 두 방향(↑+↓) 동시 → 마지막 방향 1개.
+- [ ] **안전 해제**: `pointercancel`·`lostpointercapture`·`blur`·`visibilitychange`(hidden) → 해당 포인터 제거·남은 게 없으면 `input.dir===null`·`.press` 0. `die()`·`mazeCaught()`·`openTask()`·`startDance()`·`mugCatch()` 뒤 눌림·방향 잔상 0.
+- [ ] **멀티터치 + 호루라기**: 도둑 잡기에서 왼손 D-pad `pointerdown`(pointerId 1, 방향 유지) 상태로 오른손 `#act` `pointerdown`(pointerId 2) → `whistle()` 즉시 발동(`G.wcd===8`, `G.boost===1.4`, 토스트), **D-pad 방향·`.press`·캐릭터 이동이 끊기지 않음**(발동 전후 좌표 계속 변화), `#act`만 눌림·쿨타임 숫자 갱신. `#act` click 중복 0·터치 영역 ≥76px 유지. 쿨타임 중 `#act` 재입력 → `G.wcd` 불변·안내 토스트. Space 1회 → `G.wcd===8`(발동 시).
+- [ ] **토글**: 놀이 방법 모달에 `#padTgl`(높이 ≥44px) → 누르면 `SAVE.ext.opt.pad==='stick'`·`policeThiefEscape_v2`에 저장·라벨 갱신, `#stick` 보임·`#dpad` 숨김·기존 조이스틱 동작(노브 이동·8방향·데드존·릴리스 복귀·멀티터치) → 다시 누르면 `'dpad'`·십자 복귀. 새로고침 후 선택 유지. 옛 저장(`opt`에 `pad` 없음) → `'dpad'`. 모달을 연 채 전환해도 에러 0, 게임 중 전환 시 입력 잔상 0.
+- [ ] **모드별 화면**: 일반 단계(도구 줄+하기)·물음표 미로·도둑 잡기(호루라기)·무궁화(돌아보기 버튼) 각각에서 십자 방향키가 보이고 동작, 겹침·잘림 0.
+- [ ] **스크린샷 (필수, 저장소 밖 폴더, 커밋 금지, REPORT에 경로):** 폰 390×844 · 태블릿 1024×768 가로 각각 — ① 도둑 잡기 기본(십자 방향키 + 호루라기) ② 방향키 눌림 상태(↑ 등 `.press` 피드백) ③ 방향키 누른 채 호루라기 동시 멀티터치(쿨타임 숫자 표시) ④ 대각선(두 방향 눌림 또는 모서리 끌기) ⑤ 일반 단계(도구 줄 포함) ⑥ 무궁화 ⑦ 놀이 방법 모달의 조작 토글 ⑧ 스틱 모드로 전환한 도둑 잡기(기존 조이스틱 복귀) ⑨ 오프라인 v2-7 재접속 화면.
+- [ ] **서비스워커 오프라인 v2-7**: `CACHE_NAME==='police-thief-v2-7'`, 프리캐시 7항목 저장, `cache.addAll` 미사용. 하위 경로 `/Police-Thief-Escape/` 로컬 서버 + 새 컨텍스트 + 오프라인으로 **S1**(온라인 1회 → 오프라인 루트: 200 `text/html`, 앱 화면·에러 0), **S2**(오프라인 `?test=1`: 앱 화면), **S3b**(캐시 전부 비움 → 오프라인 루트: `text/html` 밝은 HTML 카드 `🔄 다시 시도`). activate 뒤 캐시 목록에 `police-thief-v2-6` 없음·`police-thief-v2-7`만 남음.
+- [ ] **회귀**: 옛 저장 3종 로드(기존 12필드 불변·`ext` 유지), 1·18단계 클리어, 바나나 미끄러짐, 표정·BGM, 스티커북, 놀이터 무궁화(아빠가 술래 포함), 상점·스킨·도구 5종, `📲 앱 설치`, 이어하기 — 모두 이전과 동일. 키보드 방향키·WASD·Space·Esc.
+- 결과는 `REPORT.md`에 `항목 | 결과 | 실측 근거` 표로, `PROPOSALS.md` 갱신, `CLAUDE.md`의 입력 설명·`ext.opt`·`__game` 목록·캐시 버전(`police-thief-v2-7`)을 맞춰 적는다.
 
 ### Git · 보고
 - 작업 브랜치 `claude/task-<TASK.md 커밋 해시 7자리>`에서만 커밋한다. **`main` push/merge 금지**(한 실장 검수 후 머지·배포).
-- 커밋 메시지 `TASK 003: <한 줄 요약>`. 변경 파일·커밋 해시·검증 표·스크린샷 경로·미확인 사항을 `REPORT.md`에 적는다. 대용량 파일·스크린샷은 커밋하지 않는다.
-- `REPORT.md`의 '남은 결정'에 **실패 문구 "물총" 변경 여부(보스 확정 대기 — 현재 기존 문구 유지)**와 실기기(갤럭시 탭) 미확인 항목을 적는다.
+- 커밋 메시지 `TASK 004: <한 줄 요약>`. 변경 파일·커밋 해시·검증 표·스크린샷 경로·미확인 사항을 `REPORT.md`에 적는다.
+- 대용량 파일·스크린샷·검증용 임시 파일은 커밋하지 않는다.
+- `REPORT.md`의 '남은 결정'에 실기기(갤럭시 탭) 미확인 항목과 보스가 실기기에서 다시 볼 조작감(버튼 크기·간격·위치)을 적는다.
 
 ### 보스가 정해 주면 좋을 것 (참고 — 이번 발주는 기본값으로 진행)
-1. 실패 문구 `총에 3번 맞았어요` → `물총` 변경 여부: **지금은 기존 유지**(T2 4번 주석 한 곳만 고치면 됨).
-2. 무궁화는 2차 묶음이었으나 1차(T0~T3)와 함께 한 발주로 넣는다.
-3. 태블릿 실기기(갤럭시 탭 S8) 60fps는 워커가 확인할 수 없으면 REPORT에 '미확인'으로 적는다.
+1. 토글 위치는 `❓ 놀이 방법` 모달 안(기본값 `dpad`). HUD에 상시 버튼은 두지 않는다.
+2. 진동은 `navigator.vibrate(8)` 가벼운 한 번(지원 기기만).
+3. 십자 배치 크기는 62px·간격 4px 기준, 390px 폰 겹침 0 안에서 조정.
