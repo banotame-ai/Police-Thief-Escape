@@ -128,15 +128,28 @@ h1 small{display:block;font-size:.5em;color:#fff}
 #coinHud{position:absolute;right:8px;top:calc(88px + var(--sat));font-size:15px;background:rgba(18,20,29,.78);border:2px solid #ffd23f;color:#ffd23f;padding:2px 8px;border-radius:999px}
 #hp{position:absolute;right:8px;top:calc(118px + var(--sat));font-size:22px;letter-spacing:2px}
 #fx{position:absolute;right:8px;top:calc(150px + var(--sat));font-size:18px;text-align:right;text-shadow:2px 2px 0 #000}
-/* 🕹️ 원형 가상 조이스틱(축구 게임형): 베이스 186px 전체가 터치 영역, 손가락을 따라 노브가 움직임 (TASK 003 T5) */
-#pad{position:absolute;left:10px;bottom:calc(14px + var(--sab));width:186px;height:186px;touch-action:none;border-radius:50%;
+/* 조작 영역 #pad: 기본은 ✥ 십자 방향키(.dpad, TASK 004), 놀이 방법에서 🕹️ 원형 조이스틱(.stick, TASK 003 T5)으로 바꿀 수 있음 */
+#pad{position:absolute;left:10px;bottom:calc(14px + var(--sab));width:194px;height:194px;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#pad.stick{width:186px;height:186px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,255,255,.22) 0 30%,rgba(255,255,255,.12) 31% 58%,transparent 60%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.35);transition:background .1s}
-#pad::before{content:'';position:absolute;inset:14px;border-radius:50%;border:3px dashed rgba(255,255,255,.28);pointer-events:none}
-#pad.on{background:radial-gradient(circle,rgba(255,255,255,.34) 0 30%,rgba(255,255,255,.2) 31% 58%,transparent 60%)}
+#pad.stick::before{content:'';position:absolute;inset:14px;border-radius:50%;border:3px dashed rgba(255,255,255,.28);pointer-events:none}
+#pad.stick.on{background:radial-gradient(circle,rgba(255,255,255,.34) 0 30%,rgba(255,255,255,.2) 31% 58%,transparent 60%)}
 #stick{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 38% 34%,#fff 0 55%,#dfe6f3 100%);border:4px solid #000;box-shadow:0 5px 0 rgba(0,0,0,.55);transition:transform .12s ease-out}
 #stick::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23f;border:3px solid #000}
 #pad.on #stick{transition:none;width:86px;height:86px;margin:-43px 0 0 -43px}
+#pad:not(.stick) #stick{display:none}
+#pad.stick #dpad{display:none}
+/* ✥ 십자 방향키: 62×62 버튼 4개, 간격 4px → 194×194 (3×3 그리드, 가운데·모서리는 빈 칸) */
+#dpad{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,62px);gap:4px;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#dpad button{width:62px;height:62px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;font-family:inherit;
+  color:#fff;background:rgba(22,26,38,.62);border:4px solid #000;border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 5px 0 3px rgba(0,0,0,.45);
+  text-shadow:0 2px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .06s,background .06s}
+#dpad button.press{transform:scale(1.08);background:#ffd23f;color:#111;text-shadow:none;box-shadow:0 0 0 3px #fff,0 1px 0 3px rgba(0,0,0,.45)}
+#dU{grid-area:1/2}#dL{grid-area:2/1}#dR{grid-area:2/3}#dD{grid-area:3/2}
+#dpad .dc{grid-area:2/2;align-self:center;justify-self:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid rgba(0,0,0,.6);pointer-events:none}
 #right{position:absolute;right:12px;bottom:calc(18px + var(--sab));display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #items{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
 .it{position:relative;width:52px;height:52px;font-size:26px;background:#fff;border:3px solid #000;border-radius:10px;box-shadow:0 4px 0 #000;padding:0}
@@ -321,7 +334,7 @@ h1 small{display:block;font-size:.5em;color:#fff}
   <div id="coinHud">🪙 0</div>
   <div id="hp"></div>
   <div id="fx"></div>
-  <div id="pad"><div id="stick"></div></div>
+  <div id="pad" class="dpad"><div id="dpad" role="group" aria-label="방향키"><button type="button" id="dU" data-dir="u" aria-label="위로">&#x25B2;&#xFE0E;</button><button type="button" id="dL" data-dir="l" aria-label="왼쪽으로">&#x25C0;&#xFE0E;</button><span class="dc"></span><button type="button" id="dR" data-dir="r" aria-label="오른쪽으로">&#x25B6;&#xFE0E;</button><button type="button" id="dD" data-dir="d" aria-label="아래로">&#x25BC;&#xFE0E;</button></div><div id="stick"></div></div>
   <div id="right">
     <div id="items"></div>
     <button id="act"><span class="act-ico">✋</span><span class="act-lbl">하기</span></button>
@@ -715,14 +728,15 @@ let SAVE=saveDefaults();
 /* ---- TASK 003: 확장 저장 SAVE.ext (기존 12개 필드는 그대로, 새 데이터는 ext 하나에만) ---- */
 const EXT_CNT_KEYS=['gems','tasks','bush','whistle','banana','donut2','boxnear','skin'];
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
-function extDefaults(){return{v:0,stk:{},cnt:{gems:0,tasks:0,bush:0,whistle:0,banana:0,donut2:0,boxnear:0,skin:0,used:{},plays:{}},mg:{best:0,plays:0},opt:{bgm:true}};}
+function extDefaults(){return{v:0,stk:{},cnt:{gems:0,tasks:0,bush:0,whistle:0,banana:0,donut2:0,boxnear:0,skin:0,used:{},plays:{}},mg:{best:0,plays:0},opt:{bgm:true,pad:'dpad'}};}
 function normExt(){if(!isObj(SAVE.ext))SAVE.ext=extDefaults();const e=SAVE.ext;
   e.v=Number.isInteger(e.v)?e.v:0;
   if(!isObj(e.stk))e.stk={};
   if(!isObj(e.cnt))e.cnt={};for(const k of EXT_CNT_KEYS)if(typeof e.cnt[k]!=='number'||!isFinite(e.cnt[k]))e.cnt[k]=0;
   if(!isObj(e.cnt.used))e.cnt.used={};if(!isObj(e.cnt.plays))e.cnt.plays={};
   if(!isObj(e.mg))e.mg={best:0,plays:0};e.mg.best=Math.max(0,Math.min(3,Math.round(+e.mg.best)||0));e.mg.plays=Math.max(0,Math.round(+e.mg.plays)||0);
-  if(!isObj(e.opt))e.opt={bgm:true};if(typeof e.opt.bgm!=='boolean')e.opt.bgm=true;}
+  if(!isObj(e.opt))e.opt={bgm:true};if(typeof e.opt.bgm!=='boolean')e.opt.bgm=true;
+  e.opt.pad=e.opt.pad==='stick'?'stick':'dpad';}
 let retroN=0; /* 소급으로 붙은 스티커 수 → 로비에서 토스트 한 번 */
 function loadSave(){let raw=null;try{let s=localStorage.getItem(SKEY);if(!s)s=localStorage.getItem(OLDKEY);if(s)raw=JSON.parse(s);}catch(e){raw=null;}
   /* 순서 주의: 기본값(banana:0)을 깔기 전에, 원본 저장에 inv.banana가 있었는지 기억해 둔다 (T1 첫 1개 무료) */
@@ -984,7 +998,7 @@ function startLevel(i,resume,Lx){
   initCops();
   G.exitOpen=keys.every(k=>k.got)&&st.every(s=>s.done)&&gems.every(g=>g.got);
   if(G.maze&&resume){G.catches=resume.catches||0;(resume.seen||'').split('').forEach((v,n)=>{G.seen[n]=+v;});}
-  show('game');$('hud').classList.toggle('maze',G.maze);$('hud').classList.toggle('hunt',G.hunt);$('hud').classList.toggle('mug',!!L.mug);$('mugLook').style.display='none';actFace.ico=actFace.lbl=null;setActFace();$('lvname').textContent=L.mug?`🌺 ${L.name}`:G.hunt?`👮 ${L.name}`:G.maze?`❓ ${L.name}`:`${i+1}단계 · ${L.name}`;
+  show('game');$('hud').classList.toggle('maze',G.maze);$('hud').classList.toggle('hunt',G.hunt);$('hud').classList.toggle('mug',!!L.mug);$('mugLook').style.display='none';actFace.ico=actFace.lbl=null;setActFace();applyPadMode();$('lvname').textContent=L.mug?`🌺 ${L.name}`:G.hunt?`👮 ${L.name}`:G.maze?`❓ ${L.name}`:`${i+1}단계 · ${L.name}`;
   $('bBright').style.display=(G.maze&&!G.hunt)?'':'none';$('bBright').style.opacity=G.hint?'1':'.45';
   updateHUD();
   /* 같은 단계 5번 놀기(스티커): 일반 단계를 새로 시작할 때만 +1 (미로·무궁화·이어하기 제외) */
@@ -1340,17 +1354,19 @@ function goBack(){if($('modal').classList.contains('on')){closeModal();return;}i
 function goHome(){if(screen==='game')ask('처음 화면으로 갈까?',()=>show('title'));else show('title');}
 function doSave(){if(!G)return;if(G.hunt){toast('도둑 잡기는 저장 없이 한 판씩 해요');return;}if(G.L.mug){toast('무궁화는 저장 없이 한 판씩 해요');return;}SAVE.cur=snapshot();toast(writeSave()?'💾 저장했어요!':'💾 이 화면에서는 저장이 안 돼요');SFX.pick();}
 function showHelp(){openModal('❓ 놀이 방법','',b=>{b.appendChild(el('ul','help',
-  '<li>🕹️ 화살표 버튼으로 움직여요. 손가락을 떼지 않고 밀어도 돼요!</li><li>🔑 열쇠를 찾고 📋 미션을 모두 해요</li><li>🚪 초록 문이 열리면 탈출! 별이 많을수록 🪙 코인을 더 받아요</li><li>🛒 아이템샵에서 도구와 새 스킨을 살 수 있어요</li><li>🔦 노란 불빛에 닿으면 경찰이 총을 쏴요! ❤️ 3번 맞으면 끝!</li><li>🤫 경찰 옆에서 ‘!’가 뜨면 멈춰요. 또 움직이면 ‘!!’</li><li>🌳 덤불 속에 숨으면 경찰이 못 봐요. 📦 상자도 가만히 있으면 안 들켜요!</li><li>👮 도둑 잡기: 📣 호루라기로 도둑을 멈추고 💨부스터! 덤불에 숨은 도둑은 들어가 잡아요</li><li>❓ 물음표 미로: 💡 버튼으로 초록 출구 힌트를 켜고 끌 수 있어요</li><li>🍌 바나나를 발밑에 놓으면 경찰이 밟고 3초 동안 꽈당!</li><li>📒 웃긴 일·잘한 일을 하면 스티커가 붙어요</li><li>🎡 놀이터: 무궁화 꽃이 피었습니다! 술래가 돌아볼 때 멈춰요</li>'));
+  '<li>🕹️ 화살표 방향키로 움직여요. (조이스틱은 여기서 바꿀 수 있어요)</li><li>🔑 열쇠를 찾고 📋 미션을 모두 해요</li><li>🚪 초록 문이 열리면 탈출! 별이 많을수록 🪙 코인을 더 받아요</li><li>🛒 아이템샵에서 도구와 새 스킨을 살 수 있어요</li><li>🔦 노란 불빛에 닿으면 경찰이 총을 쏴요! ❤️ 3번 맞으면 끝!</li><li>🤫 경찰 옆에서 ‘!’가 뜨면 멈춰요. 또 움직이면 ‘!!’</li><li>🌳 덤불 속에 숨으면 경찰이 못 봐요. 📦 상자도 가만히 있으면 안 들켜요!</li><li>👮 도둑 잡기: 📣 호루라기로 도둑을 멈추고 💨부스터! 덤불에 숨은 도둑은 들어가 잡아요</li><li>❓ 물음표 미로: 💡 버튼으로 초록 출구 힌트를 켜고 끌 수 있어요</li><li>🍌 바나나를 발밑에 놓으면 경찰이 밟고 3초 동안 꽈당!</li><li>📒 웃긴 일·잘한 일을 하면 스티커가 붙어요</li><li>🎡 놀이터: 무궁화 꽃이 피었습니다! 술래가 돌아볼 때 멈춰요</li>'));
   const t=el('div','help-tools');
   const mb=btn(SAVE.ext.opt.bgm?'🎵 음악 켜짐':'🔇 음악 꺼짐','',()=>{SAVE.ext.opt.bgm=!SAVE.ext.opt.bgm;writeSave();mb.textContent=SAVE.ext.opt.bgm?'🎵 음악 켜짐':'🔇 음악 꺼짐';SFX.tick();BGM.tick();});mb.id='bgmTgl';
-  const bk=btn('💾 저장 백업','',openBackup);bk.id='bkBtn';t.append(mb,bk);b.appendChild(t);});}
+  const pl=()=>getPadMode()==='stick'?'🎮 조작: 🕹️ 조이스틱':'🎮 조작: ✥ 방향키';
+  const pb=btn(pl(),'',()=>{setPadMode(getPadMode()==='stick'?'dpad':'stick');pb.textContent=pl();SFX.tick();});pb.id='padTgl';
+  const bk=btn('💾 저장 백업','',openBackup);bk.id='bkBtn';t.append(mb,pb,bk);b.appendChild(t);});}
 /* 💾 저장 백업 (보호자용): 내보내기 / 붙여넣은 저장 불러오기 */
 function exportSave(){writeSave();return localStorage.getItem(SKEY)||JSON.stringify(SAVE);}
 function validSave(o){return isObj(o)&&Array.isArray(o.stars)&&typeof o.unlocked==='number'&&(o.coins===undefined||typeof o.coins==='number')&&(o.inv===undefined||isObj(o.inv))&&(o.skins===undefined||isObj(o.skins))&&(o.ext===undefined||isObj(o.ext));}
 function importSave(json){let o;try{o=JSON.parse(json);}catch(e){return{ok:false,why:'JSON'};}
   if(!validSave(o))return{ok:false,why:'shape'};
   const before=localStorage.getItem(SKEY);
-  try{localStorage.setItem(SKEY,JSON.stringify(o));SAVE=saveDefaults();loadSave();updateLobby();return{ok:true};}
+  try{localStorage.setItem(SKEY,JSON.stringify(o));SAVE=saveDefaults();loadSave();applyPadMode();updateLobby();return{ok:true};}
   catch(e){try{if(before!=null)localStorage.setItem(SKEY,before);SAVE=saveDefaults();loadSave();}catch(_){}return{ok:false,why:'apply'};}}
 function openBackup(){openModal('💾 저장 백업','업데이트·새로 설치 전에 꼭 복사해 둬요.',b=>{
   const ta=el('textarea');ta.id='bkTxt';ta.value=exportSave();ta.spellcheck=false;b.appendChild(ta);const r=el('div','row');
@@ -1432,7 +1448,7 @@ function setActFace(){const ico=G&&G.hunt?'📣':'✋',lbl=G&&G.hunt?(G.wcd>0?`$
 /* ---- 🕹️ 원형 가상 조이스틱: 패드를 잡은 pointerId 하나만 추적(포인터 캡처), 데드존 15%, 8방향 → 기존 setDir(주, 보조) ---- */
 const PAD={pid:null,dead:.15,knob:.44};
 function stickTo(x,y){x=Math.round(x*10)/10;y=Math.round(y*10)/10;$('stick').style.transform=x||y?`translate(${x}px,${y}px)`:'';}
-function clearPad(){PAD.pid=null;input.dir2=null;$('pad').classList.remove('on');stickTo(0,0);}
+function clearPad(){PAD.pid=null;input.dir2=null;$('pad').classList.remove('on');stickTo(0,0);DPAD.ptrs.clear();DPAD.order.length=0;dpadPaint();}
 function setDir(d,d2){const prev=input.dir;input.dir=d;input.dir2=d2||null;if(d&&d!==prev){input.buf={d,t:G?G.time:0};input.tDown=performance.now();}}
 (function(){const pad=$('pad');
   const at=e=>{const r=pad.getBoundingClientRect(),R=r.width/2,dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+r.height/2),dist=Math.hypot(dx,dy),mx=R*(1-PAD.knob),m=Math.min(dist,mx);
@@ -1440,10 +1456,48 @@ function setDir(d,d2){const prev=input.dir;input.dir=d;input.dir2=d2||null;if(d&
     if(dist<R*PAD.dead){setDir(null,null);return;}
     const ax=Math.abs(dx),ay=Math.abs(dy),h=dx>0?'r':'l',v=dy>0?'d':'u',diag=Math.min(ax,ay)/Math.max(ax,ay)>=Math.tan(Math.PI/8);
     if(ax>=ay)setDir(h,diag?v:undefined);else setDir(v,diag?h:undefined);};
-  pad.addEventListener('pointerdown',e=>{e.preventDefault();if(PAD.pid!==null&&PAD.pid!==e.pointerId)return;PAD.pid=e.pointerId;try{pad.setPointerCapture(e.pointerId);}catch(_){}pad.classList.add('on');at(e);});
-  pad.addEventListener('pointermove',e=>{if(e.pointerId!==PAD.pid)return;at(e);});
+  pad.addEventListener('pointerdown',e=>{if(!pad.classList.contains('stick'))return;e.preventDefault();if(PAD.pid!==null&&PAD.pid!==e.pointerId)return;PAD.pid=e.pointerId;try{pad.setPointerCapture(e.pointerId);}catch(_){}pad.classList.add('on');at(e);});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId!==PAD.pid||!pad.classList.contains('stick'))return;at(e);});
   const up=e=>{if(e.pointerId!==PAD.pid)return;clearPad();if(held.length)keyDir();else input.dir=null;};
   pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);pad.addEventListener('lostpointercapture',up);})();
+/* ---- ✥ 십자 방향키 (TASK 004 기본): 손가락(pointerId)마다 방향 집합 → 합집합 → 기존 setDir(주, 보조) ----
+   버튼마다 포인터 캡처, pointermove 때 손가락 밑 방향을 다시 판정(버튼 rect를 간격/2+4px 확장 → 안쪽 모서리는 대각선, 가운데·바깥은 정지).
+   #act는 #pad 밖 형제라 pointerId가 달라 서로 간섭 0. */
+const DPAD={ptrs:new Map(),order:[],ext:6,btns:null};
+function dpadBtns(){return DPAD.btns||(DPAD.btns=[...document.querySelectorAll('#dpad button')]);}
+function dpadHit(x,y){const out=new Set(),e=DPAD.ext;for(const b of dpadBtns()){const r=b.getBoundingClientRect();
+  if(x>=r.left-e&&x<=r.right+e&&y>=r.top-e&&y<=r.bottom+e)out.add(b.dataset.dir);}return out;}
+function dpadPaint(){const on=new Set();for(const st of DPAD.ptrs.values())for(const d of st)on.add(d);
+  for(const b of dpadBtns())b.classList.toggle('press',on.has(b.dataset.dir));return on;}
+function dpadApply(){const on=dpadPaint();
+  for(let i=DPAD.order.length-1;i>=0;i--)if(!on.has(DPAD.order[i]))DPAD.order.splice(i,1);
+  for(const d of on)if(!DPAD.order.includes(d))DPAD.order.push(d);   /* 새로 눌린 방향이 맨 뒤 = 주 방향 */
+  const o=DPAD.order;if(!o.length){setDir(null,null);if(held.length)keyDir();return;}
+  const d=o[o.length-1];let d2=null;for(let i=o.length-2;i>=0;i--)if(o[i]!==OPP[d]&&o[i]!==d){d2=o[i];break;}
+  setDir(d,d2);}
+function dpadSet(pid,dirs){const prev=DPAD.ptrs.get(pid);
+  if(prev){/* 같은 손가락 안에서 새로 들어온 방향을 주 방향으로: 순서에서 빼 두면 dpadApply가 맨 뒤에 붙인다 */
+    for(const d of dirs)if(!prev.has(d)){const i=DPAD.order.indexOf(d);if(i>=0)DPAD.order.splice(i,1);}}
+  else for(const d of dirs){const i=DPAD.order.indexOf(d);if(i>=0)DPAD.order.splice(i,1);}
+  DPAD.ptrs.set(pid,dirs);dpadApply();}
+function dpadRelease(pid){if(!DPAD.ptrs.has(pid))return;DPAD.ptrs.delete(pid);dpadApply();}
+(function(){for(const b of dpadBtns()){
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();
+    if(!$('pad').classList.contains('dpad'))return;
+    try{navigator.vibrate&&navigator.vibrate(8);}catch(_){}
+    try{b.setPointerCapture(e.pointerId);}catch(_){}
+    const h=dpadHit(e.clientX,e.clientY);if(!h.size)h.add(b.dataset.dir);dpadSet(e.pointerId,h);});
+  b.addEventListener('pointermove',e=>{if(!DPAD.ptrs.has(e.pointerId))return;e.preventDefault();dpadSet(e.pointerId,dpadHit(e.clientX,e.clientY));});
+  const up=e=>dpadRelease(e.pointerId);
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('pointerleave',e=>{let cap=false;try{cap=b.hasPointerCapture(e.pointerId);}catch(_){}if(!cap)dpadRelease(e.pointerId);});
+  b.addEventListener('contextmenu',e=>e.preventDefault());}})();
+/* 조작 모드: SAVE.ext.opt.pad = 'dpad'(기본) | 'stick' */
+function getPadMode(){return SAVE&&SAVE.ext&&SAVE.ext.opt&&SAVE.ext.opt.pad==='stick'?'stick':'dpad';}
+function applyPadMode(){const m=getPadMode(),pad=$('pad'),was=PAD.pid!==null||DPAD.ptrs.size>0;
+  pad.classList.toggle('dpad',m==='dpad');pad.classList.toggle('stick',m==='stick');
+  clearPad();if(was){setDir(null,null);if(held.length)keyDir();}return m;}
+function setPadMode(m){if(m!=='dpad'&&m!=='stick')return getPadMode();SAVE.ext.opt.pad=m;writeSave();return applyPadMode();}
 /* 키보드: 누르고 있는 키 순서 기억 → 마지막 키가 주 방향, 그 전 수직 키가 보조 방향(대각선) */
 const KEYMAP={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r'};
 const held=[];
@@ -1451,6 +1505,8 @@ function keyDir(){const d=held[held.length-1]||null;let d2=null;if(d)for(let i=h
 addEventListener('keydown',e=>{const k=KEYMAP[e.key];if(k){if(!held.includes(k)){held.push(k);keyDir();}e.preventDefault();}else if(e.key===' '){actPress();e.preventDefault();}else if(e.key==='Escape')goBack();});
 addEventListener('keyup',e=>{const k=KEYMAP[e.key];if(!k)return;const i=held.indexOf(k);if(i>=0)held.splice(i,1);keyDir();});
 addEventListener('blur',()=>{held.length=0;input.dir=null;input.dir2=null;clearPad();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){held.length=0;input.dir=null;input.dir2=null;clearPad();}});
+applyPadMode();
 
 /* ===================== 😜 표정 말풍선 (그리기 전용 — 판정·수치 불변) ===================== */
 const BUB_T=1.2,BUB_FADE=.4;
@@ -1680,7 +1736,7 @@ let last=0;function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;i
 show('title');requestAnimationFrame(frame);
 window.__game={get G(){return G;},get SAVE(){return SAVE;},startHunt,startMaze,startLevel,genMaze,MAZES,copPass,pathTo,canWalk,cam,get TS(){return TS;},update,LEVELS,SKIN_DEFS,SPR,framesFor,openShop,renderShop,buyTool,buySkin,updateLobby,awardCoins,useItem,whistle,win,huntWin,show,showHuntMenu,showMazeMenu,openModal,closeModal,get screen(){return screen;},ITEMS,TASKS,input,STAT,skinOf,checkAll,arrive,loadSave,writeSave,draw,COIN_BY_STAR,FIRST_BONUS,finaleFX,
   /* TASK 003 */ STICKERS,grantSticker,openStickerBook,MUGUNGHWA,startMugunghwa,BGM,exportSave,importSave,
-  actPress,setActFace,clearPad,PAD,openPlayground,openBackup,showHelp,mugPress,MUG,DEAD_MSG,SLIP_TIME,stkCount,toggleSnd,updCop,bubTick,cBub,mugTick,get retroN(){return retroN;}};
+  actPress,setActFace,clearPad,PAD,/* TASK 004 */ DPAD,setPadMode,getPadMode,applyPadMode,openPlayground,openBackup,showHelp,mugPress,MUG,DEAD_MSG,SLIP_TIME,stkCount,toggleSnd,updCop,bubTick,cBub,mugTick,get retroN(){return retroN;}};
 </script>
 <script>
 /* PWA: 서비스 워커 등록 — 새 버전이 올라오면 다음에 열 때 자동으로 최신 화면으로 바뀐다.
