@@ -2,241 +2,252 @@
 
 발주자: 한 실장(Pickle) · 검수: 한 실장
 대상 저장소: `banotame-ai/Police-Thief-Escape` (루트 `index.html` 단일 파일 앱, 배포 https://banotame-ai.github.io/Police-Thief-Escape/)
-이전 발주: `TASK-004-done.md` (TASK 004 — 기본 조작 ✥ 십자 방향키 D-pad + 조이스틱 옵션 토글, 완료·머지됨 `f988a48`)
+이전 발주: `TASK-005-done.md` (TASK 005 — D-pad 톡=한 칸·길게 연속 + 조이스틱 감도 3단계 + 무궁화 패턴·깃발길 기믹 + 좀비 피하기 · SW v2-8, 완료·머지 `6299d6c`)
 
 ---
 
-## TASK 005 — ✥ D-pad 조작감 개선(톡=정확히 한 칸·길게=연속) + 🕹️ 조이스틱 감도 설정(낮음/보통/높음) + 🌺 무궁화 패턴 다양화 & 🚩 깃발길 기믹·함정 + 🧟 좀비 피하기 신규 모드 (SW v2-8)
+## TASK 006 — 🎨 도트 아트 세부화 리디자인 + 🧩 캐릭터 꾸미기(프리셋 23종 + 6부위 파츠 커스터마이저) + 화면 버전 배지 `v2-9` + 좀비 초기 스폰 거리 밸런스 (SW v2-9)
 
-### 왜 · 최종 결정 (보스 지시가 시간 순으로 바뀌었다 — **12-26 12:24 지시가 최종**)
-1. 12-25 23:18 — 조이스틱 감도가 별로 → "화살표로 표시해 주는 게 좋겠다" → TASK 004에서 D-pad 기본.
-2. 12-26 12:20 — 아빠: "경찰과 도둑에서 화살표를 다시 조이스틱 형태로 바꾸자. 조이스틱, 그 민감도 설정 좀 잘해 봐 봐." (조이스틱 기본 복귀 + 감도 설정)
-3. **12-26 12:24 긴급 정정(최종)** — "조이스틱으로 한 칸씩 움직이기 어렵다"는 실사용 피드백으로 **기본은 `dpad`(십자 방향키)로 확정**.
-   - **기본값 `dpad` 유지** — 조이스틱 기본 복귀는 취소. **저장값 마이그레이션 없음**(기존 저장의 `opt.pad`를 바꾸지 않는다).
-   - **D-pad 개선**: 한 번 톡 누르면 **정확히 한 칸**, 길게 누르면 **부드럽게 연속 이동**. 대각선 슬라이드·호루라기 멀티터치 유지.
-   - **조이스틱**은 설정 토글로 선택 유지 + **감도 `낮음 / 보통 / 높음`** 옵션(조이스틱 선택 시 사용).
-4. 같은 시각 추가 요구(유지): ① 🌺 무궁화 꽃이 피었습니다 **패턴 다양화** ② 🚩 **깃발까지 가는 길 기믹·함정** ③ 신규 모드 🧟 **좀비 피하기**.
+### 왜 · 보스 지시 (2026-12-26 21:01~21:06, 시간 순 — 모두 반영)
+1. 21:01 — **"경찰과 도둑의 도트를 조금더 세부화해서 디자인 조금더 예쁘게 가능??"** → A. 도트 아트 세부화 리디자인.
+2. 21:02 — "경찰 도둑의 케릭터 디자인으로 **마블, DC케릭터, 마리오, 포켓몬** 케릭터도 넣어줘" → B. 프리셋 스킨.
+3. 21:05 — "케릭터를 **내가 꾸밀수 있게** 해도 재밋겠다. **머리, 상의, 하의, 신발, 악세사리(모자, 날개, 지팡이, 무기 등 손에 드는것)** **건담**도 넣어줘" → B. 6부위 커스터마이저 + 건담 카테고리.
+4. 21:05 — "**다른것들도** 머리 상하의 신발 악세서리로 **다양하게** 만들어줘" → B. 파츠 풀을 카테고리 한쪽에 치우치지 않게 전 카테고리 골고루.
+5. 21:06 — "예를들면 **토이스토리** 케릭터도 추가해둬" → B. 토이스토리 카테고리(프리셋 + 파츠).
+6. 한 실장 숙제 2건(동시 반영) — C. 화면 내 **버전 배지 `v2-9`** 상시 노출, D. **좀비 피하기 초기 스폰 거리 밸런스**.
+7. **비주얼만 바꾼다.** 히트박스·이동 판정·D-pad 톡=1칸 조작감·조이스틱 감도·게임 룰(무궁화·좀비·미로·도둑 잡기)·저장 데이터는 **100% 그대로**.
 
-### 기준 상태 (main `f988a48` — 이 상태에서 작업)
-- 기준 커밋: **`f988a48`** (merge claude/task-5fc9667, TASK 004 머지, SW v2-7). 작업 시작 시 `git log --oneline -1` 확인.
-- `sw.js` 10행 `CACHE_NAME = 'police-thief-v2-7'` → 이번에 **`police-thief-v2-8`**.
-- `index.html` 1,809행. (아래 줄 번호는 `f988a48` 실측 — 작업 후 달라지므로 **id·함수명**으로 찾는다.)
-- 이전 발주서는 `TASK-004-done.md`로 보존돼 있다.
+### 기준 상태 (main `6299d6c` — 이 상태에서 작업)
+- 기준 커밋: **`6299d6c`** (merge claude/task-f7d06c9, TASK 005 머지, SW v2-8). 작업 시작 시 `git log --oneline -1` 확인.
+- `sw.js` 10행 `CACHE_NAME = 'police-thief-v2-8'` → 이번에 **`police-thief-v2-9`**.
+- `index.html` 2,154행. (아래 줄 번호는 `6299d6c` 실측 — 작업 후 달라지므로 **id·함수명·상수명**으로 찾는다.)
+- 이전 발주서는 `TASK-005-done.md`로 보존돼 있다.
+- 6세 수호가 갤럭시 폰(390×844)·태블릿(1024×768)에서 직접 보고 만진다. 결과물은 "한눈에 누구인지 알아보고, 귀엽고, 선이 또렷한" 카툰 도트여야 한다. 무섭거나 잔인한 표현 0.
 
-#### 지금 D-pad·조이스틱이 이렇게 생겼다 (실측 + 불편 원인)
-**D-pad (기본)** — CSS 131~143행, HTML 337행, JS 1449~1500행:
-- `#pad.dpad` 194×194, `#dpad` 3×3 그리드 62px 버튼 4개(`#dU/#dL/#dR/#dD`, `data-dir`, 간격 4px, 가운데 장식 `.dc`).
-- `DPAD={ptrs:new Map(),order:[],ext:6,btns}`. 버튼 `pointerdown` → `dpadHit(clientX,clientY)`(버튼 rect를 6px 확장해 **겹치는 방향 모두**) → `dpadSet` → `dpadApply` → **`setDir(주, 보조)`** → `pickStep`/`stepPlayer`. `pointermove`에서 `dpadHit` 재판정(이웃 버튼으로 끌기·안쪽 모서리 대각선), `pointerup/cancel/lostpointercapture` → `dpadRelease`.
-- **불편 원인 ① 톡 한 번이 2칸이 될 수 있다**: `setDir(d,d2)`(1452행)는 방향이 바뀔 때마다 `input.buf={d,t:G.time}`를 남긴다. 톡 누름 → `input.dir=d` → 타일 경계에서 1칸 출발(0.263초) → 손을 떼도(`input.dir=null`) `input.buf`가 아직 0.35초 안이라 **도착한 순간 `pickStep`이 버퍼로 2번째 칸을 또 간다**. `clearPad()`(1451행)는 `input.buf`를 지우지 않는다.
-- **불편 원인 ② 버튼 가장자리 톡 = 대각선**: `pointerdown`에서도 `dpadHit` 6px 확장 영역을 검사해 인접 버튼과 겹치면 두 방향(대각)이 잡힌다 — 누르려던 버튼 가장자리를 톡 치면 대각선이 된다.
-- **불편 원인 ③ 손 뗀 뒤 한 칸 더**: 길게 누르다 떼도 `input.buf`가 마지막 방향 변경 때 남아, 마지막 칸 도착 후 0.35초 안이면 한 칸을 더 간다.
-- 이동 엔진 `pickStep`(1046~1058)·`stepPlayer`(1059~1072): 타일 단위 등속 `3.8칸/초`(`shoes` 6.5, `hunt` boost ×1.5), 대각선 보조·코너 슬립·되돌아서기·입력 버퍼(0.35초) 포함. **판정 로직은 이번에도 바꾸지 않는다**(아래 D의 속도 훅 한 줄만 예외).
-
-**조이스틱 (옵션 `opt.pad==='stick'`)** — 1449~1463행:
-- 고정 원형 베이스 `#pad.stick` 186px(left:10, bottom:14+sab), `PAD={pid:null,dead:.15,knob:.44}` — R=93px, 데드존 15%(13.95px), 노브 최대 이동 52.1px, 노브 80px(누르면 86px).
-- `at(e)`: 베이스 중앙 기준 dx,dy → `dist < R*.15`면 정지, 아니면 **8방향 스냅**(`min/max ≥ tan(π/8)=22.5°`면 대각) → `setDir(h/l/u/d, 보조)`. **기울기 세기는 방향 외에 아무 영향이 없다**.
-- 같은 `setDir`를 쓰므로 **버퍼 2칸 문제가 똑같이 있다**. 22.5° 경계를 손가락이 오갈 때마다 주 방향이 바뀌고 `input.buf`가 계속 새로 채워진다.
-- pointerdown은 `#pad`(186px 원) 안에서만 잡힌다. `PAD.pid` 하나만 추적(멀티터치 분리는 되어 있음), `pointermove`/`up`/`cancel`/`lostpointercapture`.
-- `clearPad()`: `PAD.pid=null; input.dir2=null; #pad.on 제거; stickTo(0,0); DPAD 전부 비움`.
-
-**🌺 무궁화(🎡 놀이터)** — 1539~1637행: `MUGUNGHWA` 22×7 단일 직선 트랙(3행 통로, x=1 `P` → x=20 `E` 🚩, 덤불 `L` 3개). `MUG={chantMin:1.5,chantMax:4,warn:.4,look:1.2,grace:.25,dadLook:1.5,dadCool:1,back:3,safe:1,coin:{3:20,2:15,1:10}}`, `MUG_TXT`. `mugGo(ph)`로 `chant→warn→look→chant`(아빠 술래 `dad`은 `#mugLook` 누름으로 `warn→look→cool→chant`), `mugTick`·`mugCatch`·`mugWin`·`mugPress`·`mugFace`·`mugLayout`·`drawMug`. **패턴은 한 가지 리듬뿐**.
-- 폰 390×844에서 `mugLayout` 타일 `mts` = floor((390−8)/22) = **17px** — 지금 22열이라 기믹 아이콘을 그리기엔 너무 작다(아래 D).
-
-**모드 진입**: 로비 `.lobby-btns` 360~367행 — `#tStart`(플레이)·`#tHunt`(도둑 잡기)·`#tMaze`(물음표 미로)·`#tStk`·`#tPlay`(놀이터)·`#tShop`·`#tHelp`·`#tCont`. 핸들러 1427~1434행. `showHuntMenu`(1167)·`showMazeMenu`(1172). 미로 엔진 `MAZES`(1108)·`genMaze`(1109~1121)·`initCops`(1014)·`updCop`(1088)·`updMazeCop`(1126)·`copMove`(1075)·`bfs`/`pathTo`(964~968)·`canWalk`(972)·`copPass`(971)·`tileAt`·`drawMini`(1174). `update()` 1211~1234, `draw()` 1638~, `G` 생성 `startLevel` 980~1013.
+#### 지금 도트가 이렇게 그려진다 (실측 — 이 상태를 바꾼다)
+- **도트 도구**: `mk(w,h,fn)`(canvas 생성) · `R(g,col,x,y,w,h)`(1px 채우기) · `spr(rows,pal)`(문자열 행 배열 → 문자 1개 = 도트 1개, `pal[ch]` 색, 없는 문자는 투명) — 932~935행.
+- **캐릭터 스프라이트는 12×14 도트 2프레임뿐**이다: `THIEF_A/B`(938~939행)·`NINJA_A/B`(942~943행)·`GOLD_A/B`(946~947행)·`COP_A/B`(949~950행)·`CYBER_A/B`(953~954행)·`DET_A/B`(957~958행). `A`=정지, `B`=걷기(아래 2행 다리만 다름). `PAL`(936행) 공통 12색 평면 팔레트(명암·외곽선·하이라이트 없음, 단일 색 면).
+- `SKIN_DEFS`(961~971행) — 도둑 3종(`classic`·`ninja`·`golden`) + 경찰 3종(`classic`·`cyber`·`detective`), 각 `{name,price,desc,rows:[A,B],pal,aura?,fxName?}`. `SPR.thief[id]`/`SPR.cop[id]`(973~975행)에 `spr()` 결과 2장이 들어가고 `framesFor(kind,id)`(980행)로 꺼내 쓴다. `SPR.box`=상자(12×10).
+- **좀비 경찰**: `ZOMBIE_PAL`(민트/연두)·`ZCOP_A/B`(978행) — 경찰 `COP_A`를 재색칠하고 모자 1행만 바꾼 것 + `SPR.zombie`(979행). `drawZombie`(1965~1977행)가 민트 팔 2개·기울임·홀짝 hop·`morph` 변신 연출을 그린다.
+- **무궁화 술래**: 지금은 **경찰 스프라이트를 그대로 확대**해서 쓴다 — `drawMug`(1898행) 안에서 `framesFor('police',skinOf('police'))`를 `s=max(1.5,min(2.2,40/T+1))`, `cw=T*.75*s`, `ch=T*.875*s` 크기로 그리고 위에 이모지(🙈/😜/❓/😠/👀/❗)만 얹는다. **전용 '무궁화 인형' 스프라이트는 아직 없다.**
+- **그리는 크기**: `draw()`(1980행)가 `imageSmoothingEnabled=false`(도트 또렷)로 켠다. 캐릭터 `cw=TS*.75, ch=TS*.875`(TS: 폰 41 → 30.75×35.9 CSS px, 태블릿 64 → 48×56) — 12×14 도트가 2.56~4배로 커진다. 발밑 그림자는 `cx.ellipse(…, rgba(0,0,0,.25))` 타원 1개(경찰 2022행·플레이어 2042행·무궁화 1912·1920행·좀비 1966행·콘 1870행). 스킨 장식 `drawAura`(1956행: 닌자 머플러·황금 후광·사이버 네온 고리·탐정 돋보기)는 스프라이트 위에 따로 그린다 — **유지**.
+- **타일·벽·소품 전부 16×16**: `floorTile(a,b)`(986행 — 단색 + 점 3개 + 위/왼 1px 선)·`wallTile(base,top,line)`(987행 — 벽돌 줄 4개 + 세로줄 6개)·`THEME`(989~995행) 6종(`in` 감옥 · `maze` 미로 · `sewer` 하수도 · `night` 밤 골목 · `port` 항구 · `out` 놀이터 — 각 `f[0]`,`f[1]` 체크무늬 바닥 + `w` 벽 + `bg`). `TILE`(998~1008행): `door` A/B/C(996행 `doorTile(col)`), `key` a/b/c(997행 `keyTile(col)`), `exitC`(빨간 불 출구), `exitO`(초록 열린 문), `bush`(덤불), `gem`(보석), `item`(도구 상자), `stA`/`stB`(미션 기계), 그리고 `SPR.box`(엄폐 상자).
+- **무궁화(🎡 놀이터) 기믹**: 대부분 **벡터 도형 + 이모지**다 — `drawMugGim`(1874행): `M` 진흙=rrect(둥근 사각형) 2겹+거품 원, `R` 낙엽=🍂·🔔 이모지, `B` 부스터=rrect+⏩, `S` 방패=반투명 원+🛡️, `X` 엄폐=상자(12×10), `G` 바리케이드=점선 사각형+🚧+남은 시간 링, `C` 콘=`drawCone`(1870행) 벡터 삼각형, 깃발=🚩 이모지, 덤불=`TILE.bush`. 도넛 🍩·바나나 🍌·미니맵 점도 이모지/도형.
+- **상점·로비 미리보기**: `renderShop`(1543~1561행)과 `updateLobby`의 `#skinBar`(1532~1537행)가 `framesFor(...)[0].toDataURL()`을 `<img>`(`image-rendering:pixelated`)로 띄운다 → 합성 캔버스를 그대로 쓰면 자동 반영된다.
+- **로비**: `.lobby-btns`(381~391행) 9개 버튼(`#tStart`·`#tHunt`·`#tMaze`·`#tZombie`·`#tStk`·`#tPlay`·`#tShop`·`#tHelp`·`#tCont`), `.skinbar`(392행). 상단 `.topbar`(372~377행: 코인·별·📲·소리).
+- **HUD**: `#hud`(346~363행) — `#mis`·`#tb`(🏠↩️💾🔊)·`#bBright`·`#lvname`·`#coinHud`·`#hp`·`#fx`·`#pad`·`#right`·`#mugLook`. `#hud.mug`은 `#mis,#hp,#right,#fx,#bBright`를 숨긴다. **버전 표시는 아직 없다.**
+- **좀비 스폰**(`startZombie` 1241~1255행, `ZOMBIE` 1233행): `ZOMBIE.minDist=6`. 좀비는 시작점 **경로 거리** `≥ max(6, round(maxd*.4))`(부족하면 `≥6`), 일반 경찰은 `경로 ≥6 && 맨해튼 |dx|+|dy| ≥4`인 칸에서 출발한다(부족하면 `copPass` 아무 곳으로 이동). **직선(유클리드) 거리 조건은 없다.**
+- **저장**: `SAVE` 최상위 12필드 + `SAVE.ext`(752~769행): `{v, stk, cnt, mg, opt:{bgm,pad,joySens}, zombie:{best,plays}}`. `normExt()`(756~769행)가 잘못된 값을 기본값으로 정리한다.
 
 ### 건드리면 안 되는 것 (회귀 0)
-- `/*LEVELS*/`~`/*END*/` 18단계 데이터 한 글자(411~694행), 경찰 수치, `COIN_BY_STAR`, `FIRST_BONUS`, `SKIN_DEFS`, `SHOP_TOOL_PRICES`, `ITEMS` 5종, `TASKS` 9종, `MUGUNGHWA`의 기존 동작 규칙(걸림·3칸 후퇴·별·코인), `STICKERS` 24장·`grantSticker`·`stkCount`, `BGM`, `DEAD_MSG`, `SLIP_TIME`.
-- `whistle()`·`actPress()`·`#act` pointerdown·`setActFace()`·`#act` 120×86·Space 키. `#act`는 `#pad` 밖 형제 — 멀티터치 분리 구조 유지.
-- `setDir(d,d2)`의 기존 의미(`input.dir/dir2/buf/tDown`), `pickStep()`·`stepPlayer()`의 판정 로직, `OPP`, `DIRS`, `STAT`, 키보드 `KEYMAP`/`held`/`keyDir`/keydown·keyup, `blur`·`visibilitychange` 해제.
-- `SAVE` 12필드와 `ext` 기존 키(`v, stk, cnt, mg, opt.bgm, opt.pad`) 이름·의미, `snapshot()` 이어하기, `exportSave`/`importSave`. **`opt.pad` 기본 `'dpad'`, 값 이름 `'dpad' | 'stick'` 그대로**(`'stick'` 유지 — 기존 저장·테스트 호환). 새 키는 기본값 병합으로만 더한다.
-- `sw.js` 로직(설치·HTML network-first 3초 타임아웃·폴백·오프라인 카드·`cache.addAll` 미사용) — **`CACHE_NAME`만 `police-thief-v2-8`**.
-- 아이콘·매니페스트·`lobby-hero.jpg`·`📲 앱 설치` 흐름. `tests/verify-task001~004.js`는 수정하지 않는다(새 `tests/verify-task005.js`를 만든다).
+- **`/*LEVELS*/`~`/*END*/` 18단계 데이터 한 글자**(435~717행 부근) — 절대 수정 금지.
+- `SKIN_DEFS` 객체의 **id·name·price·desc·aura·fxName 텍스트**와 6종 키 구성(`classic,ninja,golden` / `classic,cyber,detective`) — 그대로. `SAVE.skin`/`SAVE.skins` 의미·값 이름 그대로(상점 유료 스킨 6종은 계속 상점에서 사고 입는다).
+- `SAVE` 최상위 12필드(`unlocked, stars, snd, cur, coins, inv, skins, skin, hunt, maze, fc, hint`) 이름·의미·기본값. `ext`의 기존 키(`v, stk, cnt, mg, opt.bgm, opt.pad, opt.joySens, mg.diff, zombie.best, zombie.plays`) 이름·의미·기본값. **새 데이터는 `SAVE.ext` 안에만 더한다.**
+- 이동·판정 엔진: `pickStep`·`stepPlayer`·`setDir`·`DPAD`·`PAD`·`JOY_SENS`·`KEYMAP`·`held`·`whistle`·`actPress`·`setActFace`·`#act`·`clearPad`·`canWalk`·`copPass`·`opaque`·`bfs`·`pathTo`·`HIT_R`·`CATCH_R`·`HURT_T`·`ITEMS`·`TASKS`·`STICKERS`·`BGM`·`SFX`·`MUG`·`MUG_PATTERNS`·`MUG_W`·`MUG_GIMMICK`·`MUGUNGHWA.map`·`MAZES`·`ZOMBIE`의 기존 키 값(속도·수·need·infectR·biteR·safe·freeze 등)·좀비 감염/물림/승리/패배 규칙·무궁화 패턴 타이밍·기믹 판정(`mugBlock`·`mugSpeedMul`·`mugCatch`·`mugTick`·`mugGimTick`)·`drawMini`(색 점 규칙)·미니맵.
+- `sw.js` 로직(설치·HTML network-first 3초 타임아웃·폴백·오프라인 카드·`cache.addAll` 미사용·`PRECACHE` 7항목) — **`CACHE_NAME`만 `police-thief-v2-9`**.
+- 아이콘·`manifest.webmanifest`·`lobby-hero.jpg`·`📲 앱 설치` 흐름. **새 이미지 파일·CDN·외부 폰트·외부 요청 0**(도트는 전부 코드로 그린다).
+- `tests/verify-task001~005.js`는 수정하지 않는다(새 `tests/verify-task006.js`를 만든다). `tests/check-maps.js` 그대로.
 
 ---
 
-### 무엇을
+## A. 🎨 도트 아트 세부화 리디자인 (오프라인 100% · 외부 이미지 0)
 
-## A. ✥ D-pad 조작감 개선 — **톡 = 정확히 한 칸, 길게 = 부드럽게 연속** (기본 `dpad` 유지)
+**목표:** 지금은 12×14·16×16 평면 도트라 작고 밋밋하다 → **도트 밀도를 2배로 올리고**, 외곽선·2~3단 명암·하이라이트·눈빛·볼터치·포인트 픽셀을 넣어 "예쁜 카툰 도트"로 다시 그린다. **그리는 방식·좌표·판정은 그대로 두고 그림만 바꾼다.**
 
-**목표:** 6세가 톡 누르면 딱 한 칸, 꾹 누르면 끊김 없이 쭉. 누르려던 버튼 가장자리를 톡 쳐도 대각선이 되지 않게.
+### A1. 해상도·공통 규칙
+1. **격자**: 캐릭터·무궁화 인형·소품 = **24×28 px 권장(최소 20×24, 현 12×14의 2배)**. 타일·벽·문·열쇠·탈출구·덤불·보석·기계·상자·기믹 = **32×32**(현 16×16의 2배). `spr(rows,pal)`/`mk(w,h,fn)`/`R`를 그대로 쓰거나 확장해 만든다.
+2. **명암 규칙**: 모든 캐릭터·소품에 ① 1px **외곽선**(진한 남보라 `#1d2a44` 계열 또는 기존 `k` `#1b1b22`, 배경색과 구분되게) ② 밝은 면→기본색→그늘 **2~3단 명암** ③ **하이라이트 1~3px**(머리·모자·금속·눈동자) ④ **눈빛**(흰 점 또는 반짝 1px, 눈동자 2px 이상) ⑤ **볼터치**(분홍 2px) ⑥ **포인트 픽셀**(단추·배지·별·단풍·꽃).
+3. **발밑 그림자**: 지금 `cx.ellipse` 타원은 유지하되, 캐릭터 도트 아래쪽(마지막 1~2행)에 발밑 어두운 픽셀을 넣어 접지감을 준다(그림자가 캐릭터 바깥으로 넘쳐 옆 칸을 가리지 않게).
+4. **외형 계약 유지**: 캐릭터·좀비·무궁화의 **그려지는 박스 크기(`cw`,`ch`)·중심 좌표·flip·회전·alpha·aura·말풍선·이름표 위치는 그대로**. 스프라이트 프레임 배열은 **`[0]=정지, [1]=걷기`** 의미 유지(`SPR.*[id]`, `framesFor()` 계약). 걷기 프레임은 다리·팔·보따리·망토 흔들림이 한눈에 다르게. (프레임을 4장으로 늘려도 되지만 `[0]`/`[1]` 의미와 기존 인덱싱은 유지.)
+5. **팔레트**: 스킨별 팔레트를 확장(각 10~16색: 밝음/기본/그늘/외곽선/포인트). 색은 기존 스킨의 인상을 유지하되 쨍하고 귀엽게. `PAL`·`SKIN_DEFS` 텍스트(이름·가격·설명)는 그대로.
 
-1. **기본값·마이그레이션 없음**: `extDefaults()`의 `pad:'dpad'`, `normExt()`의 정리 규칙 그대로. 기존 저장값을 바꾸지 않는다. `#pad.dpad`/`#dpad` 62px 버튼 4개·`.press`·`vibrate(8)` 유지.
-2. **pointerdown = 누른 버튼 하나만**: 버튼 `pointerdown`에서는 `dpadHit`(6px 확장)을 쓰지 않고 **그 버튼의 `data-dir` 하나만** 활성화한다(인접 버튼과 겹치는 가장자리여도 대각선이 되지 않음). `dpadHit` 재판정은 `pointermove`에서만(이웃으로 끌기·안쪽 모서리 대각선·가운데 정지는 기존 그대로 → `dpadSet(pid, dpadHit(...))`).
-3. **버퍼를 D-pad이 직접 관리**: `setDir`가 남기는 `input.buf`에 기대지 않는다. `setDir(d, d2, noBuf)` 같은 선택 인자나 호출 직후 `input.buf=null`로 D-pad이 세우는 방향은 버퍼를 남기지 않게 한다(키보드 `keyDir()`→`setDir(d,d2)`의 기존 버퍼 동작은 그대로).
-4. **톡 = 정확히 한 칸 (release 시점 판정)** — `DPAD`에 pointerId별 누름 기록(예: `press: Map<pid,{tx,ty,moved?}>` 또는 `DPAD.tap`):
-   - pointerdown 때 현재 `G.p.tx, G.p.ty`를 저장.
-   - `pointerup/pointercancel/lostpointercapture`에서, 그 누름 동안 **새 칸이 출발했는지**(`G.p.tx!==rec.tx || G.p.ty!==rec.ty`) 판정:
-     - **이미 출발함** → 그 칸만 가고 정지. `input.buf=null`로 **추가 칸 없음**.
-     - **아직 출발 전**(예: 칸 사이 이동 중에 톡 → release가 도착보다 빠름) → **딱 한 칸만 가는 1회성 버퍼** `input.buf={d, t:G.time}`를 남긴다(0.35초). `pickStep`이 `input.dir`이 null일 때 이 버퍼로 한 번만 출발하고 스스로 소비(`input.buf=null`)하므로 정확히 1칸.
-   - 길게 누르기: 누른 동안 `input.dir` 유지 → 도착 즉시 다음 칸(연속). 떼는 순간 위 규칙으로 **그 칸 완주 후 정지**(버퍼로 한 칸 더 없음).
-   - 톡 두 번 = 2칸(두 번째 톡의 버퍼/방향으로 다음 칸). 막힌 방향 톡 = 기존 `pickStep`의 코너 슬립·대각 보조 그대로(못 가는 게 정상인 경우 있음).
-   - 두 손가락 동시(직각 두 버튼 = 대각선), 한 손가락으로 이웃 버튼으로 끌기(방향 전환), 다른 손가락 `#act`(호루라기) — 기존 동작 유지. `#act`의 pointerId·다른 손가락은 절대 건드리지 않는다.
-5. **안전 해제·정리**: `clearPad()`(이름 유지, 호출처 `die`·`mazeCaught`·`openTask`·`startDance`·`mugCatch`·`blur` 그대로)와 `applyPadMode()`·`blur`·`visibilitychange(hidden)`에서 DPAD 포인터·`.press`·누름 기록·**1회성 버퍼까지** 비운다(다음 판·다음 모드로 잔상·버퍼가 새지 않게).
-6. **부드러운 연속 이동 확인**: 길게 누르는 동안 타일 경계에서 멈칫·방향 깜빡임 없이 다음 칸을 즉시 이어 간다(기존 `stepPlayer` 연속 동작 유지). 별도 홀드 임계(딜레이)를 두지 않는다 — 누르는 즉시 첫 칸이 출발한다.
+### A2. 대상 (전부 다시 그린다)
+| 대상 | 지금 | 바꿀 그림 |
+|---|---|---|
+| **도둑 `classic`(수호의 도둑)** | 12×14·단색 면·모자/눈가리개만 검정 | 24×28: **줄무늬 티**(흰·남색 가로줄 + 주름 명암), **빨간 띠 도둑 모자** 또는 **눈가리개**(한쪽 눈 반짝이는 큰 눈), **보따리**(등에 멘 자루·매듭·하이라이트), 웃는 입·볼터치, 남색 바지·운동화, 걷기 프레임 2종 |
+| **경찰 `classic`** | 12×14·파란 덩어리 | 24×28: 남색 제복+**금별 배지**·**은색 단추**·**벨트 버클**·**호루라기/호출기**(가슴·허리 디테일), 챙 있는 모자+모자 배지, 큰 눈·시선(앞을 보는 눈동자), 콧수염 대신 6세용 귀여운 얼굴, 걷기 프레임 |
+| **상점 스킨 4종**(`ninja`·`golden`·`cyber`·`detective`) | 12×14 | 위와 같은 24×28 밀도로 전부 리디자인(닌자: 두건 안 눈 반짝+빨간 머플러, 황금: 왕관 보석+금빛 명암, 사이버: 네온 회로+바이저 눈빛, 탐정: 체크 모자+돋보기). `aura` 연출(`drawAura`) 유지 |
+| **좀비 경찰** | `COP_A` 재색칠+모자 1행 | 24×28: **파스텔 민트·라벤더** 톤(피부 민트 `#a8f0b8`, 옷 민트/연두, 그늘 라벤더 `#b7a8ff`), **삐뚤어진 모자**(꺾인 챙·찢긴 자국), **반짝이는 큰 눈**(흰 별 모양 반짝이), 볼터치, 혀 살짝·웃는 입(무섭지 않게), 두 팔 뻗은 포즈·기울임·홀짝 hop·`morph` 연출은 기존 `drawZombie` 그대로. 유혈·공포 표현 0 |
+| **🆕 무궁화 인형(영희풍)** | 없음(경찰 스프라이트 확대) | **새 전용 스프라이트** — 귀여운 로봇/인형 소녀: **머리핀(무궁화 꽃)**, 양갈래 머리, **주름 치마**(분홍/주황+명암), 리본, 흰 양말·빨간 구두, 둥근 얼굴·볼터치. **돌아볼 때 표정 변화** 프레임: ①등 돌림/눈 감음(chant·cool — 기존 🙈 자리) ②놀람(warn·peek) ③노려보기/눈 크게(look — 기존 👀·😠 자리) ④윙크(fake — 기존 😜 자리) ⑤갸웃(pause — 기존 ❓ 자리). 도트 권장 24×32~24×36(치마·머리핀 높이 포함), 지금 술래 박스(`cw=T*.75*s`, `ch=T*.875*s`, 중심 `tx,ty`, 기존 `s=max(1.5,min(2.2,40/T+1))`) 안에 발이 같은 바닥선에 닿게. **경찰 스킨·커스텀 룩과 무관**(아빠가 술래 모드 `m.dad`에서도 같은 인형 표시 — 기존 동작 유지). 기존 이모지 배지(❗/😜/❓)는 유지해도 되고 도트 표정으로 대체해도 됨(REPORT에 어느 쪽인지) |
+| **바닥 6테마** (`THEME` f[0]/f[1]) | 16×16 단색+점3 | 32×32: **`out` 놀이터 = 잔디**(풀잎 결·작은 꽃·진한 풀 그늘), **`in` 감옥 = 돌바닥**(이음줄·금 간 자국), **`maze` 미로 = 보라/남색 타일**(네모 테두리·별 픽셀), **`sewer` = 젖은 벽돌+물때**, **`night` = 아스팔트**(자갈 점·달빛), **`port` = 부두 나무 판자+모래·흙**. `f[0]`/`f[1]` 두 변형의 밝기·무늬 차이를 유지해 **이동 칸(체크무늬)이 구분**되게 |
+| **벽 6테마** (`THEME` w) | 16×16 벽돌 줄 | 32×32: 위 하이라이트·아래 그림자·이음줄 명암·포인트(이끼·균열·못). `out`은 **나무 울타리/흙벽**, `night`은 붉은 벽돌, `port`은 파란 철판/컨테이너, `in`·`maze`·`sewer`은 각 테마 벽돌·차단 문양 |
+| **소품 `TILE`** | 16×16 | 32×32: 문 A/B/C(빨강·파랑·보라 열쇠 색과 맞춘 자물쇠·경첩·명암), 열쇠 a/b/c(반짝 하이라이트), `exitC`(빨간 경광등 출구), `exitO`(초록 문+화살표·빛), `bush`(잎 3단 명암+꽃·열매), `gem`(보석 면 3색+반짝), `item`(리본 상자), `stA`/`stB`(미션 기계: 화면·버튼·완료 ✅), `SPR.box`(엄폐 상자 24×20 — 판자·테이프·눈 구멍) |
+| **기믹 7종** (`drawMugGim`/`drawCone`) | 벡터·이모지 | **도트로 교체**(32×32 권장, 수치는 `T`에 맞춰 스케일): `M` **진흙** — 갈색·흙빛 3단 웅덩이+거품(기존 반짝 거품 유지), `R` **낙엽** — 도트 낙엽 더미(🍂 대체)+딸랑 종(깜빡임 유지), `G` **바리케이드** — 닫힘: 빨간 차단봉·노랑 검정 줄무늬·경고등(🚧 대체), 열림: 통로 점선 + 닫히기 .6초 전 빨간 깜빡임 · **남은 시간 링 유지**, `C` **콘** — 도트 삼각 콘+흰 띠+그림자(왕복 위치·점선 경로 유지), `B` **부스터** — 도트 패드+⏩ 화살표(깜빡임 유지), `S` **방패** — 도트 방패+광택(획득 후 숨김 유지), `X` **엄폐 박스** — 리디자인 상자, **🚩 깃발** — 도트 깃발+깃대(깃발 흔들림 2프레임, 반짝), **덤불** — 리디자인. **색 신호(위험 빨강/안전·성공 초록)와 기능 표시(링·게이지·깜빡임)는 유지**. |
+| (선택·시간 되면) 도넛·바나나·총알 | 이모지/사각형 | 도트 소품으로 교체(기능·위치 동일). 못 하면 `PROPOSALS.md`로 |
 
-**완료 기준 A**
-- 서 있는 자리에서 각 방향(↑↓←→) 톡(눌렀다 60~120ms 뒤 뗌) → **정확히 1칸** 이동 후 `input.dir===null`, `input.buf===null`, 0.8초 더 기다려도 추가 이동 0(칸 좌표 diff = 1칸).
-- 0.6초 길게 누르기 → 연속 ≥2칸(≈2.2칸), 뗀 뒤 그 칸 완주하고 **추가 1칸 없음**(0.8초 관찰 후 `input.buf===null`, 이동 0).
-- 칸 사이 이동 중 톡 → 도착 후 정확히 1칸.
-- 버튼 가장자리(6px 확장이 이웃과 겹치는 지점) 톡 → 대각선 아님, 그 버튼 방향 **1칸**.
-- 두 손가락 대각선(↑+→ 등)·모서리 슬라이드 대각선·`#act` 동시 멀티터치(호루라기 `G.wcd===8` + 이동 계속)·`clearPad()` 뒤 잔상 0 — 전부 이전과 동일.
-- 키보드 방향키/WASD 버퍼(0.35초 톡 기억) 동작 회귀 0.
-
----
-
-## B. 🕹️ 조이스틱 — 설정 토글 유지 + 감도 `낮음 / 보통 / 높음` (`SAVE.ext.opt.joySens`)
-
-기본은 여전히 `dpad`. `opt.pad==='stick'`일 때만 동작한다. 이동 속도·판정은 엔진 등속(3.8칸/초) 그대로 — **새 아날로그 이동 속도는 만들지 않는다.**
-
-1. **감도 3단계 `JOY_SENS`** (상수 표로 두고 `PAD`가 참조):
-
-   | 단계 | `dead`(데드존, R 비율) | `gamma`(응답 곡선) | `diag`(대각 보조 임계 `min/max`) |
-   |---|---|---|---|
-   | `low` 🐢 낮음 | .14 | 1.5 | .56 |
-   | `normal` 🙂 보통(기본) | .12 | 1.0 | .44 |
-   | `high` 🐇 높음 | .10 | .65 | .34 |
-
-   - `m = clamp((dist/R − dead) / (1 − dead), 0, 1)`; `eff = m^gamma`. 데드존을 벗어나면 **즉시** 방향 출력(살짝만 밀어도 바로 반응).
-   - **방향 판정(8방향 스냅 제거)**: 주 방향 = 더 큰 축 성분(`h='r'|'l'`, `v='d'|'u'`), 22.5° 스냅 없음. 보조(대각) = `min(|dx|,|dy|)/max(|dx|,|dy|) ≥ diag`일 때만 `setDir(주, 보조)` — 엔진은 기존처럼 주 방향이 막혔을 때만 보조를 쓴다. 감도가 높을수록 대각 보조가 빨리 열리고(`diag` 작음), 낮을수록 곧게 간다.
-   - `PAD.dead`는 현재 감도 `dead` 값으로 갱신하고 `PAD.gamma`·`PAD.diag`를 더한다. `PAD.pid`·`PAD.knob=.44`·`PAD.dead` 필드 이름 유지.
-   - **노브 클램핑**: 기존 `dist → R*(1−knob)`(52.1px) 그대로, 손가락 방향으로 이동.
-   - **시각 피드백**: `#pad`에 `--joy-mag`(0~1, eff)와 `data-dir`(활성 주 방향, 없으면 `''`)를 반영해 ① 밀린 방향 강조(베이스 링 글로우 또는 가장자리 방향 화살표 4개 중 활성 강조) ② eff가 클수록 링·노브 글로우가 밝아짐 ③ 데드존 안이면 중립. 방향·세기가 색과 모양으로 보이게.
-   - **손 떼기 = 즉시 정지**: `pointerup`/`pointercancel`/`lostpointercapture` → `clearPad()` + **`input.buf=null`** → 그 칸 완주 후 정지(버퍼로 한 칸 더 없음). 키보드가 눌려 있으면 기존처럼 `held.length?keyDir():input.dir=null`.
-   - **넓은 히트존(반고정 유지)**: 베이스는 고정 186px 그대로 두되, `#pad.stick` 둘레에 보이지 않는 여유 히트 패딩(±24px 정도, 예: `::after` 또는 투명 레이어)을 둬 왼손 아래 코너 쪽에서 살짝 빗나간 터치도 잡히게. **`#act`·`#items`·`#mugLook`·상단 HUD·모달 버튼은 절대 가로채지 않는다**(겹치는 영역은 버튼이 우선). 좌표 기준(중심)은 베이스 중앙 그대로.
-   - 멀티터치: `PAD.pid` 첫 포인터만 추적, 다른 손가락·`#act` pointerId 무시(기존 그대로).
-2. **감도 설정 UI** — `❓ 놀이 방법` 모달 `.help-tools`(설정 영역, `#bgmTgl`·`#padTgl`·`#bkBtn` 옆)에 **`#joySens` 3버튼**(`#jsLow` `#jsNormal` `#jsHigh`, 라벨 예: `🐢 낮음` / `🙂 보통` / `🐇 높음`, 각 높이 ≥44px, `aria-pressed`, `btn()` 헬퍼, 현재 값 강조)과 작은 캡션 `🕹️ 조이스틱 감도(조이스틱에서 사용)`. 누르면 즉시 `SAVE.ext.opt.joySens` 저장(`writeSave`)·`PAD` 갱신·라벨/`aria-pressed` 갱신·`SFX.tick()`. dpad 상태에서도 보인다. HUD에는 두지 않는다.
-3. **저장**: `extDefaults()` → `opt:{bgm:true,pad:'dpad',joySens:'normal'}`. `normExt()` → `e.opt.joySens = ['low','normal','high'].includes(e.opt.joySens) ? e.opt.joySens : 'normal'` (옛 저장·잘못된 값 → `'normal'`, `pad` 정리 규칙은 그대로). `applyPadMode()`/`setPadMode()`가 감도도 `PAD`에 반영.
-4. **`window.__game` 추가**: `JOY_SENS`, `getJoySens()`, `setJoySens(s)`(`'low'|'normal'|'high'` 외 무시, 저장+즉시 반영). 기존 `PAD`·`stickTo`·`setPadMode`·`getPadMode`·`applyPadMode`·`DPAD` 이름 유지.
-5. `#padTgl` 라벨(`🎮 조작: ✥ 방향키` ↔ `🎮 조작: 🕹️ 조이스틱`)·동작·놀이 방법 첫 줄 문구 그대로.
-
-**완료 기준 B**
-- 새 저장 → `opt={bgm:true,pad:'dpad',joySens:'normal'}`. 옛 저장(`opt:{bgm:true}` / `{bgm:true,pad:'stick'}` / `joySens:'???'`) → `pad` 유지(`'dpad'`/`'stick'`), `joySens:'normal'`, 12필드 diff 0.
-- stick 모드: 같은 좌표 드래그로 감도 3단계 차이 — (a) 작은 기울기 dist=.09R: `normal`(dead .12)·`low`(.14)는 정지(`input.dir===null`), `high`(.10)는 반응. (b) 대각 근처 ratio≈.38: `normal`·`high`는 `input.dir2` 있음, `low`(.56)는 주 방향만. (c) `PAD.dead` = .14/.12/.10, `PAD.gamma`/`PAD.diag`도 표와 일치.
-- 22.5° 경계(예: 오른쪽에서 20° 위)에서 8방향 스냅 없이 주 방향 `r`·보조 없음, 45° 이상에서 `dir2` 보조.
-- 노브 최대 이동 52.1px(클램프), `--joy-mag`·`data-dir` 변화(방향·세기 시각 피드백), 손 떼면 knob `transform` 초기·`input.dir===null`·`input.buf===null`·그 칸 완주 후 추가 이동 0.
-- 넓은 히트존: 베이스 밖(예: 왼쪽 아래 코너에서 20px 바깥) 터치로도 `PAD.pid` 잡힘; `#act`·`#items` 터치는 조이스틱을 잡지 않음. `#act` 동시 멀티터치(호루라기 `G.wcd===8` + 방향 유지).
-- `#joySens` 3버튼 높이 ≥44px, 클릭 → localStorage 저장·새로고침 유지·`aria-pressed`/라벨 갱신. `setJoySens('???')` 무시.
+### A3. 완료 기준 A
+- `SPR.thief[*][*]`·`SPR.cop[*][*]`·`SPR.zombie[*]`·`SPR.box`·`THEME.*.f[*]/w`·`TILE.*` 캔버스 크기가 **캐릭터 ≥20×24(권장 24×28)·타일 ≥32×32·box ≥24×20**임을 실측(`width/height`).
+- 모든 캐릭터 스프라이트에 외곽선·3단 이상 명암 색이 실재함을 **캔버스 색 히스토그램**으로 확인(고유 색 수가 v2-8(≤6색)보다 늘고, 밝은/어두운 대비 색이 존재).
+- 무궁화 술래가 새 **무궁화 인형**으로 그려지고 표정이 phase에 따라 바뀜(`drawMug`의 chant/warn/look/fake/pause 각 1장 스크린샷에서 인형 얼굴 차이 확인), 아빠 술래·경찰 술래 모두.
+- 도트 밀도·명암·외곽선이 **눈으로** 확인됨: 폰 390×844·태블릿 1024×768에서 도둑/경찰/좀비 클로즈업(1칸 확대 캡처)과 무궁화·미로·단계 화면 캡처.
+- 게임 판정 회귀 0: `verify-task005.js`에서 **도트와 무관한 항목 전부 통과**(의도된 실패는 캐시 버전·스프라이트 원문 비교 등만).
+- 외부 요청 0(네트워크 로그에 github.io·localhost 외 도메인 없음), 새 이미지 파일 0(`git status`에 추가 이미지 없음).
 
 ---
 
-## C. 🌺 무궁화 꽃이 피었습니다 — 패턴 다양화 + 난이도
+## B. 🧩 캐릭터 꾸미기 — 프리셋 스킨 7카테고리 23종 + 6부위 파츠 커스터마이저
 
-**목표:** 한 가지 리듬뿐이라 단조롭다. **정속·느리게·기습·페이크·2연속 짧은 턴** 등을 섞어 6세도 예고(술래 고개·색·소리)를 보고 눈치채고 반응하게.
+**목표:** 보스가 마블·DC·마리오·포켓몬·건담·토이스토리 캐릭터를 넣어 달라고 했고, 이어서 **아이가 직접 머리·상의·하의·신발·악세사리(등/날개 + 손에 드는 것)를 골라 꾸미고 싶다**고 했다. → **하나의 레이어 렌더러**로 프리셋과 커스터마이저가 같은 부품(PARTS)을 공유하게 만들어라. 가정용 비공개 앱 기준 **팬메이드 도트 오마주**(공식 이미지·로고·이름 그대로 베끼기 금지 — 창작 도트 + 설명은 "○○풍/스타일" 이름).
 
-1. **패턴 데이터 `MUG_PATTERNS`** (최소 5종, 각 `{icon, label, cue, chant:[min,max], warn, look, ...}`):
-   - `steady` 정속 — chant 1.8~3.0초 → warn .4 → look 1.2 (기존 리듬)
-   - `slow` 느리게(늘여 부르기) — chant 3.6~5.0초(글자 하나씩 천천히), warn .6 → look 1.3
-   - `fast` 기습 — chant 1.0~1.5초 → warn .22 → look 1.0 (시작할 때 ⚡ 배지·예고음)
-   - `fake` 페이크 — chant 중간(55~70%)에 **돌아보는 척** `fake` phase .35초(술래 고개만 살짝 + 주황 `😜 가짜야!` + 낮은 '뿌-뿅' 소리. **이때 움직여도 안 걸림**) → 남은 chant → warn → look. 진짜 `look`(빨강)과 색·소리·글씨가 확실히 다르게.
-   - `double` 2연속 짧은 턴 — chant 1.6~2.4 → warn → look → **짧은 2차 chant .7~1.0초**(글자 빠르게) → warn .3 → look 한 번 더.
-   - (선택) `pause` 멈칫 — chant 중간 .5초 정지(글자·소리 멈춤, 술래 `❓` 갸웃) 후 이어 부르기 → warn → look.
-   - `mugGo`/`mugTick`/`mugFace`/`drawMug`가 현재 패턴(`G.mug.pattern`)의 타이밍을 읽게 한다. `MUG_TXT` 글자 진행 로직은 기존 유지(패턴의 chant 길이에 맞춰 진행).
-2. **언제 어떤 패턴이 나오나** — `G.mug.cycle`(돌아봄 횟수):
-   - **첫 cycle은 항상 `steady`**(워밍업). 같은 패턴 3연속 금지. 2번째 cycle부터 가중 랜덤.
-   - **난이도 3단계** — 놀이터 카드에 `🐣 쉬움 / 🙂 보통 / 🔥 도전` 버튼(`#mgEasy/#mgNormal/#mgHard`, 높이 ≥44px, `aria-pressed`), `SAVE.ext.mg.diff`(`easy|normal|hard`, 기본 `normal`)에 저장·새로고침 유지.
-     - `easy`: {steady, slow} 위주 → cycle 3부터 `fake` 가끔. `fast`·`double` 없음.
-     - `normal`: {steady, slow, fake} + cycle 2~ `fast`, cycle 3~ `double`.
-     - `hard`: 5종 전부, 전반부터 `fast`·`double`, 대기 약간 짧게.
-   - 깃발에 가까울수록(남은 거리 ≤ 40%) `fast`·`double` 가중치 ↑.
-   - `startMugunghwa(dad, opts)` — `opts` 생략 가능. `opts={diff:'easy'|'normal'|'hard', pattern:'steady'|...}`로 테스트용 강제 허용(없으면 저장된 `diff`, 패턴은 규칙대로 선택). 아빠가 술래(`dad`)일 때는 기존 수동 조작(`#mugLook` → warn→look→cool→chant) 유지(패턴은 경찰 술래에만).
-   - `G.mug`에 `pattern`, `cycle`, `diff` 보관. `G.mug.log` 각 전이 `{ph, pattern, d, at}`(기존 필드 유지 + pattern). `G.mug.nextPattern` 같은 예고 값도 보관(디버그·검증용).
-3. **시각·소리 예고**: 패턴 배지(`icon`+`label`, 예: `🐢 느긋` / `⚡ 기습!` / `😜 가짜!` / `✌️ 두 번!` / `⏸️ 멈칫`)를 구호 글씨 위·옆에 표시. `warn`은 기존 `❗ ❗ ❗`(노랑), `look`은 `👀 멈춰!`(빨강)·붉은 화면 톤, `fake`는 주황 `😜 가짜야!`. `SFX`에 무궁화 패턴 cue 효과음 3~4개 추가(`mugFast`·`mugFake`·`mugDouble`·`mugSlow` 등, WebAudio 비프만 — 외부 음원 금지). `SFX.mugStep`·`MUG_TXT` 유지.
-4. **보호**: `mugCatch`(3칸 후퇴·1초 무적 `G.safe`), 덤불 안전, 하트 불변, `mugWin`(별 = 걸린 횟수 0→3·≤2→2·그 외 1, 코인 `MUG.coin` 그대로), `mugPress`(아빠), `#mugLook` 위치·동작, 기존 `MUG` 상수 이름 전부 유지(확장만).
+### B1. 구조 (필수 설계)
+1. **6부위 슬롯 `PART_SLOTS`**: `head`(머리) · `top`(상의) · `bottom`(하의) · `shoes`(신발) · `back`(등/날개/꼬리 — 몸 **뒤** 레이어) · `hand`(손 아이템 — 몸 **앞** 레이어). 각 슬롯 `'none'`(없음) 허용(기본 머리·몸통·다리·신발은 '맨 몸' 기본 레이어가 깔린다).
+2. **합성 순서 고정**: 기본 몸(피부·맨몸) → `back` → `bottom` → `shoes` → `top` → `head` → `hand`. 24×28 격자(0행=맨 위) 기준 권장 영역: 머리 0~11행, 상의 10~19행, 하의 18~25행, 신발 24~27행, back 2~26행(뒤), hand 6~24행(앞·좌우 끝). **어느 카테고리 파츠든 다른 카테고리와 포개면 자연스럽게 겹치도록** 공통 몸통 템플릿에 맞춘다(예: `helmIron` + `overallsRed` + `overallsPants` + `tailPika` + `beamSaber` + `bootsBat`가 어색하지 않게).
+3. **파츠 레지스트리 `PARTS`**: `{ head:{partId:{name,cat,rows|draw,...}}, top:{…}, bottom:{…}, shoes:{…}, back:{…}, hand:{…} }`. **`rows`는 문자열 행 배열 + `pal`(문자→색)** — `spr()` 확장. 팔레트 키는 파츠마다 달라도 된다(합성 시 각 파츠 `pal`로 자기 캔버스를 먼저 그리고 순서대로 겹쳐 합성).
+4. **프리셋 레지스트리 `LOOK_PRESETS`**: `{ presetId: {cat, name, parts:{head,top,bottom,shoes,back,hand}, ...} }`. 카테고리 `LOOK_CATS = ['basic','marvel','dc','mario','pokemon','gundam','toystory']`(라벨 `기본 / 마블 / DC / 마리오 / 포켓몬 / 건담 / 토이스토리` + 대표 아이콘).
+5. **합성 캐시**: `lookFrames(parts,opts)` → `[정지, 걷기]` 캔버스 2장. 설정 문자열 키로 캐시(`LOOK_CACHE`) — **프레임마다 합성 금지**(시작·선택 변경 때 1회). `opts.zombie=true`면 좀비 팔레트로 다시 합성(아래 B5).
+6. **기존 스킨 호환(중요)**:
+   - `SKIN_DEFS`(6종·텍스트 그대로)와 `SPR.thief[id]`/`SPR.cop[id]`/`framesFor(kind,id)` **인터페이스 유지**. `SPR`의 각 스킨 2프레임은 **새 레이어 렌더러가 프리셋(`shop.*`: classic=기본 도둑/경찰, ninja, golden, cyber, detective)으로 합성해 채운다**(상점·로비 미리보기·기존 테스트 자동 반영). 전용 파츠가 필요하면 파츠 풀에 추가(선택기 탭에는 안 보여도 됨).
+   - **`SAVE.ext.look = {thief: null|LookObj, police: null|LookObj}`** — `null`이면 **기존 상점 선택(`SAVE.skin[who]`)을 그대로 사용**(옛 저장·상점 스킨 동작 100% 유지). `LookObj = {preset:<presetId|null>, head:<id>, top:<id>, bottom:<id>, shoes:<id>, back:<id>, hand:<id>}`.
+   - 활성 프레임 `activeFrames(who)`(`who:'thief'|'police'`): `ext.look[who]`가 유효한 객체면 그 파츠로 합성, 아니면 `SPR[thief|cop][SAVE.skin[who]]`. 게임의 모든 캐릭터 그리기(`draw()` 플레이어·경찰, `drawZombie`, `drawMug` player, `#skinBar`, 상점 미리보기)는 이 경로를 거친다. `who`는 기존과 동일 규칙(일반 단계·미로·좀비=플레이어 도둑/경찰; 도둑 잡기=`G.hunt`면 플레이어 경찰, 도망자 도둑).
+   - 상점에서 스킨 구매/입기(`buySkin`·'입기' 버튼) → **`SAVE.ext.look[who]=null`**로 상점 스킨이 보이게. 셀렉터에서 프리셋·파츠를 고르면 `ext.look[who]=LookObj`(SAVE.skin은 안 건드림).
+   - `normExt()`: `look` 없으면 `{thief:null, police:null}`; 각 who가 객체면 ① `preset`이 `LOOK_PRESETS`에 없으면 `null` ② 슬롯 값이 `PARTS[slot]`에 없으면 그 who 기본 프리셋의 해당 파츠로 교체(무효 → 그 who 기본). 옛 저장 12필드 diff 0, `ext.opt`·`ext.zombie`·`ext.mg` 기존 JSON 문자열 그대로.
 
-**완료 기준 C**
-- 패턴 5종을 각각 강제(`startMugunghwa(false,{pattern:'fast'})` 등)로 실행 → phase 전이·실측 타이밍이 표와 일치(±0.15초): `slow` chant ≥3.6초·`fast` ≤1.5초·`double`은 look 2회·`fake`는 `fake` phase 중 이동해도 `caught` 0이고 이어지는 진짜 `look`에서 이동하면 걸림.
-- 난이도·규칙: `__game.mugTick(dt)`를 직접 호출해 가속한 시뮬레이션에서 각 난이도 8 cycle 이상 — 첫 cycle `steady`, 같은 패턴 3연속 0, `easy`에 `fast`/`double` 0, `normal` cycle 2~ `fast`·cycle 3~ `double` 등장, `hard` 5종 모두 등장(시드 고정 가능하면 시드 옵션 허용).
-- 놀이터 카드 난이도 3버튼 ≥44px·클릭 저장·새로고침 유지. `G.mug.pattern/cycle/diff/log[].pattern` 존재.
-- 경찰 술래·아빠 술래 모두 클리어(깃발)·별·코인·`ext.mg` 기록 정상, 콘솔 에러 0.
+### B2. 프리셋 23종 (모두 무료·아무 캐릭터(내 도둑/경찰)에나 장착 가능)
+| 카테고리 | id | 이름 | 머리 · 상의 · 하의 · 신발 · 등 · 손 |
+|---|---|---|---|
+| 기본 | `basic.thief` | 🦹 클래식 도둑 | hatThief · teeStripe · pantsDark · sneakersWhite · none · bundle |
+| 기본 | `basic.police` | 👮 클래식 경찰 | hatPolice · uniformPolice · pantsDark · bootsBrown · none · whistle |
+| 마블 | `marvel.iron` | 🔴 레드·골드 아머 | helmIron · armorIron · legsIron · bootsIron · packIron · none |
+| 마블 | `marvel.spider` | 🕷️ 레드·블루 거미줄 | maskSpider · suitSpider · legsSpider · bootsRed · webLegs · webShooter |
+| 마블 | `marvel.star` | 🛡️ 별 방패 솔저 | helmStar · suitStar · legsHero · bootsRed · none · shieldStar |
+| 마블 | `marvel.giant` | 💚 초록 파워 거인 | headGreen · torsoGreen · shortsGreen · feetGreen · none · none |
+| DC | `dc.bat` | 🦇 박쥐 망토 히어로 | maskBat · suitBat · legsBat · bootsBat · capeBat · boomerangBat |
+| DC | `dc.sky` | 💙 하늘 히어로 | hairHero · suitHero · legsHero · bootsRed · capeHero · none |
+| DC | `dc.speed` | ⚡ 번개 스피드 러너 | maskFlash · suitFlash · legsFlash · bootsFlash · none · rodFlash |
+| 마리오 | `mario.red` | 🔴 빨간 모자 배관공 | capRed · overallsRed · overallsPants · shoesMario · none · none |
+| 마리오 | `mario.green` | 🟢 초록 모자 형제 | capGreen · overallsGreen · overallsPants · shoesMario · none · none |
+| 마리오 | `mario.princess` | 👑 분홍 왕관 공주 | crownPink · dressPink · dressSkirt · heelsPink · none · none |
+| 포켓몬 | `poke.pika` | ⚡ 노란 번개쥐 | earsPika · bodyPika · legsPika · feetPika · tailPika · none |
+| 포켓몬 | `poke.dragon` | 🔥 주황 불꽃 날개룡 | headDragon · bodyDragon · legsDragon · feetDragon · tailFlame · none |
+| 포켓몬 | `poke.seed` | 🌱 민트 씨앗 | headBulb · bodyBulb · legsBulb · feetBulb · shellBulb · none |
+| 포켓몬 | `poke.turtle` | 🐢 파란 꼬마 거북 | headTurtle · bodyTurtle · legsTurtle · feetTurtle · shellTurtle · none |
+| 건담 | `gundam.v` | 🤖 V-핀 건담 | helmVfin · chestGundam · skirtGundam · feetGundam · wingGundam · beamSaber |
+| 건담 | `gundam.red` | 🔺 레드 에이스 | helmRedHorn · chestRed · legsRed · feetRed · none · beamRifle |
+| 건담 | `gundam.wing` | ✨ 골드 윙 건담 | helmWing · chestWing · legsWing · feetGundam · wingGundam · beamRifle |
+| 토이스토리 | `toy.cowboy` | 🤠 카우보이 보안관 | hatCowboy · vestCowboy · jeansCowboy · bootsCowboy · none · lasso |
+| 토이스토리 | `toy.ranger` | 🚀 스페이스 레인저 | helmSpace · armorSpace · legsSpace · bootsSpace · wingsSpace · blaster |
+| 토이스토리 | `toy.cowgirl` | 🐄 카우걸 | hatCowgirl · shirtCowgirl · jeansCowboy · bootsCowboy · none · lasso |
+| 토이스토리 | `toy.alien` | 👽 3눈 우주인 | bandAlien · suitAlien · pantsAlien · bootsSpace · none · none |
+
+> 이름은 예시 — 6세가 읽기 쉽게 짧은 이름 OK. 단 id·카테고리·6부위 구성은 위 표대로(검수 기준). **단순 색놀이 금지**: 프리셋마다 귀·꼬리·망토·모자·방패·번개·왕관·날개·뿔·V-핀·치마 등 **고유 실루엣 요소가 1개 이상** 있고 2~3단 명암을 넣는다.
+
+### B3. 파츠 풀 — **7카테고리 모두 골고루**, 슬롯별 13~25종(합계 112종 + `none`)
+> 각 파츠는 `id`·`name`·`cat`·도트. **같은 몸통 실루엣 + 팔레트·무늬 치환**으로 효율화해도 되지만(예: 포켓몬 몸통 4종), 파츠마다 한눈에 구분되는 **고유 실루엣 포인트 1개 이상** 필수(귀·뿔·왕관·날개·꼬리·등껍질·망토·장갑·방패·지팡이·빔 사버 등). 카드에 **이름 + 도트 썸네일**을 띄워 글을 몰라도 그림만 보고 탭하게.
+
+**머리 `head` 25종** — 기본(4): `hairSpike` 삐죽 머리 · `hatThief` 빨간 띠 도둑 모자 · `hatPolice` 배지 경찰 모자 · `maskBandit` 눈가리개 도둑 가면 / 마블(4): `helmIron` 레드·골드 강철 헬멧(얼굴 틈+발광 눈) · `maskSpider` 거미줄 가면(흰 눈) · `helmStar` 별 방패 헬멧(앞머리 A) · `headGreen` 초록 거인 머리(거친 머리카락) / DC(3): `maskBat` 뾰족 귀 박쥐 가면 · `hairHero` 검은 앞머리 하늘 히어로 · `maskFlash` 번개 마스크(날개 귀) / 마리오(3): `capRed` 빨간 모자 · `capGreen` 초록 모자 · `crownPink` 분홍 왕관(보석) / 포켓몬(4): `earsPika` 노란 번개쥐 귀(검정 끝) · `headDragon` 주황 날개룡 머리(뿔) · `headBulb` 민트 씨앗 머리(이마 씨앗) · `headTurtle` 파란 꼬마 거북 머리(등머리) / 건담(3): `helmVfin` 화이트 V-핀 헬멧(노란 V) · `helmRedHorn` 크림슨 뿔 헬멧 · `helmWing` 골드 윙 헬멧 / 토이스토리(4): `hatCowboy` 카우보이 모자 · `helmSpace` 투명 우주 헬멧(보라 두건) · `hatCowgirl` 빨간 카우걸 모자 · `bandAlien` 3눈 외계인 머리띠.
+
+**상의 `top` 24종** — 기본(3): `teeStripe` 줄무늬 티 · `uniformPolice` 경찰 제복(금별 배지·호루라기) · `hoodie` 회색 후드 / 마블(4): `armorIron` 레드·골드 가슴 아머(원형 빛) · `suitSpider` 레드·블루 거미줄 슈트(거미 문장) · `suitStar` 별 방패 슈트(가슴 별) · `torsoGreen` 초록 근육 몸 / DC(3): `suitBat` 박쥐 슈트 · `suitHero` 하늘 슈트(가슴 별 배지) · `suitFlash` 번개 슈트 / 마리오(3): `overallsRed` 빨간 셔츠+파란 멜빵(노란 단추) · `overallsGreen` 초록 셔츠+멜빵 · `dressPink` 분홍 드레스(리본·앞치마) / 포켓몬(4): `bodyPika` 노란 몸+갈색 등줄 · `bodyDragon` 주황 몸+크림 배 · `bodyBulb` 민트 몸+연두 반점 · `bodyTurtle` 파란 몸+노란 배 / 건담(3): `chestGundam` 화이트·블루·레드 가슴 장갑(노란 통풍구) · `chestRed` 레드 에이스 가슴 장갑 · `chestWing` 골드·네이비 가슴 장갑 / 토이스토리(4): `vestCowboy` 젖소 무늬 조끼+노란 체크 셔츠 · `armorSpace` 화이트·그린·퍼플 우주 아머 · `shirtCowgirl` 프린지 카우걸 셔츠 · `suitAlien` 초록 3눈 우주복.
+
+**하의 `bottom` 20종** — 기본(2): `pantsDark` 남색 바지 · `shortsTan` 황갈색 반바지 / 마블(3): `legsIron` 레드·골드 다리 아머 · `legsSpider` 레드·블루 다리 · `shortsGreen` 찢어진 초록 반바지 / DC(3): `legsBat` 검정 타이즈+노란 벨트 · `legsHero` 파랑 타이즈+빨간 벨트 · `legsFlash` 번개 번쩍 다리 / 마리오(2): `overallsPants` 파랑 멜빵바지 · `dressSkirt` 분홍 스커트(주름) / 포켓몬(4): `legsPika` 갈색 다리 · `legsDragon` 주황 다리 · `legsBulb` 민트 다리 · `legsTurtle` 파란 다리 / 건담(3): `skirtGundam` 화이트 스커트 장갑(블루·레드) · `legsRed` 레드 다리 장갑 · `legsWing` 골드·네이비 다리 장갑 / 토이스토리(3): `jeansCowboy` 청바지+금색 버클 · `legsSpace` 화이트·그린 우주 하체 아머 · `pantsAlien` 초록 우주복 바지.
+
+**신발 `shoes` 17종** — 기본(2): `sneakersWhite` 흰 운동화 · `bootsBrown` 갈색 부츠 / 마블(3): `bootsIron` 레드·골드 제트 부츠 · `bootsRed` 빨간 슈퍼 부츠 · `feetGreen` 초록 큰 발 / DC(2): `bootsBat` 검정 박쥐 부츠 · `bootsFlash` 노란 번개 신발(날개) / 마리오(2): `shoesMario` 갈색 큰 신발 · `heelsPink` 분홍 힐 / 포켓몬(4): `feetPika` 노란 발 · `feetDragon` 주황 발톱 발 · `feetBulb` 민트 발 · `feetTurtle` 파란 발 / 건담(2): `feetGundam` 화이트·레드 발 장갑 · `feetRed` 레드 발 장갑 / 토이스토리(2): `bootsCowboy` 갈색 카우보이 부츠(박차) · `bootsSpace` 우주 부츠.
+
+**등 `back` = `none` 없음 + 13종** — 기본(2): `sack` 보따리(어깨에 멘 자루) · `scarfNinja` 빨간 스카프(펄럭임) / 마블(2): `packIron` 강철 제트팩 · `webLegs` 거미 다리 4개 / DC(2): `capeBat` 박쥐 망토 · `capeHero` 빨간 슈퍼 망토 / 마리오(1): `capeFeather` 노란 날개 망토 / 포켓몬(4): `tailPika` 노란 번개 꼬리 · `tailFlame` 불꽃 꼬리 · `shellBulb` 민트 씨앗 등껍질 · `shellTurtle` 파란 등껍질 / 건담(1): `wingGundam` 건담 윙 부스터(날개 2장) / 토이스토리(1): `wingsSpace` 보라·초록 접이식 스페이스 날개.
+
+**손 `hand` = `none` 없음 + 13종** — 기본(2): `bundle` 손에 든 자루(보따리) · `whistle` 호루라기 / 마블(2): `shieldStar` 별 방패 · `webShooter` 거미줄 슈터 / DC(2): `boomerangBat` 박쥐 부메랑 · `rodFlash` 번개 막대 / 마리오(1): `hammer` 장난감 망치 / 포켓몬(2): `whipVine` 덩굴 채찍 · `bubbleWand` 거품 막대 / 건담(2): `beamSaber` 빔 사버(광선검) · `beamRifle` 빔 라이플 / 토이스토리(2): `lasso` 보안관 올가미 · `blaster` 우주 블래스터.
+
+**분포 확인**: 슬롯마다 7카테고리 모두 1종 이상(최소 마리오·건담·토이스토리 각 1~4종). 총 파츠 112종(+`none` 2).
+
+### B4. 선택기·커스터마이저 UI
+1. **로비 진입**: `.lobby-btns`에 **`#tLook` 버튼** 추가 — `<button class="lbtn look" id="tLook"><span class="ic">🎨</span><b>캐릭터 꾸미기</b><small>옷 입히기</small></button>`(2열 그리드에 1칸 — `#tCont`는 그대로 전체 폭). 폰 390·태블릿 1024에서 가로 넘침 0·겹침 0·스크롤 정상.
+2. **꾸미기 화면**: 모달(`openModal`) 또는 전용 오버레이 — 세로가 길고 카드가 많으니 **스크롤 가능한 넓은 패널**(폰: 화면 폭 꽉 차게 / 태블릿: 중앙 카드) 권장. 구성(위→아래):
+   - **대상 전환**: `🦹 내 도둑` / `👮 경찰` 2버튼(≥44px, `aria-pressed`, 현재 대상 강조). 바꾸면 미리보기·파츠 선택·저장이 그 대상에 적용.
+   - **큰 실시간 미리보기** `#lookPrev`: 현재 6부위 합성 2프레임을 큰 canvas(≥ 96×112 CSS px, 폰은 84×98 이상, `image-rendering:pixelated`)로 표시 + 걷기 미리보기(0.5초마다 프레임 교차). 프리셋이면 그 이름, 커스텀이면 **"✨ 나만의 히어로"** 표시. 좌우에 `🦹/👮` 아이콘·배경 판.
+   - **카테고리 탭** `.lookcat[data-cat]` 7개: `기본 · 마블 · DC · 마리오 · 포켓몬 · 건담 · 토이스토리`(≥44px, 가로 스크롤 허용하되 페이지 가로 스크롤 0, `aria-pressed`).
+   - **프리셋 줄** `#lookPresets`: 고른 카테고리의 프리셋 카드(전신 도트 썸네일 + 이름, ≥72px 정사각 권장) — **탭하면 6부위 자동 장착** + 저장 + `SFX.pick()` + 미리보기 갱신. 현재 착용 프리셋 강조.
+   - **부위 슬롯 6버튼** `.lookslot[data-slot]`: `머리 · 상의 · 하의 · 신발 · 등/날개 · 손`(≥44px, 현재 슬롯 강조, 각 버튼에 지금 입은 파츠 이름/아이콘).
+   - **파츠 그리드** `#lookGrid`: 고른 슬롯의 파츠 카드 — **도트 썸네일(합성 결과에서 해당 슬롯만 보이게) + 이름**(`<button>` ≥ 64px, `aria-pressed`). 카테고리 탭으로 필터(`등`·`손`에는 `없음` 카드 항상). 탭 → 즉시 합성·미리보기·저장·`SFX.tick()`, `preset=null`(커스텀).
+   - **`#lookRandom` `🎲 랜덤 꾸미기`** 버튼(≥48px): 6슬롯을 파츠 풀에서 무작위로(머리·상의·하의·신발은 `none` 아닌 것, 등·손은 `none` 포함 50%). `SFX.task()`·토스트. **`#lookClose` 닫기**(모달 ✖️/홈 버튼 재사용 또는 별도).
+   - 모든 탭은 즉시 `writeSave()` — 새로고침·앱 재실행에도 유지. 미리보기·그리드 갱신은 가볍게(프레임 합성 캐시).
+3. **로비 `#skinBar`**: 칩 문구를 현재 룩 이름으로(`🦹 도둑 · 클래식 도둑` / `👮 경찰 · 나만의 히어로`), 썸네일은 `activeFrames(who)[0].toDataURL()`. 기존 `.skinchip` 구조·클래스 유지(`tests/verify-task001.js`가 `#skinBar .skinchip` 텍스트에 스킨 이름 포함을 확인).
+4. **아이 손가락 배려**: 카드·탭·버튼 최소 44px, 카드 안 그림 위주, 호버/포커스 불필요, 선택 즉시 반응(소리+강조). 글을 몰라도 도트 썸네일만으로 고를 수 있게.
+5. **상점 아이템샵**(`renderShop`)은 기존 그대로(도구·스킨 6종). 유료 스킨 다 쓰면 "입기" → `ext.look[who]=null`. 꾸미기에서 프리셋(무료) 쓰면 `SAVE.skin`은 그대로 둔다.
+
+### B5. 좀비 모드·무궁화와의 관계
+- **좀비 모드**: 일반 경찰은 현재 경찰 룩(`activeFrames('police')`), 감염돼 좀비가 되면 **그 룩을 민트·라벤더 파스텔 좀비 팔레트로 다시 합성한 프레임**(`lookFrames(policeLook,{zombie:true})`)을 쓴다. `drawZombie`의 두 팔·기울임·hop·`morph` 연출·💚/🧟 표시는 유지. 좀비 프레임은 캐시(최대 룩 종류만큼). 플레이어(도둑)는 선택한 도둑 룩 그대로. 귀엽고 코믹한 톤 유지(유혈 0).
+- **무궁화 술래**는 A2의 **무궁화 인형**(커스텀 룩과 무관), 무궁화 위 도둑(나)은 `activeFrames('thief')`.
+- **도둑 잡기(`G.hunt`)**: 플레이어=경찰 룩, 도망자=도둑 룩(기존 규칙 그대로).
+
+### B6. `window.__game` 추가 (기존 이름 전부 유지)
+`APP_VER`(`'v2-9'`), `PART_SLOTS`, `PARTS`, `LOOK_CATS`, `LOOK_CAT_LABEL`, `LOOK_PRESETS`, `LOOK_LEGACY`(상점 스킨 → 프리셋 매핑, 있다면), `getLook(who)`, `setLookPreset(who,presetId)`, `setLookPart(who,slot,partId)`, `randomLook(who)`, `clearLook(who)`(`ext.look[who]=null`), `lookFrames(parts,opts)`, `activeFrames(who)`, `openLook`, `closeLook`(또는 모달 닫기).
+
+### B7. 완료 기준 B
+- `LOOK_CATS` 7개, `LOOK_PRESETS` 23개(카테고리별 2/4/3/3/4/3/4), 모든 프리셋의 6부위가 `PARTS[slot]`의 유효 id. `PARTS` 슬롯별 개수: head 25 · top 24 · bottom 20 · shoes 17 · back 13(+none) · hand 13(+none), **슬롯마다 7카테고리 모두 ≥1**.
+- 셀렉터: 로비 `#tLook` → 꾸미기 화면 열림 · 대상 전환 · 7탭 · 프리셋 카드 탭 → 6부위 장착·`ext.look` 저장·미리보기 변경 · 슬롯 6버튼 → 파츠 그리드(썸네일+이름, ≥44px) → 탭 → 저장·미리보기 · `none`으로 지우기 · 🎲 랜덤 → 유효 조합·매번 바뀜 · 닫고 새로고침 → 유지 · 로비 `#skinBar` 이름·썸네일 반영. 폰 390×844·태블릿 1024×768에서 가로 넘침 0·겹침 0.
+- **크로스오버 조합**(예: `helmIron`+`overallsRed`+`overallsPants`+`tailPika`+`beamSaber`+`bootsBat`) → 합성 캔버스가 비지 않고 6부위 색이 모두 나타남(픽셀 검사), 게임 화면(플레이어·경찰·도둑 잡기·좀비)에 반영, **히트박스·이동·D-pad·조이스틱·무궁화·좀비 룰 변화 0**.
+- 도둑·경찰 각각 독립 저장. 옛 저장(ext.look 없음) → `look` null → `SAVE.skin` 스킨 그대로 표시(기존 스킨 테스트 통과). 상점 스킨 입기 → `ext.look[who]===null`. `setLookPart('thief','head','???')` 무시. `normExt`가 잘못된 preset/part 정리.
+- 좀비 모드: 좀비 프레임이 민트/라벤더 계열(색 히스토그램에 민트·라벤더 존재), 감염 시 룩 유지+틴트, 무궁화 인형·아빠 술래 정상.
+- `SPR`·`framesFor`·`SKIN_DEFS`(6종) 호환: `SKIN_DEFS` 객체 텍스트·상점 동작 그대로, `SPR.thief/cop` 6키 × 2프레임(≥20×24).
+- 성능: 룩 합성은 캐시(프레임 중 합성 0회 카운터 0), 좀비 12+일반 4+총알에서 `update+draw` 평균 ≤4ms·rAF 중앙값 ≤20ms 유지.
 
 ---
 
-## D. 🚩 깃발까지 가는 길 — 기믹·함정 (무궁화 코스)
-
-**목표:** 출발~깃발 동선에 단순 직선 달리기 말고 재미있는 기믹과 함정. 6세가 좌절하지 않게 **명확한 시각 표시(색·아이콘·예고 애니메이션)와 우회·대처 방법**을 반드시 둔다.
-
-1. **코스 맵 개편**: 지금 22×7(폰에서 타일 17px) → 기믹이 보이도록 맵 크기를 조정한다(예: 16×9~18×9). 제약: 폰 390×844에서 `mugLayout` 타일 **≥20px**, 태블릿 1024×768 가로에서 코스 전체가 화면 안, `#pad`·`#right`·`#mugLook`·상단 구호 글씨와 겹침 0, 가로 스크롤 0. `MUGUNGHWA.map`은 기존 문자(`# . P E L`)만 사용(LEVELS 밖이라 안전)하고, 기믹은 **같은 크기의 별도 문자열 배열**(예: `MUG_GIMMICK`, 문자 `M` 진흙 · `R` 낙엽딸랑 · `G` 바리케이드 · `C` 콘 · `B` 부스터 · `S` 방패 · `X` 박스 엄폐물 · 나머지 `.`)로 두고 `startMugunghwa`에서 `G.mug.gim` 셀 배열로 파싱한다. **시작점 둘레 2칸·깃발 앞 2칸은 안전지대(기믹 없음)**. 모든 기믹 구간에 우회로가 있고, 시작→깃발 도달이 항상 가능해야 한다.
-2. **함정**
-   - **`M` 진흙탕(끈적 존)** — 밟고 지나는 동안 이동 속도 **×0.55**(무궁화에서만). 갈색 물웅덩이·거품, 위에 있으면 `🟤 끈적끈적!`. 1~2칸 폭 패치 2곳, 우회 가능.
-   - **`R` 낙엽·딸랑이 존** — 이 칸에 **발을 디딜 때마다** `🔔` 소리 + 화면 위 **👂 소리 게이지**(0~100) **+25**(초당 −8 자연 감소). 게이지 100 → 술래가 **깜짝 훔쳐보기**(예고 `❗ 훔쳐본다!` .3초 → look .8초) 후 게이지 0·3초 쿨다운. 노란 낙엽🍂+🔔 반짝, 밟으면 칸 흔들림. `chant/fake` 중에만 게이지 변동(look 중 제외). 우회로 존재.
-   - **`G` 여닫는 바리케이드** — 보이는 주기(예: 열림 2.6초 ↔ 닫힘 1.8초)로 여닫힘. 닫히기 .6초 전부터 깜빡·빨간 `🚧` 경고, 남은 시간이 링/게이지로 보임. **닫힘 동안 못 지나감**(열림에 통과). 우회로 또는 기다리기.
-   - **`C` 움직이는 콘** — 정해진 2~3칸 구간을 왕복(≈1.2칸/초)하는 주황 콘. 콘이 있는 칸은 통과 불가(밀림·걸림 페널티 없음 — 안전한 장애물). 이동 경로는 점선으로 표시.
-   - **`X` 박스 엄폐물** — 덤불(`L`)과 같은 **안전 칸**(서 있으면 look 중에도 안 걸림). 기존 덤불 `L` 유지 + 박스 1~2개 추가.
-3. **도움 기믹**
-   - **`B` 부스터 패드** — 밟으면 `⚡` 1.5초 이동 속도 **×1.55**(무궁화에서만). 초록·하늘 화살표 ⏩ 깜빡임, `⏩ 슝!` + 효과음.
-   - **`S` 방패 아이템** — 코스에 1개. 밟으면 **5초 방패**(둘레 반투명 파란 링 + 🛡️). 방패 중 look에 움직여 걸려도 **3칸 후퇴 없이 방패만 소모**(`caught` 증가 안 함) + `🛡️ 방패가 막아 줬어!`. 시간이 다 되면 소멸.
-4. **속도 훅 (유일하게 허용되는 엔진 수정)**: `stepPlayer(dt)`의 `let sp=(G.fx.shoes>0?6.5:3.8)*dt; if(G.hunt&&G.boost>0)sp*=1.5;` **바로 뒤에 한 줄** `if(G.speedMul&&G.speedMul!==1)sp*=G.speedMul;` 추가. `G.speedMul`은 무궁화에서만 `mugSpeedMul()`로 매 프레임 계산(진흙 ×0.55, 부스터 활성 중 ×1.55 — 겹치면 곱). 다른 모드에서는 항상 1/미설정 → 이동 판정·속도 변화 0. `pickStep`·나머지 `stepPlayer`는 한 글자도 바꾸지 않는다.
-5. **렌더·HUD**: `drawMug`가 기믹 타일·동적 상태(바리케이드 열림/닫힘·콘 위치·소리 게이지 바·방패 링·부스터 잔상·엄폐 안전 표시)를 그린다. `mugLayout`은 새 맵 크기로 계산(폰·태블릿 실측). 걸린 횟수 표시 유지. `MUG` 상수 유지·확장(새 수치 상수 추가).
-
-**완료 기준 D**
-- 레이아웃: 폰 390×844 타일 ≥20px·코스 전체 화면 안·`#pad`/`#mugLook`/구호 글씨 겹침 0, 태블릿 1024×768 가로 동일, 가로 스크롤 0. 시작 2칸·깃발 앞 2칸 기믹 0.
-- 진흙: 같은 거리 통과 시간이 일반 칸보다 김(실측 배율 0.55±0.05). 부스터: 밟으면 1.5초 동안 속도 ↑(실측 ≈1.55), 끝나면 원래 속도.
-- 낙엽: 밟을 때마다 게이지 +25·소리, 100에서 깜짝 look(예고→look .8초) 후 게이지 0·쿨다운, 시간 경과로 −8/초 감소.
-- 바리케이드: 닫힘 중 진입 불가·열림 중 통과, 주기·닫힘 .6초 전 경고 표시(시간 실측). 콘: 콘 칸 통과 불가·왕복 이동(위치 실측).
-- 방패: 획득 후 look 중 이동해 걸림 → 후퇴 0·`caught` 불변·방패 소모·토스트, 5초 후 소멸. 박스 엄폐(`X`) 안에서 look 중 이동해도 안 걸림. 덤불(`L`) 규칙 유지.
-- 시작→깃발 도달 가능(실주행 또는 경로 BFS), 클리어·별·코인 정상. 콘솔 에러 0.
+## C. 🏷️ 화면 버전 배지 `v2-9` 상시 노출
+1. **로비**: `#title` 안(예: `.hero` 오른쪽 아래 모서리 또는 `.topbar` 옆)에 작은 pill **`#verBadge`** — 글자 **`v2-9`**(`aria-label="버전 v2-9"`). `pointer-events:none`, 코인·별·📲·소리·버튼과 겹침 0, 가로 넘침 0.
+2. **게임 화면**: `#hud` 안에 **`#verBadgeGame`** — 모든 모드(단계·미로·도둑 잡기·좀비·무궁화)에서 보이게. `#hud.mug`에서도 안 숨겨지는 위치(예: 화면 맨 아래 가운데 또는 `#lvname` 아래 작은 pill). `pointer-events:none` → D-pad·`#act`·`#mugLook`·`#items`·미니맵·HUD 글자와 겹치지 않고 **터치 가로채기 0**(배지 위를 눌러도 아래 조작이 동작).
+3. `APP_VER='v2-9'` 상수 하나를 표시·`__game.APP_VER`·(가능하면) sw와 일치. `sw.js` `CACHE_NAME='police-thief-v2-9'`.
+4. 완료 기준 C: 로비·게임 전 모드에서 `#verBadge`/`#verBadgeGame` 텍스트에 `v2-9` 포함·보임(`display!==none`, 크기>0)·`getComputedStyle(el).pointerEvents==='none'`·다른 UI 요소와 사각형 겹침 0(폰 390×844·태블릿 1024×768)·배지 위치 터치가 아래 버튼을 정상 동작시킴·스크린샷.
 
 ---
 
-## E. 🧟 좀비 피하기 — 신규 모드
+## D. 🧟 좀비 피하기 초기 스폰 거리 밸런스
+**목표:** 플레이어 시작 위치와 좀비(그리고 일반 경찰) 사이 최소 안전 거리를 넓혀, 시작 직후의 불공정한 즉사를 없앤다. **좀비 속도 0.9·수 5/6/8·일반 경찰 2/3/4·감염/물림/승리 규칙·`ZOMBIE`의 기존 키 값은 그대로**(스폰 위치 조건만 강화).
 
-**목표:** 플레이어(도둑)가 **느리지만 수많은 좀비 경찰**과 **평소처럼 순찰·추격하는 일반 경찰** 사이에서 살아남는다. **일반 경찰이 좀비 경찰과 충돌하면 물려서 좀비로 변한다** — 플레이어가 일반 경찰을 좀비 쪽으로 유인해 따돌리는 게 핵심 재미. 6세도 무섭지 않은 **귀엽고 코믹한 카툰 톤**(유혈·공포 표현 0).
+### 실측 기준선 (v2-8 `6299d6c` — 한 실장 측정, headless Chromium 390×844, `startZombie(k)` 후 `update(1/60)`, 미로 3종 × 40판 = 120판, 시드 없음)
+| 지표 | v2-8 실측 |
+|---|---|
+| 발주자 기록: 5초 내 불공정 즉사율 | **58/120판**(한 실장 기록) |
+| 제자리 정지 5초 → 사망 / 하트 감소 | 0/120 · 0/120 |
+| 무작위 이동 5초(0.4초마다 이동 가능한 방향 선택) → 사망 | 0/120 |
+| **0~5초 안에 일반 경찰이 좀비에게 자동 감염된 판** | **63/120** (21·24·18 / 40) ← 발주자 58/120에 가장 가까운 실측 |
+| 시작 직후 1프레임에 일반 경찰이 플레이어를 봄(`sees`) | 0/120 |
+| 좀비 최소 경로 거리 (소/중/대) | 14 / 22 / 26칸 (중앙값 21/30/37) |
+| **좀비 최소 직선 거리** | **4.0 / 4.0 / 5.0칸** (경로 ≥6이라 벽 너머 4칸 허용) |
+| 일반 경찰 최소 경로 거리 | 16 / 18 / 22칸 |
+| **일반 경찰 최소 직선 거리** | **2.83 / 2.83 / 4.0칸** (맨해튼 ≥4 → dx=2,dy=2 허용) |
+| 스폰 가능 칸(경로 ≥12/14, 소 미로) | 최소 110 / 99칸 (넉넉) |
 
-1. **진입**: 로비 `.lobby-btns`에 버튼 추가 — `<button class="lbtn zombie" id="tZombie"><span class="ic">🧟</span><b>좀비 피하기</b><small>좀비 경찰을 피해!</small></button>` (기존 그리드에 1개 추가, 스타일은 `.lbtn` 계열 — 민트/초록 계열). 폰 390 로비 가로 넘침 0·스크롤 정상. 누르면 `showZombieMenu()` 모달: 미로 난이도 3개(작은/보통/큰 미로 — 기존 `MAZES` 재사용, 각 버튼 `#zb0/#zb1/#zb2`, 높이 ≥44px, 최고 별 표시) + 해요체 규칙 안내(`🧟 느린 좀비 경찰이 계속 쫓아와요! 👮 일반 경찰은 좀비를 보면 물려서 좀비가 돼요 — 경찰을 좀비 쪽으로 유인해요! ⏱ 목표 시간 동안 살아남으면 이겨요!`).
-2. **판 구성 `startZombie(k, opts)`** (`opts` 선택: `{need}` 테스트용 목표 시간 덮어쓰기, `{seed}` 선택):
-   - 미로: `genMaze(MAZES[k])` 재사용, `theme:'maze'`, `maze:true`, `zombie:true`, `hunt:false`, `L.ex=L.ey=-1`(E→'.'), `L.name='좀비 피하기 · '+M.name`.
-   - **목표 생존 시간**: 작은 45초 / 보통 60초 / 큰 75초. `G.zombie={t:0, need, diff:k, zombieCount, normalCount, infected:0, hits:0, score:0, over:false}`.
-   - **좀비 경찰(느림·다수)**: 초기 **5 / 6 / 8마리** — 시작점에서 거리 ≥6인 먼 칸에 스폰. 속도 **`ZOMBIE.speed = 0.9`칸/초**(플레이어 3.8의 1/4 수준 — 충분히 피할 수 있음). **계속 플레이어 추격**: 0.35초마다 `pathTo(c.tx,c.ty,p.tx,p.ty,copPass)` 재계산 후 `copMove`. `c.zombie=true`, `c.kind='zombie'`.
-   - **일반 경찰**: **2 / 3 / 4명**(기존 경찰 AI 그대로 — `initCops` 기본 순찰·시야·경고 미터·총알 → `hit()` 하트 −1). `c.zombie=false`.
-   - **연쇄 감염(핵심)**: 매 프레임(또는 0.05초 간격) 모든 좀비×일반 경찰 쌍을 검사해 **거리 < 0.6타일**이면 그 일반 경찰이 좀비로 변한다:
-     - `c.zombie=true`·속도 0.9·추격 AI 전환·`c.freeze=0`·경로 초기화. 새 좀비를 추가 스폰하지 않는다(최대 = 초기 좀비 + 일반 경찰 수, 중복 감염 0).
-     - 말풍선 `cBub(c,'😱')` + 토스트 `앗! 좀비가 됐다! 🧟` + 초록 펑 파티클(`burst(...,['💚','✨','🧟'])`) + 코믹 효과음 `SFX.infect` + `G.zombie.infected++`, HUD 갱신. 코믹 톤(무서운 화면 흔들림·붉은 화면 없음).
-   - **플레이어 = 도둑**(기존 도둑 스프라이트·스킨). **좀비 접촉**(거리 < .55타일, `G.safe<=0`, `G.hurt<=0`) → 하트 −1 + `G.safe=2` + 물어간 좀비 `c.freeze=2` + `😱 물렸다!` 토스트·가벼운 흔들림·`SFX.hit()`. `G.zombie.hits++`. 하트 0 → 실패(`die()`와 같은 모달 흐름 — `DEAD_MSG` 문구에 좀비 모드용 `🔁 한 번 더`(startZombie(k))·`🏠 홈` 버튼). **일반 경찰 총알**도 기존 `hit()`로 하트 −1(기존 그대로). `G.safe>0` 동안은 접촉 무시.
-   - **승리**: `G.zombie.t >= need` → `zombieWin()`: `G.state='win'`, `SFX.win()`, `startDance()`, 별 = 남은 하트(3/2/1) → `awardCoins('zombie', k, stars)`, `SAVE.ext.zombie.best[k]=Math.max(...)`, `plays++`, `writeSave()`, 결과 모달 `🧟 좀비를 따돌렸다!` — `걸린 시간(X초) · 감염된 경찰 N명 · 점수 P` + 별 + `coinRewardEl` + `🔁 한 번 더`(startZombie(k))·`🏠 홈`. 점수 = `Math.round(t)*2 + infected*30 + hp*50`(표시용).
-   - **재시작 초기화**: `startZombie(k)`가 `G`를 새로 만들어 좀비·감염·타이머·파티클·`G.safe`·`G.hurt`·하트 3·`input.dir/buf=null`·`clearPad()`를 모두 초기화. `doSave()`는 좀비 모드에서 저장 없음 토스트(도둑 잡기·무궁화처럼). `SAVE.cur` 안 건드림.
-3. **AI·렌더**
-   - `updCop(c,dt)` 맨 앞에 `if(G.zombie) return updZombieCop(c,dt);`(기존 `G.hunt`/`G.maze` 분기보다 먼저). `updZombieCop`: 좀비는 추격(느림·`copMove`), 일반은 기존 일반 경찰 로직 그대로(순찰·`canSee`·미터·`shoot`·`hit`) + 좀비와 충돌 감염 검사. `update()`에 `if(G.zombie){ G.zombie.t+=dt; … HUD 0.2초 스로틀; if(G.zombie.t>=need) zombieWin(); }` 추가. 좀비가 플레이어를 잡는 접촉 판정도 `updZombieCop`에서.
-   - **좀비 외형(코믹 카툰)**: 경찰 스프라이트 `rows`를 **민트·연두 좀비 팔레트**(피부 `#a8f0b8`/`#7fd99a`, 유니폼 민트, 모자 살짝 찢김)로 바꾼 별도 캐시(`SPR.zombie` 등)와 **두 팔을 앞으로 뻗은 귀여운 포즈**(그리기에서 팔 두 줄 또는 별도 프레임). **어기적거림**(좌우 기울임 `sin(bob*3)*.12`, 살짝 홀짝 hop), 가끔 머리 위 `🧟`/`💚`. 유혈·공포 표현 0.
-   - **미니맵 `drawMini`**: 좀비 모드에서 좀비=초록 점, 일반 경찰=노랑 점(기존 hunt 노랑과 구분).
-   - **HUD**: `#hud` 클래스 `maze`+`zombie` — `#mis/#mcount/#mbar/#mlist`에 ① `⏱ 생존 00:23 / 01:00`(진행 바 = 생존 시간) ② `🧟 좀비 6 · 👮 일반 2` ③ `⭐ 점수 480` ④ `❤️❤️❤️`. `#lvname`=`🧟 좀비 피하기 · 보통 미로`. `#act`는 `#hud.maze` 규칙으로 숨김, `#bBright`는 좀비 모드에서도 숨김, `#items` 도구 줄은 보임(도구 5종 사용 가능 — `useItem`의 바나나 금지는 `hunt`·`mug`만이라 그대로 동작). `updateHUD()`에 zombie 분기.
-   - `mazeTick`은 기존 그대로(`G.L.ex=-1`이라 출구 힌트 없음). `snapshot`(이어하기) 대상 아님.
-   - **성능**: 좀비 12 + 일반 4 + 총알에서도 60fps. `update(1/60)+draw()` JS 시간 실측(헤드리스 평균 프레임 JS ≤ 4ms, rAF 간격 중앙값 ≤ 20ms)을 REPORT에.
-4. **`window.__game` 추가**: `startZombie`, `showZombieMenu`, `ZOMBIE`(상수: speed·초기 수·need 등), `zombieWin`. `G.zombie` 상태 접근. 기존 이름 전부 유지.
-5. **저장**: `SAVE.ext.zombie = {best:[0,0,0], plays:0}` — `extDefaults()`에 추가, `normExt()`에서 정리(형 오류 시 기본값). `awardCoins('zombie', k, stars)` → `SAVE.fc.zombie` 사용(있으면 유지, `loadSave`의 `fc` 기본 병합에 `zombie:{}` 추가 가능).
-6. **놀이 방법(`showHelp`)**: 한 줄 추가 `🧟 좀비 피하기: 느린 좀비 경찰을 피하고, 일반 경찰을 좀비 쪽으로 유인해요!` (기존 줄 유지).
-
-**완료 기준 E**
-- 로비(폰 390×844·태블릿 1024×768) `#tZombie` 보임·겹침 0·가로 넘침 0 → `showZombieMenu` 3버튼 ≥44px → 각 미로 시작.
-- 시작 직후: 좀비 5/6/8마리(`G.cops.filter(c=>c.zombie).length`)·일반 경찰 2/3/4마리, 경찰·좀비가 시작점에서 충분히 멀다(≥4칸). 좀비 속도 실측 ≈0.9칸/초, 플레이어 3.8칸/초. 좀비가 플레이어 쪽으로 이동(거리 감소).
-- 감염: 일반 경찰과 좀비를 접근시켜 충돌 → 그 경찰 `zombie===true`·말풍선·파티클·토스트·`infected`+1·좀비 수 +1·이후 속도 0.9·중복 감염 0·상한 초과 0. 실제 프레임에서 플레이어가 일반 경찰을 좀비 곁으로 유인해 감염시키는 시나리오 재현.
-- 좀비 접촉 → 하트 −1·`G.safe`≈2·물어간 좀비 `freeze` → `safe` 끝나면 재접촉 가능. 하트 0 → 실패 모달. `need` 도달 → `zombieWin()`·별·코인·`ext.zombie` 저장·결과 모달·`한 번 더`로 초기화(좀비 수·감염 0·타이머 0·하트 3).
-- 성능 실측·콘솔 에러 0. `#bBright`·`#act` 숨김, `#items` 보임, `doSave` 토스트.
+### 요구사항 (스폰 조건만 추가·강화)
+1. **좀비 스폰**: 시작점 **경로 거리(BFS, `zPass`) ≥ 12칸** AND **직선(유클리드) 거리 ≥ 6칸** AND 맨해튼 ≥ 4 AND `copPass` AND 다른 경찰과 겹치지 않음. 조건을 만족하는 칸이 초기 수(5/6/8)보다 적을 때만 단계적으로 완화(예: 경로 ≥10·직선 ≥5)하되 REPORT에 완화 발생 횟수 기재(목표 0/120).
+2. **일반 경찰 스폰**: 시작점 **경로 ≥ 12칸** AND **직선 ≥ 6칸** AND 맨해튼 ≥ 6. (기존 `md>=4` → 6 이상으로.) 유지 칸이 부족하면 완화.
+3. **좀비가 일반 경찰 곁에 바로 스폰하지 않게**: 모든 좀비는 초기 위치에서 **모든 일반 경찰까지의 경로 거리 ≥ 6칸**(`copPass` BFS, 또는 좀비용 `zPass`) AND 직선 ≥ 4칸. 부족하면 그 칸을 빼고 다른 칸 선택. → **0~5초 자동 감염 판 ≤ 10/120**(v2-8 63/120). (일반 경찰·좀비가 서로 다른 구역에서 출발해, 플레이어가 유인해야 감염되는 재미 유지.)
+4. `ZOMBIE` 상수에 새 키(예: `minPath:12, minEuc:6, copMinPath:12, copMinEuc:6, copZombieMin:6`) 추가 — **기존 키·값은 유지**(`minDist`는 그대로 두거나 호환용으로 남김). `startZombie(k)`의 기존 시그니처·시드 옵션(`{seed}`)·반환 `G.zombie` 수치 유지. 스폰 실패 없이 5/6/8·2/3/4 유지.
+5. 완료 기준 D(같은 120판 프로토콜, `tests/verify-task006.js`에 스크립트 포함):
+   - 모든 판에서 **좀비 경로 ≥12·직선 ≥6, 일반 경찰 경로 ≥12·직선 ≥6, 좀비↔일반 경찰 경로 ≥6**, 시작 1.5초 내 `sees` 0판.
+   - **0~5초 자동 감염 ≤ 10/120**, 정지 5초·무작위 이동 5초 사망 0/120·하트 감소 0/120, 시작 직후 5초 내 물림 0판.
+   - 좀비 수 5/6/8·일반 2/3/4·속도 0.9칸/초·감염 거리 <.6·물림 <.55·무적 2·freeze 2 등 기존 수치 회귀 0. 8~10초(정지)에 처음 다가오는지 보고(설계상 정지 플레이어는 약 13초 이상 버팀).
+   - REPORT에 v2-8 vs v2-9 실측 표.
 
 ---
 
-### 검증 (필수 — CLAUDE.md §5 절차 그대로, `REPORT.md`에 실측값 표로)
+## 검증 (필수 — CLAUDE.md §5 절차 그대로, `REPORT.md`에 실측값 표로)
+`tests/verify-task006.js`(Playwright)를 새로 만들어 아래를 자동 점검한다. `node tests/check-maps.js` → `ALL MAPS OK (18)`.
 
-`tests/verify-task005.js`(Playwright)를 새로 만들어 아래를 자동 점검한다. `node tests/check-maps.js` → `ALL MAPS OK (18)`.
-
-- [ ] **문법·기준선**: 인라인 JS 구문 오류 0, `pageerror` 0, `console.error` 0. `LEVELS.length===18`, `ITEMS` 5종, `SKIN_DEFS` 6종, `TASKS` 9종, `STICKERS` 24장, `MUG`·`MUGUNGHWA`·`MUG_TXT`·`MAZES` 유지. **`LEVELS` 1~18 JSON이 기준 커밋 `f988a48`과 완전히 같음(회귀 0).** `whistle`·`actPress`·`setActFace`·`pickStep`(한 글자도 안 바뀜)·`stepPlayer`(허용된 `G.speedMul` 한 줄 외 동일) 소스 대조. `window.__game` 기존 이름 전부 + 새 이름(`JOY_SENS, getJoySens, setJoySens, startZombie, showZombieMenu, ZOMBIE, zombieWin`) 정상.
-- [ ] **저장**: 새 저장 `opt={bgm:true,pad:'dpad',joySens:'normal'}`, `ext.zombie={best:[0,0,0],plays:0}`, `ext.mg.diff` 기본. 옛 저장 3종(① TASK 003형 ② TASK 004형 `pad:'dpad'` ③ `pad:'stick'`, `joySens:'???'`) 로드 → 12필드 diff 0, `pad` 유지, `joySens:'normal'`. **기본 `pad`는 `'dpad'` 그대로(마이그레이션 없음).**
-- [ ] **D-pad A**: 위 완료 기준 A 전부(톡 1칸·길게 연속·뗀 뒤 추가 0·가장자리 톡·칸 사이 톡·대각선 2손가락·모서리 슬라이드·호루라기 동시·안전 해제·키보드 회귀). 폰 390×844·태블릿 1024×768.
-- [ ] **조이스틱 B**: 위 완료 기준 B 전부(감도 3단계 차이·dead/gamma/diag 표·22.5° 스냅 없음·노브 클램프 52.1px·시각 피드백 `--joy-mag`/`data-dir`·손 떼기 즉시 정지·넓은 히트존·`#act` 멀티터치·`#joySens` 3버튼·저장 유지).
-- [ ] **무궁화 C**: 패턴 5종 타이밍·`fake` 무해·`double` 2회 look·난이도 규칙(첫 cycle steady·3연속 금지·easy/normal/hard 집합)·난이도 버튼·`ext.mg.diff` 유지·아빠 술래·클리어/별/코인.
-- [ ] **깃발길 D**: 타일 ≥20px(폰)·레이아웃 겹침 0·진흙 배율·부스터 배율·낙엽 게이지/깜짝 look·바리케이드 주기/차단·콘 왕복/차단·방패 동작/소멸·박스 엄폐·덤불·도달 가능.
-- [ ] **좀비 E**: 초기 수·속도·추격·감염(수치·말풍선·파티클·토스트·중복 0·상한)·유인 감염 시나리오·접촉 −1하트/무적/좀비 freeze·일반 경찰 총알·패배 모달·`need` 승리·별/코인/`ext.zombie`·재시작 초기화·HUD·`#bBright`/`#act`/`#items`·`doSave`·60fps 실측.
-- [ ] **스크린샷 (필수, 저장소 밖 폴더, 커밋 금지, REPORT에 경로)**: 폰 390×844 · 태블릿 1024×768 — ① 도둑 잡기 기본 D-pad ② D-pad 톡 눌림 ③ 길게 눌러 연속 이동 ④ 조이스틱 모드 + 감도 표시 ⑤ 놀이 방법(조작 토글·감도 3버튼) ⑥ 무궁화 기믹 전체 화면 ⑦ 패턴 배지(`fast`/`fake`/`double` 각 1장) ⑧ 진흙·낙엽 게이지·바리케이드 닫힘/열림·부스터·방패 순간 ⑨ 좀비 피하기 시작(좀비+일반 경찰+HUD) ⑩ 감염 순간(말풍선+변신) ⑪ 일반 단계(도구 줄+하기) ⑫ 오프라인 v2-8 재접속 화면.
-- [ ] **서비스워커 오프라인 v2-8**: `CACHE_NAME==='police-thief-v2-8'`, 프리캐시 7항목 저장, `cache.addAll` 미사용. 하위 경로 `/Police-Thief-Escape/` 로컬 서버 + 새 컨텍스트 + 오프라인 **S1**(온라인 1회 → 오프라인 루트: 200 `text/html`, 앱 화면·에러 0), **S2**(오프라인 `?test=1`: 앱 화면), **S3b**(캐시 전부 비움 → 오프라인 루트: `text/html` 밝은 HTML 카드 `🔄 다시 시도`). 옛 `police-thief-v2-7` 캐시를 심어 둔 상태에서 설치 → activate 뒤 캐시 목록에 `police-thief-v2-7` 없음·`police-thief-v2-8`만.
-- [ ] **회귀**: 옛 저장 3종 로드(12필드 불변·ext 유지), 1·18단계 클리어, 바나나 미끄러짐, 표정·BGM, 스티커북, 놀이터 무궁화(아빠가 술래 포함), 상점·스킨·도구 5종, `📲 앱 설치`, 이어하기, 키보드 방향키·WASD·Space·Esc, `verify-task004.js` 중 조작 기본값(dpad) 관련 회귀.
-- 결과는 `REPORT.md`에 `항목 | 결과 | 실측 근거` 표로, `PROPOSALS.md` 갱신, `CLAUDE.md`의 입력 설명(D-pad 톡/홀드·조이스틱 감도 `JOY_SENS`)·`ext.opt`(`joySens`)·`ext.zombie`·모드(좀비 피하기·무궁화 패턴/기믹)·`__game` 목록·캐시 버전(`police-thief-v2-8`)을 맞춰 적는다.
+- [ ] **문법·기준선**: 인라인 JS 구문 오류 0, `pageerror` 0, `console.error` 0. `LEVELS` 1~18 데이터 `6299d6c`와 완전히 같음(회귀 0). `ITEMS` 5 · `SKIN_DEFS` 6(키·이름·가격 텍스트 동일) · `TASKS` 9 · `STICKERS` 24 · `MAZES` 3 · `MUG`·`MUGUNGHWA`·`MUG_TXT`·`ZOMBIE` 기존 키 유지. `pickStep`·`stepPlayer`·`whistle`·`actPress`·`setDir`·`DPAD`·`PAD`·`JOY_SENS`·`MUG`·`MUG_PATTERNS`·`MUG_GIMMICK`·`ZOMBIE` 규칙 원문 `6299d6c`와 동일(스폰 조건·그리기 함수만 다름). `window.__game` 기존 이름 전부 + 새 이름(B6·`APP_VER`).
+- [ ] **저장**: 새 저장 `ext.look={thief:null,police:null}`, `ext.opt`·`ext.zombie`·`ext.mg` JSON v2-8과 동일. 옛 저장 3종(TASK 003형·004형·stick형) 로드 → 12필드 diff 0·기존 ext 유지·`look` null·기존 `SAVE.skin` 스킨 표시. `ext.look` 깨진 값(모르는 preset/part/슬롯 누락) → `normExt`가 안전 정리. 상점 스킨 입기 ↔ 꾸미기 프리셋 전환.
+- [ ] **A 도트**: 스프라이트·타일 캔버스 크기 ≥ 기준, 색 히스토그램(명암·외곽선 색), 무궁화 인형 phase별 표정 5종, 외부 요청 0, 새 이미지 파일 0, 폰·태블릿 스크린샷.
+- [ ] **B 꾸미기**: 카테고리 7·프리셋 23·파츠 슬롯별 수·카테고리 분포·유효 id·크로스오버 합성(픽셀)·랜덤·저장/유지·대상 전환·`none`·`aria-pressed`·카드 크기(≥44px)·가로 넘침 0·겹침 0·게임 반영·좀비 틴트·성능 캐시.
+- [ ] **C 배지**: 로비·게임 전 모드 `v2-9` 표시·`pointer-events:none`·겹침 0·터치 통과·`APP_VER`·`CACHE_NAME`.
+- [ ] **D 좀비 스폰**: 위 120판 프로토콜 전부(최소 거리·자동 감염 ≤10/120·5초 사망 0·수·속도 회귀 0).
+- [ ] **서비스워커 오프라인 v2-9**: `CACHE_NAME==='police-thief-v2-9'`, 프리캐시 7항목 저장, `cache.addAll` 미사용. 하위 경로 `/Police-Thief-Escape/` 로컬 서버 + 새 컨텍스트 + 오프라인 S1(온라인 1회 → 오프라인 루트: 200 text/html, 앱 화면·에러 0)·S2(`?test=1` 오프라인 앱 화면)·S3b(캐시 전부 비움 → 밝은 HTML 카드 `🔄 다시 시도`). 옛 `police-thief-v2-8` 캐시를 심고 설치 → activate 뒤 v2-8 없음·v2-9만.
+- [ ] **회귀**: 1·18단계 클리어, 바나나 미끄러짐, 표정·BGM, 스티커북, 상점 도구·스킨, `📲 앱 설치`, 이어하기, 키보드 방향키·WASD·Space·Esc, D-pad 톡 1칸·길게 연속, 조이스틱 감도, 무궁화 패턴·기믹·클리어(경찰/아빠), 좀비 감염·물림·승리·패배·HUD. `verify-task005.js` 실행 결과는 **의도된 실패(캐시 버전 v2-8→v2-9, 스프라이트·그리기 원문 비교 등)만** 남게 REPORT에 목록·사유 기재.
+- [ ] **스크린샷 (필수, 저장소 밖 폴더, 커밋 금지, REPORT에 경로)** — 폰 390×844 · 태블릿 1024×768:
+  - **변경 전(v2-8, `6299d6c`) vs 후(v2-9) 비교 쌍**(같은 뷰포트·같은 상태): ① 로비 ② 도둑 클로즈업 ③ 경찰 클로즈업 ④ 무궁화 코스(인형 포함) ⑤ 좀비 모드 시작.
+  - ⑥ 단계 화면(타일·소품·기믹이 보이는 화면) ⑦ 무궁화 기믹 전체(진흙·낙엽·콘·바리케이드 열림/닫힘·부스터·방패·상자·깃발) ⑧ 무궁화 인형 표정(chant·warn·look·fake).
+  - ⑨ **카테고리별 프리셋 미리보기 그리드**(기본·마블·DC·마리오·포켓몬·건담·토이스토리 각 1장, 도트 썸네일이 보이게) ⑩ **선택한 스킨으로 실제 플레이**(예: 건담 룩 도둑 + 마블 룩 경찰, 좀비 모드 틴트 포함).
+  - ⑪ **커스터마이저 6부위 화면**(대상 전환·카테고리 탭·슬롯 6버튼·파츠 카드 썸네일·큰 미리보기) ⑫ **크로스오버 조합**(아이언 헬멧+마리오 멜빵+피카츄 꼬리+건담 빔 사버+배트맨 부츠) 미리보기와 게임 화면 ⑬ 랜덤 꾸미기 결과 ⑭ 버전 배지 `v2-9`(로비·게임 화면) ⑮ 좀비 스폰 비교(전/후 시작 화면 + 미니맵) ⑯ 오프라인 v2-9 화면.
+- 결과는 `REPORT.md`에 `항목 | 결과 | 실측 근거` 표로, `PROPOSALS.md` 갱신, `CLAUDE.md`의 도트/스프라이트·룩 시스템(`ext.look`·`PARTS`·`LOOK_PRESETS`·`activeFrames`)·커스터마이저·버전 배지·좀비 스폰 수치·`__game` 목록·캐시 버전(`police-thief-v2-9`)을 맞춰 적는다.
 
 ### Git · 보고
 - 작업 브랜치 `claude/task-<TASK.md 커밋 해시 7자리>`에서만 커밋한다. **`main` push/merge 금지**(한 실장 검수 후 머지·배포).
-- 커밋 메시지 `TASK 005: <한 줄 요약>`. 변경 파일·커밋 해시·검증 표·스크린샷 경로·미확인 사항을 `REPORT.md`에 적는다.
-- 대용량 파일·스크린샷·검증용 임시 파일은 커밋하지 않는다.
-- `REPORT.md`의 '남은 결정'에 실기기(갤럭시 탭) 미확인 항목과 보스가 실기기에서 다시 볼 것(D-pad 톡 1칸/길게 연속 체감, 조이스틱 감도 3단계 체감, 무궁화 패턴·기믹 난이도, 좀비 속도·수 밸런스)을 적는다.
+- 커밋 메시지 `TASK 006: <한 줄 요약>`. 파일이 크니 단계별로 여러 커밋 OK(① 도트 리디자인 → ② 룩 시스템·커스터마이저 → ③ 배지·스폰 밸런스 → ④ 검증·REPORT).
+- 변경 파일·커밋 해시·검증 표·스크린샷 경로·미확인 사항을 `REPORT.md`에 적는다. 대용량 파일·스크린샷·검증용 임시 파일은 커밋하지 않는다.
+- `REPORT.md`의 '남은 결정'에 실기기(갤럭시 탭) 미확인 항목과 보스가 실기기에서 다시 볼 것(도트 크기·가독성, 프리셋/파츠 이름·도트 느낌, 커스터마이저 조작감, 좀비 초반 난이도)을 적는다.
+
+### 우선순위 (시간이 부족하면 이 순서 — 단, A·B·C·D의 '완료 기준'은 전부 필수)
+1. 6부위 레이어 렌더러 + `PARTS`/`LOOK_PRESETS`/`ext.look` + 게임 반영(기존 6종 스킨 포함). 2. 프리셋 23종 + 파츠 풀 112종 도트. 3. 캐릭터·무궁화 인형·타일·기믹 리디자인. 4. 커스터마이저 UI. 5. 배지·좀비 스폰. 6. verify-task006 + 비교 스크린샷.
 
 ### 보스가 정해 주면 좋을 것 (참고 — 이번 발주는 기본값으로 진행)
-1. 조이스틱 감도 기본 `보통`(dead .12·gamma 1.0·diag .44), 값 이름 `'stick'` 유지(기존 저장·테스트 호환).
-2. 무궁화 난이도 기본 `보통`, 코스 맵 크기는 폰 타일 ≥20px 안에서 워커가 결정.
-3. 좀비 피하기: 목표 생존 45/60/75초, 좀비 초기 5/6/8마리·속도 0.9칸/초, 하트 3개 공유(좀비 접촉·총알 각 −1), 도구 5종 사용 가능.
+1. 새 프리셋·파츠는 전부 **무료**(가정용). 기존 상점 유료 스킨 6종(200~450코인)은 그대로.
+2. 카테고리·프리셋 이름은 "○○풍" 창작 이름 사용(공식 명칭·로고 복제 금지).
+3. 커스텀 룩은 도둑·경찰 각각 1개씩 저장(`ext.look.thief`/`ext.look.police`). 여러 벌 저장(옷장)은 다음 제안으로.
