@@ -7,7 +7,7 @@
    - 버전을 올리면(CACHE_NAME) activate에서 옛 캐시를 지운다. */
 'use strict';
 
-const CACHE_NAME = 'police-thief-v2-7';
+const CACHE_NAME = 'police-thief-v2-8';
 const HTML_TIMEOUT_MS = 3000;
 const MATCH_OPTS = { ignoreSearch: true };
 const PRECACHE = [
