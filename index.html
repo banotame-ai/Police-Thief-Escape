@@ -432,7 +432,7 @@ h1 small{display:block;font-size:.5em;color:#fff}
     <button id="act"><span class="act-ico">✋</span><span class="act-lbl">하기</span></button>
   </div>
   <button id="mugLook" type="button">👀 돌아보기!</button>
-  <span id="verBadgeGame" class="verbadge" aria-label="버전 v2-10">v2-10</span>
+  <span id="verBadgeGame" class="verbadge" aria-label="버전 v2-11">v2-11</span>
 </div>
 <div id="stkfly"></div>
 
@@ -448,7 +448,7 @@ h1 small{display:block;font-size:.5em;color:#fff}
     <div class="hero">
       <img id="heroImg" src="lobby-hero.jpg" alt="경찰과 도둑 감옥 대탈출">
       <div class="hero-title"><span class="t1">경찰과 도둑</span><span class="t2">🚨 감옥 대탈출 🚨</span></div>
-      <span id="verBadge" class="verbadge" aria-label="버전 v2-10">v2-10</span>
+      <span id="verBadge" class="verbadge" aria-label="버전 v2-11">v2-11</span>
     </div>
     <div class="lobby-btns">
       <button class="lbtn play" id="tStart"><span class="ic">▶️</span><b>플레이</b><small>감옥 탈출 <span id="lvCount">18</span>단계</small></button>
@@ -1048,7 +1048,7 @@ const SKIN_DEFS={
 /* ===================== 🎨 TASK 006: 24×28 레이어 도트 엔진 (외곽선 · 3단 명암 · 하이라이트 · 눈빛 · 볼터치) =====================
    한 캐릭터 = 기본 몸 + 6부위 파츠(head/top/bottom/shoes/back/hand)를 24×28 캔버스에 순서대로 겹친 뒤 1px 외곽선 패스.
    상점 스킨 6종(SPR.thief/cop)·좀비·꾸미기 프리셋이 모두 이 렌더러 하나를 쓴다. 합성 결과는 LOOK_CACHE에 1회만 만든다. */
-const APP_VER='v2-10',OUTLINE='#1d2a44',SKIN='#ffcf9e',EYE='#1d2a44';
+const APP_VER='v2-11',OUTLINE='#1d2a44',SKIN='#ffcf9e',EYE='#1d2a44';
 const _hx={};function hx(c){if(_hx[c])return _hx[c];let s=c.slice(1);if(s.length===3)s=[...s].map(v=>v+v).join('');const n=parseInt(s,16);return _hx[c]=[n>>16&255,n>>8&255,n&255];}
 const _mx={};function mixC(a,b,t){const k=a+b+t;if(_mx[k])return _mx[k];const A=hx(a),B=hx(b);return _mx[k]='#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*t).toString(16).padStart(2,'0')).join('');}
 const LT=(c,t)=>mixC(c,'#ffffff',t==null?.38:t),DK=(c,t)=>mixC(c,OUTLINE,t==null?.34:t);
@@ -2020,7 +2020,7 @@ function updateHUD(){if(!G)return;$('coinHud').textContent='🪙 '+SAVE.coins;
     $('mbar').style.width=Math.min(100,Z.t/Z.need*100)+'%';$('mcount').textContent=`⏱ ${mmss(Z.t)}`;
     const h=`<li class="go">⏱ 생존 ${mmss(Z.t)} / ${mmss(Z.need)}</li><li>🧟 좀비 ${zc} · 👮 일반 ${nc}</li><li>⭐ 점수 ${sc}</li><li>${'❤️'.repeat(hp)+'🖤'.repeat(3-hp)}</li>`;
     if($('mlist').innerHTML!==h)$('mlist').innerHTML=h;itemsHUD();return;}
-  if(G.hunt){const N=G.cops.length,t3=N*25,t2=N*45;$('mbar').style.width=(G.got/G.cops.length*100)+'%';$('mcount').textContent=`${G.got}/${G.cops.length}`;$('mlist').innerHTML=`<li class="go">🦹 도둑 모두 잡아라!</li><li>⏱ ${Math.floor(G.time)}초 · ⭐3 ${t3}초 이내</li><li>🌳 덤불 도둑은 들어가 잡아!</li>`;return;}
+  if(G.hunt){const N=G.cops.length,t3=N*25,t2=N*45;$('mbar').style.width=(G.got/G.cops.length*100)+'%';$('mcount').textContent=`${G.got}/${G.cops.length}`;$('mlist').innerHTML=`<li class="go">🦹 도둑 모두 잡아라!</li><li>⏱ ${Math.floor(G.time)}초 · ⭐3 ${t3}초 이내</li><li>🌳 덤불 도둑은 들어가 잡아!</li>`+(G.skill&&G.skill.id==='fly'?`<li>🔎 오른쪽 버튼 = ${SKILLS.fly[G.skill.tier].scan}칸 탐색!</li>`:'');return;}
   if(G.maze){$('mbar').style.width='0%';$('mcount').textContent=`🚨 ${G.catches}번`;$('mlist').innerHTML=`<li class="go">🚪 초록 점 = 출구!</li><li>💡 버튼 = 미로 힌트 ${G.hint?'ON':'OFF'}</li><li>🌳 덤불에 숨으면 OK</li>`;return;}
   const ms=missions(),dn=ms.filter(m=>m.done).length;$('mbar').style.width=(ms.length?dn/ms.length*100:100)+'%';$('mcount').textContent=`${dn}/${ms.length}`;
   const todo=ms.filter(m=>!m.done);$('mlist').innerHTML=todo.slice(0,4).map(m=>`<li>⬜ ${m.text}</li>`).join('')+(todo.length>4?`<li class="d2">… ${todo.length-4}개 더 있어요</li>`:'')+(G.exitOpen?'<li class="go">🚪 탈출구로 가자!</li>':'');
@@ -2660,8 +2660,9 @@ const SKILLS={
  smoke:skDef({preset:'dc.bat',cat:'dc',icon:'🦇',name:'연막탄',kind:'stealth',mug:'hide',hunt:'scan',
    full:{cd:10,dur:3.5,scan:5.5,scanT:2},mini:{cd:15,dur:1.8,scan:4.5,scanT:1.5},mugV:{full:2.5,mini:1.5},
    sfx:'skSmoke',desc:'연막을 치고 3.5초 동안 경찰 눈에 안 보여요!'}),
- fly:skDef({preset:'dc.sky',cat:'dc',icon:'🕊️',name:'하늘 비행',kind:'pass',mug:'pass',hunt:'move',
-   full:{cd:10,dur:2},mini:{cd:15,dur:1},mugV:{full:2,mini:1},
+ fly:skDef({preset:'dc.sky',cat:'dc',icon:'🕊️',name:'하늘 비행',kind:'pass',mug:'pass',hunt:'scan',
+   full:{cd:10,dur:2,scan:5.5,scanT:2},mini:{cd:15,dur:1,scan:4.5,scanT:1.5},mugV:{full:2,mini:1},
+   huntIcon:'🔎',huntName:'하늘 탐색',huntDesc:'하늘의 눈으로 반경 5.5칸 도둑을 찾아내 2초 동안 멈춰요!',
    sfx:'skFly',desc:'하늘을 날아 2초 동안 벽을 넘어가요!'}),
  speed:skDef({preset:'dc.speed',cat:'dc',icon:'⚡',name:'초스피드',kind:'speed',mug:'speed',hunt:'speed',
    full:{cd:8,dur:3,mul:1.8,huntMul:1.5},mini:{cd:12,dur:1.5,mul:1.4,huntMul:1.4},mugV:{full:2.5,mini:1.5},
@@ -2765,7 +2766,7 @@ function initSkill(){G.sk={inv:0,pushAura:0,pushTiles:0,pushStun:0,stealth:0,spe
   if(G.skill&&info.skill==='tele')G.sk.tpUses=sk[tier].uses||2;
   paintSkillBtn();
   if(G.skill){const g0=G,D=sk,delay=(!G.hunt&&!G.L.mug&&SAVE.ext.cnt.banana===0&&G.inv.banana>0)?4300:2500;
-    setTimeout(()=>{if(G===g0&&G.skill&&G.skill.uses===0&&G.state==='play')toast(`${D.icon} ${D.name} 준비! 오른쪽 아래 버튼을 눌러 봐!`);},delay);}}
+    setTimeout(()=>{if(G===g0&&G.skill&&G.skill.uses===0&&G.state==='play'){const W=skView(D);toast(`${W.icon} ${W.name} 준비! 오른쪽 아래 버튼을 눌러 봐!`);}},delay);}}
 function currentSkill(){if(!G||!G.skill)return null;const S=G.skill;return{id:S.id,tier:S.tier,cd:S.cd,cdMax:S.cdMax,uses:S.uses,def:SKILLS[S.id]};}
 /* 미로에서 잡혀 처음으로 돌아갈 때: 효과 타이머·기절만 정리(쿨은 그대로) */
 function resetSkillFx(){if(!G||!G.sk)return;const s=G.sk;for(const k of ['inv','dashInv','pushAura','stealth','speed','fly','pass','quiet','mugHide','lookHold','lift','mugShield','mugShieldT'])s[k]=0;s.speedMul=1;s.fx=[];
@@ -2923,11 +2924,13 @@ function skTick(dt){if(!G||!G.sk)return;const s=G.sk,p=G.p;
   paintSkillBtn();}
 /* #skill 버튼: 아이콘·미니·준비/쿨·--cd·숫자를 값이 바뀔 때만 갱신 */
 const SKB={key:null,writes:0};
+/* 🔎 TASK 008: 도둑 잡기에서만 huntIcon·huntName(있는 스킬만 — 지금은 fly=dc.sky 하나), 그 밖은 icon·name 그대로 */
+const skView=D=>(G&&G.hunt&&D&&D.huntName)?{icon:D.huntIcon||D.icon,name:D.huntName}:D;
 function paintSkillBtn(){const b=$('skill');if(!b)return;const S=G&&G.skill;let key='off';
-  if(S)key=S.id+'|'+S.tier+'|'+(S.cd>0?Math.ceil(S.cd)+'|'+(S.cd/S.cdMax).toFixed(2):'0')+'|'+(S.id==='tele'&&G.sk?G.sk.tpUses:'');
+  if(S)key=S.id+'|'+S.tier+'|'+(S.cd>0?Math.ceil(S.cd)+'|'+(S.cd/S.cdMax).toFixed(2):'0')+'|'+(S.id==='tele'&&G.sk?G.sk.tpUses:'')+'|'+(G.hunt&&SKILLS[S.id].huntName?'h':'n');
   if(key===SKB.key)return;SKB.key=key;SKB.writes++;
   if(!S){b.classList.remove('on','mini','ready','cooling','empty');b.setAttribute('aria-label','세트 스킬');return;}
-  const D=SKILLS[S.id],ico=b.querySelector('.sk-ico'),cd=b.querySelector('.sk-cd'),cool=S.cd>0,empty=S.id==='tele'&&G.sk&&G.sk.tpUses<=0;
+  const D=skView(SKILLS[S.id]),ico=b.querySelector('.sk-ico'),cd=b.querySelector('.sk-cd'),cool=S.cd>0,empty=S.id==='tele'&&G.sk&&G.sk.tpUses<=0;
   if(ico.textContent!==D.icon)ico.textContent=D.icon;
   b.classList.add('on');b.classList.toggle('mini',S.tier==='mini');b.classList.toggle('cooling',cool);b.classList.toggle('empty',!!empty);b.classList.toggle('ready',!cool&&!empty);
   b.style.setProperty('--cd',cool?(S.cd/S.cdMax).toFixed(3):'0');cd.textContent=cool?String(Math.ceil(S.cd)):'';

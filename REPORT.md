@@ -1,72 +1,82 @@
-# REPORT — TASK 007 · 🎁 세트 효과 & 캐릭터 고유 스킬 21종 (v2-10)
+# REPORT — TASK 008 · 🔎 도둑 잡기 `dc.sky` 스킬 정정 (fly → scan) · v2-11
 
 ## 1. 요약
-- 꾸미기 룩(`SAVE.ext.look[who]`)에서 **세트 판정 엔진**(`resolveSet`/`setInfo`, 풀 ≥4부위 · 미니 3부위 · 동점 규칙 · 캐시)을 만들고, 프리셋 21종마다 **고유 스킬 21종**(`SKILLS`·`SKILL_OF`, §2-3/§2-6 수치 그대로)을 붙였습니다. 기본 2종·상점 스킨(`look=null`)은 스킬이 없습니다.
-- 게임 HUD `#right` 맨 앞에 **`#skill` 원형 버튼**(폰 68/미니 60px, ≥700px 78/68px)을 달고 숨김·준비(반짝)·쿨(원형 게이지+숫자)·미니(점선+태그) 상태를 만들었습니다. `e` 키 단축키, 도움말 한 줄, 꾸미기 `#lookSkillBadge`(완전/풀/미니/남은 부위 칩/기본/상점 문구 + 달성 토스트·pop), 로비 스킨 칩에 스킬 아이콘을 넣었습니다.
-- 🌺 무궁화 전용 변환(이동형 4종 잠금 · 안 보임 · 방패 1회 · 술래 멈춤 9종 · 속도 · 기믹 무시)과 도둑 잡기(freeze·끌어내기·scan·순간이동), 좀비(stun 좀비는 이동·물기·감염 0), 미로(잡히면 효과 정리) 변환을 넣었습니다.
-- `APP_VER='v2-10'`, `CACHE_NAME='police-thief-v2-10'`. 스킬은 데미지가 없고, 별·코인·저장 구조는 바꾸지 않았습니다(스킬·쿨타임 저장 0).
-- **`node tests/verify-task007.js` → PASS 95 / FAIL 0**, 폰·태블릿 `console.error`·`pageerror` 0건. TASK 항목 전부 완료.
+- 도둑 잡기에서 하늘 히어로(`dc.sky`) 세트 스킬이 **벽 통과(fly)** 로 들어가던 것을 **탐지 파동(scan)** 으로 바로잡았습니다. `SKILLS.fly`의 `hunt:'move'` → `'scan'` + `scan/scanT`(풀 5.5칸·2.0초 / 미니 4.5칸·1.5초)만 바꾸고, 동작은 기존 `skScan`을 그대로 탑니다(새 함수 0). 도둑 잡기에서 `G.sk.fly`는 계속 0이라 벽을 통과하지 않습니다.
+- 도둑 잡기 화면에서만 `🔎 하늘 탐색`으로 보이게 `huntIcon/huntName/huntDesc` + `skView` 헬퍼를 넣었고(버튼 아이콘·aria-label·준비 토스트), `SKB.key`에 표시(view)를 넣어 플레이 ↔ 도둑 잡기 전환 때 아이콘이 안 바뀌던 문제를 막았습니다. `#mlist`에 `🔎 오른쪽 버튼 = 5.5칸 탐색!`(미니 4.5칸) 줄을 더했습니다.
+- 플레이·미로·좀비(2초 비행·벽 통과)·무궁화(`pass`)의 `dc.sky`와 다른 20종 스킬은 그대로입니다. 3c879a4 원본을 같은 서버에 띄워 21종 × 풀/미니 도둑 잡기 결과를 나란히 비교했고, **fly 말고는 40건 모두 결과가 같았습니다**.
+- `APP_VER='v2-11'`, 배지 2곳, `CACHE_NAME='police-thief-v2-11'`. 새 저장 필드·이미지·SFX·외부 요청 0.
+- `node tests/verify-task008.js` → **PASS 68/0**(1회차) · 2회차 67/1 — 실패 1건은 좀비 0~5초 자동 감염이 무작위 시드에서 2/120이 나온 것이에요. 좀비 코드는 3c879a4와 한 글자도 같습니다(§3 반복 실측). `verify-task007` → 의도된 실패 9건만 남았습니다.
 
 ## 2. 요청 대응표
 | TASK.md 항목 | 결과 | 상태 |
 |---|---|---|
-| §1 세트 판정(full ≥4 · mini 3 · none, 동점: match→비율→look.preset→표 순서, basic=null, look=null=legacy) | `resolveSet`·`setInfo`·`SET_RULE`·`SET_CACHE`/`SET_STAT`. §1-3 표 25건 전부 일치, 무작위 200룩 예외 0, 같은 룩 1000회 → 계산 1회 | 완료 |
-| §2 스킬 21종(수치·쿨·미니 약화·SFX 24종) | `SKILLS`(full/mini/mugV/hunt/sfx/desc) · `trySkill`·`skNormal`·`skTick`. 21종 효과·쿨타임·미니(쿨 ×1.5·지속 짧게·범위 −1) 실측 통과. SFX `skShield`…`skTele`+`skUnlock`·`skMiniSfx`·`skLocked` 24개 모두 `beep` 합성 | 완료 |
-| §3 무궁화 호환 | 돌아보기 판정 `&&!skMugStealth()`, 이동형 look/warn/peek 잠금(쿨 소모 0), `mugCatch` 기믹 방패 뒤 스킬 방패, `lookHold` 동안 구호 카운트 정지, pass = 진흙·차단기·콘·낙엽 무시, 무궁화에서 fly 벽 통과 0, 아빠 술래 정상 | 완료 |
-| §4 모드 변환(도둑 잡기 · 좀비 · 미로) | 도둑 잡기 = freeze+숨은 도둑 끌어냄(호루라기 쿨 불변), scan 5.5칸, tele = 가장 가까운 도둑 옆. 좀비 = stun(이동·물기 0, 기절 좀비 감염원 아님). 미로 = 잡히면 `resetSkillFx`(쿨은 유지) | 완료 |
-| §5 UI(`#skill` 크기·위치·상태, 겹침 0, 멀티터치, 배지, 도움말, `e` 키) | 5모드 × 2화면 겹침 0. CDP 두 손가락(방향키·조이스틱 + 스킬) 통과. 배지 문구 7종·달성 토스트 통과 | 완료 |
-| §6 버전 v2-10 · SW | `APP_VER`·배지 2곳·`CACHE_NAME` v2-10. 옛 v2-9 캐시 정리, 오프라인 S1(스킬 발동 포함)·S2·S3b 통과 | 완료 |
-| §7 `tests/verify-task007.js`(A~H) | A 정적·회귀 / B 판정 / C 21종 / D 무궁화 / E 모드 / F UI·멀티터치·배지 / G 버전·저장·SW / H 성능 — 95건 | 완료 |
-| verify-task006 실행 · 의도된 실패 목록 | 아래 §3 표 | 완료 |
-| REPORT · PROPOSALS · CLAUDE.md 갱신 | 이 파일, `PROPOSALS.md`, `CLAUDE.md`(스킬 시스템·`__game` 추가·v2-10·세트 규칙·스킬 표) | 완료 |
+| §1-1 `SKILLS.fly` 교체(정본) | `hunt:'scan'`, `full:{cd:10,dur:2,scan:5.5,scanT:2}`, `mini:{cd:15,dur:1,scan:4.5,scanT:1.5}`, `huntIcon:'🔎'`·`huntName:'하늘 탐색'`·`huntDesc` 정본 문구. 나머지 필드는 3c879a4와 같음(테스트로 JSON 비교) · `SKILL_OF` 변경 0 | 완료 |
+| §1-2 도둑 잡기 동작 = `skScan` 그대로 | `skScan`·`skNormal`·`skHold`·`canWalk` 원문 = 3c879a4. 경계(5.0·5.385 안 / 5.657·7 밖), 숨은 도둑, 아무도 없음, 벽 너머, 잡힌 도둑 제외, 쿨 10/15, 호루라기·부스터 불변, 벽 통과 0 모두 실측 통과 | 완료 |
+| §1-3 ① `skView` 헬퍼 | `const skView=D=>(G&&G.hunt&&D&&D.huntName)?{icon:D.huntIcon\|\|D.icon,name:D.huntName}:D;` (paintSkillBtn 바로 위) | 완료 |
+| §1-3 ② `paintSkillBtn` + `SKB.key` view | 아이콘·aria-label이 `skView`를 거침, 키 끝에 `'\|'+(G.hunt&&SKILLS[S.id].huntName?'h':'n')` — 플레이→도둑 잡기→플레이→미로→도둑 잡기→좀비→무궁화 전환 전부 올바른 아이콘 | 완료 |
+| §1-3 ③ 준비 토스트 | 도둑 잡기: `🔎 하늘 탐색 준비! 오른쪽 아래 버튼을 눌러 봐!`(2.5초 뒤, 실시간 확인) | 완료 |
+| §1-3 ④ `#mlist` 4번째 줄 | `G.skill.id==='fly'`일 때만 `🔎 오른쪽 버튼 = ${SKILLS.fly[tier].scan}칸 탐색!` → 5.5/4.5. bolt·세트 없음은 3줄 | 완료 (폰은 말줄임 — §6) |
+| §1-3 ⑤⑥ 건드리지 않는 곳 | `updateLookSkillBadge`·로비 `.skc`·`#helpSkill`·`currentSkill` 원문 그대로, `huntDesc`는 데이터만 | 완료 |
+| §1-4 회귀 0 목록 | 보호 원문 61개 = 3c879a4, index.html 바뀐 줄 21개가 모두 허용 지점, PARTS 112·프리셋 23·`mk(24,28`·`T32 mk(32,32` 동일, verify-task001~007·check-maps 수정 0 | 완료 |
+| §2 버전 v2-11 | `APP_VER`·`#verBadge`·`#verBadgeGame`(글자·aria) v2-11, sw.js 바뀐 줄 = CACHE_NAME 1줄 | 완료 |
+| §3 구현 범위·파일 | `index.html`·`sw.js`·`tests/verify-task008.js`(신규)·`REPORT.md`·`PROPOSALS.md`·`CLAUDE.md` | 완료 |
+| §4 A 정적·회귀 | 13건 통과 | 완료 |
+| §4 A2 공개 이름·SKILLS 데이터 | `__game` 176개 유지(새 이름 0) · 20종 JSON 동일 · fly 정본 · CD·MUGK 표 | 완료 |
+| §4 B 도둑 잡기 scan(핵심) | 22건 통과(표시·토스트·HUD·경계·동결 2초·숨은 도둑·없음·벽 통과 0·벽 너머·미니·쿨·잡힌 도둑·실탭·호루라기·21종 비교·전환 회귀·bolt 3줄) | 완료 |
+| §4 C 다른 모드 무손상 | 플레이(마당·1단계)·미로·좀비·무궁화·꾸미기 배지/달성 토스트/로비 칩 — 5건 통과 | 완료 |
+| §4 D 저장·데이터 | 옛 저장 3종 12필드 diff 0 · dc.sky 경찰 룩 저장 → 🔎 열림 · 스킬 사용 후 저장 문자열 동일 · 새로고침 유지 · setInfo/setLookPart/randomLook/clearLook | 완료 |
+| §4 E UI·겹침 | 폰 68/60 · 태블릿 78/68, `#act` 위, 겹침 0·화면 밖 0·가로 넘침 0, `#mlist` 4줄 `#mis` 안, CDP 멀티터치(`#dU`+`#skill`) | 완료 |
+| §4 F 좀비 120판·D-pad | 스폰 거리·수·relax 0 통과, D-pad 톡/길게·감도·모드 전환·`#act`+`#skill` 동시 통과. 0~5초 자동 감염은 1회차 0/120, 2회차 2/120 — §3 참고 | 부분 (기준 ≤1을 무작위 시드 반복에서 넘을 때가 있음, 좀비 코드는 변경 0) |
+| §4 G 버전·SW·오프라인·verify-task007 | v2-10 캐시 → v2-11만·프리캐시 7, S1(오프라인 도둑 잡기 스캔 freeze 2.0)·S2·S3b, verify-task007 의도된 실패 9건만 | 완료 |
+| §4 H 성능 | update+draw 평균 0.35~0.83ms, rAF 중앙값 16.6~16.7ms, 룩 합성 0·세트 계산 0, 준비 상태 `SKB.writes` 증가 0 | 완료 |
+| 스크린샷 7종 | §5 경로 | 완료 |
+| Git·보고 | 커밋 2개(아래), push 안 함 | 완료 |
 
 ## 3. 검증 표
 | 항목 | 결과 |
 |---|---|
-| 실행 명령 | `node tests/verify-task007.js D:/pickle-junior/_qa/shots/pte-task007` → **PASS 95 / FAIL 0** · `node tests/check-maps.js` → `ALL MAPS OK (18)` · `node tests/verify-task006.js D:/pickle-junior/_qa/shots/pte-task007-v6` → PASS 60 / FAIL 14(모두 의도된 실패, 아래) |
-| 콘솔·페이지 에러 | 폰 390×844 · 태블릿 1024×768 모든 컨텍스트 합계 `console.error` 0 · `pageerror` 0 · 외부 요청 0 |
-| 정적 회귀(A) | `/*LEVELS*/` 18단계 · SKIN_DEFS·ITEMS·TASKS·STICKERS·MUG*·ZOMBIE·PAD·DPAD·저장·보상 함수 등 44개 원문 = `e25985b`. PARTS 112종·LOOK_PRESETS 23 원문 동일. 코어 함수(stepPlayer·canWalk·hidden·mugBlock·mugSpeedMul·zombieInfect)는 허용 한 줄만 추가, mugCatch는 스킬 방패 블록 1개만 추가. sw.js 바뀐 줄 = CACHE_NAME 1줄 |
-| 스킬 실측 예 | 번개 신발 대시(speed) 0.5초 이동 1.90 → 3.42칸(×1.80), 요들 ×1.50 · 거미줄 앞 2·4칸 stun 3.5/뒤 0, 미니는 4칸 미적용 · 순간이동 착지 경찰과 5.39·5.83칸, 3번째 "다 썼어요" · 방패 총알 반사 hp 3 유지 → 3초 뒤 다음 총알 hp 2 |
-| 무궁화(D) | 스킬 없음 → look 중 이동 caught+1(MUG 수치 불변) · 이동형 4종 look/warn/peek 발동 0·쿨 0 · 방패 1회 막고 다음은 평소대로 · 술래 멈춤 9종 1.9초간 구호 진행 <0.02초 · 진흙 0.55 → speed 0.825 / yodel·fly·glide 무시 |
-| 모드(E) | 좀비 bolt: stun 2.5, 2.4초 이동 0, 하트 3→3 · 도둑 잡기 bolt: 반경 도둑 freeze 2.5·숨은 도둑 끌어냄·호루라기 쿨 불변 · 미로: stun 중 잡힘 0, 잡히면 효과만 정리·쿨 유지 · 1·18단계 클리어: 스킬 사용/미사용 별·코인·스티커 동일 |
-| 저장 보존 | TASK 003·005형 옛 저장(look 없음) → 12필드 diff 0, look null·스킬 없음 / TASK 006형(dc.bat) → 12필드 diff 0·smoke 버튼 열림 / 스킬 2회 사용 전후 localStorage 문자열 동일, 새로고침 뒤 같은 스킬·쿨 0 |
-| 성능(H) | 태블릿, 좀비 8+일반 4, 0.5초마다 발동. rAF 프레임당 update+draw 평균: 스킬 없음 0.48ms · quake 0.97ms · shield 0.62ms, rAF 중앙값 16.7ms, 프레임 중 룩 합성 0·세트 계산 0 |
-| PWA | 하위 경로 `/Police-Thief-Escape/` 로컬 서버: 옛 v2-9 캐시 → activate 뒤 `police-thief-v2-10`만 · 프리캐시 7 · 오프라인 루트 200 + 거미줄 발동 + 배지 v2-10(폰·태블릿) · `?test=1` 오프라인 앱 · 캐시 비움 → 밝은 오프라인 카드 |
-| 스크린샷 직접 확인 | 1단계 HUD(🛡️ 버튼·도구·하기 겹침 없음), 거미줄 발동 VFX, 무궁화 술래 멈춤(💫 2.5 표시), 도둑 잡기 bolt, 태블릿 꾸미기 미니 배지 — 잘림·검은 화면 없음 |
+| 실행 명령 | `node tests/verify-task008.js D:/pickle-junior/_qa/shots/pte-task008` → 1회차 **PASS 68 / FAIL 0**, 2회차 PASS 67 / FAIL 1(좀비 감염 2/120) · `node tests/check-maps.js` → `ALL MAPS OK (18)` · `node tests/verify-task007.js D:/pickle-junior/_qa/shots/pte-task008-v7` → PASS 86 / FAIL 9(아래, 모두 의도된 실패) |
+| 콘솔·페이지 에러 | 폰 390×844 · 태블릿 1024×768 모든 컨텍스트(3c879a4 비교본 포함) `console.error` 0 · `pageerror` 0 · 외부 요청 0 |
+| 도둑 잡기 dc.sky 실측 | 풀: 1·5.0·5.385칸 freeze 2 / 5.657·7칸 0, 링 r1 5.5 `120,230,255`, 토스트 `🔎 도둑 3명이 멈췄다!` · 2초 동안 위치 그대로 → 풀린 뒤 이동 재개 · 미니: 4.472칸 1.5 / 5.0칸 0, 링 4.5 · 진짜 미로에서 벽 쪽으로 2.1초 눌러도 벽 칸 진입 0, `G.sk.fly` 최대 0 · 벽 너머 4칸 도둑 freeze 2 |
+| 21종 비교(3c879a4 대비) | 같은 마당·같은 배치·같은 난수열로 21종 × 풀/미니 실행 → fly 2건만 다르고(3c879a4: `G.sk.fly 1.98`·동결 0 → 지금: `fly 0`·4명 freeze) 나머지 40건은 도둑 freeze·stun·hidden·위치, 플레이어 위치, `G.sk`, VFX, 토스트, wcd·boost까지 같음 |
+| 다른 모드 dc.sky | 플레이 fly 2(미니 1)·벽 진입·반대편 통과·착지 · 미로·좀비 fly 2·벽 통과(좀비 inv·stealth 0) · 무궁화 pass 2(미니 1)·fly 0·진흙 1·차단기/콘 통과·낙엽 0 |
+| 좀비 120판 | 스폰: 좀비 경로 최소 22·직선 6·맨해튼 6 / 일반 24·6·6 / 좀비↔일반 6·4 · 수 `0:5/2 1:6/3 2:8/4` · relax 0 · 1.5초 sees 0 · 사망 0 · 하트 감소 0 · 5초 물림 0. 0~5초 자동 감염(정지 120판): verify-task008 1회차 **0/120**, 2회차 **2/120**(소 미로) · 같은 프로토콜 반복(저장소 밖 임시 스크립트, 같은 서버에 현재본과 3c879a4 비교본) — 현재 v2-11 **0/120 · 0/120 · 0/120**, 3c879a4 **1/120 · 0/120 · 1/120**. 좀비 코드(`ZOMBIE`·`zombieSpawn`·`zombieInfect`·`updZombieCop`·`startZombie` 포함 보호 원문)는 3c879a4와 한 글자도 같아서, 2/120은 원래부터 있던 무작위 시드 편차로 판단했습니다(현재본 5회 합계 2/600) |
+| 저장 보존 | TASK 003·005·006형 옛 저장 → 12필드 diff 0, `ext.look.police=dc.sky` 유지 → 도둑 잡기 🔎, 스킬 사용 전후 localStorage 문자열 동일, 새로고침 뒤 fly·쿨 0 |
+| 성능(태블릿) | 좀비 8+일반 4 스킬 없음 0.44ms · dc.sky 비행 0.83ms · 도둑 잡기 dc.sky 0.5초마다 스캔 0.35ms, rAF 중앙값 16.6~16.7ms. `paintSkillBtn` 준비 상태 120프레임 DOM 갱신 0, 쿨 중 갱신 22회 ≤ 키 변화 23 |
+| PWA | 옛 `police-thief-v2-10` 캐시 → activate 뒤 `police-thief-v2-11`만·프리캐시 7 · 오프라인 루트 200 + 도둑 잡기 dc.sky 스캔(freeze 2.0·🔎·v2-11, 폰·태블릿) · `?test=1` · 캐시 비움 → 오프라인 카드 |
+| 스크린샷 직접 확인 | 탐지 링 + 😵 도둑, 덤불 🌿 → 😵, 미니 점선 버튼 + `미니` 태그 + 4.5칸 링, 🔎/🕊️ 버튼 클로즈업, 미로 비행(날개·벽 위), 배지 v2-11 — 잘림·검은 화면·겹침 없음. 폰 `#mlist` 4번째 줄은 `…`로 말줄임(§6) |
 
-**verify-task006.js 의도된 실패 14건**(v2-10 반영이라 정상): ① 정적 원문 비교 — TASK 007이 허용 범위에서 고친 `stepPlayer·canWalk·mugBlock·mugSpeedMul·mugCatch·mugTick·mugGimTick·zombieInfect·updZombieCop·zombieTick` ② sw.js CACHE_NAME v2-9 ③ APP_VER v2-9 ④⑤ 폰·태블릿 `__game` 검사의 `ver==='v2-9'` ⑥~⑨ 폰·태블릿 로비/게임 배지 'v2-9' 문구 ⑩⑪ 폰·태블릿 SW가 v2-9 캐시 이름으로 프리캐시를 찾음(실제 캐시는 v2-10) ⑫⑬ SW S1 배지 v2-9 ⑭ SW S2 v2-9. 기능 검사(좀비 120판 스폰, 꾸미기, 입력 등)는 모두 통과. `#hud.mug` CSS는 `#right` 대신 `#items,#act`를 숨기도록 바뀌었으나 verify-task006 안에서 별도 실패로는 잡히지 않았습니다.
+**verify-task007 의도된 실패 9건**(v2-10을 기대하는 버전 검사 — TASK §4-G 예상과 같음): ① 정적 `sw.js CACHE_NAME 'police-thief-v2-10'` ② 정적 `APP_VER='v2-10'`·배지 v2-10 ③④ 폰·태블릿 `G APP_VER v2-10` 배지 ⑤⑥ 폰·태블릿 `G SW` — v2-10 캐시 이름으로 프리캐시 항목을 찾아 0개(실제 캐시는 v2-11, 7항목) ⑦⑧ 폰·태블릿 `G SW S1` 버전 v2-10 기대(오프라인 거미줄 발동 자체는 성공) ⑨ `G SW S2` v2-10 기대. 그 밖의 86건(21종 스킬·무궁화·모드·UI·멀티터치·저장·성능)은 모두 통과했습니다.
 
 ## 4. 결정과 이유
-- **요들(무궁화)**: 진흙·낙엽은 무시하지만 차단기·콘은 막히는 별도 `quiet` 타이머로 처리했습니다. 그래서 진흙 위 배율이 0.55가 아니라 1.5입니다(§3-2 "소리 없이 빠르게"에 맞춤).
-- **막힌 대시·점프**: 앞이 벽이면 "앞이 막혀 있어요!"를 띄우고 쿨을 쓰지 않습니다(아이가 손해 보지 않게).
-- **원뿔(부채꼴) 밀기**는 바라보는 방향으로 밉니다. **순간이동**은 탈출구 칸을 빼고 경찰에게서 가장 먼 칸으로 갑니다. **착지 보정**(`skLand`)은 BFS 3칸까지 봅니다.
-- **배지 조사**는 "이(가)" 대신 받침에 따라 계산합니다("거미줄이 열렸어요"). **세트 캐시 키**에는 `look.preset`도 넣었습니다(동점 규칙이 preset에 따라 바뀌므로).
-- **도둑 잡기 dc.sky**: §7-E는 "dc.sky는 scan"이라고 적었지만 §2-3 표는 도둑 잡기 fly를 벽 통과로 정의합니다. 표(§2-3)를 따랐고, scan은 dc.bat(연막)으로 검사했습니다.
-- **quake 범위 테스트**는 격자 위 대각 칸(2.24칸)으로 쟀습니다. 표의 2.4칸 경계 안쪽입니다.
-- **로비 `#skinBar` 스킬 배지**(선택 사항)를 추가했습니다. 기존 테스트는 부분 문자열로 검사하므로 호환됩니다.
-- **성능**: 헤드리스 소프트웨어 캔버스는 이모지 `fillText`가 느려서, 스킬 VFX와 일반 이모지 입자를 글리프 캐시(`skE`, DPR 해상도 오프스크린 캔버스 → `drawImage`)로 그리게 바꿨습니다. 색 글자 입자(`q.col`)는 그대로 `fillText`입니다.
+- **HUD 숫자**는 `SKILLS.fly[tier].scan`에서 읽어 넣었습니다(문구는 정본 그대로 `5.5칸`/`4.5칸`). 수치를 바꾸면 힌트도 같이 바뀝니다.
+- **준비 토스트**는 `skView(D)`를 토스트를 띄우는 순간에 계산합니다(타이밍·조건은 그대로).
+- **21종 회귀 비교**: 발주서의 "3c879a4와 같은 결과"를 숫자로 보이려고, 검증 서버 `/Police-Thief-Escape/_base/`에 `git show 3c879a4:index.html`을 띄우고 같은 셋업 함수(`HUNT21`, `Math.random`을 고정 난수열로 바꿈)를 양쪽에서 실행해 결과 JSON을 비교했습니다.
+- **스크린샷**: 첫 꾸미기 스티커 알림(`#stkfly`)이 토스트를 가려서, 스크린샷 컨텍스트에서는 `f_skin`을 미리 받고 4초 기다린 뒤 찍었습니다(게임 코드는 그대로).
+- 좀비 0~5초 자동 감염 기준(≤1)은 좀비 코드를 건드리지 않고 그대로 두었습니다(§1-4 보호 목록). 판단 근거는 §3 반복 실측입니다.
 
 ## 5. 변경 파일 · 커밋
-- 수정: `index.html`(CSS·`#skill` HTML·스킬 엔진·VFX·무궁화/모드 연결·`__game` 추가·v2-10), `sw.js`(CACHE_NAME 1줄), `CLAUDE.md`
-- 생성: `tests/verify-task007.js`, `REPORT.md`·`PROPOSALS.md` 갱신
-- 커밋: `ff7cba0 TASK 007: 세트 효과 판정 + 캐릭터 고유 스킬 21종 + #skill 버튼 + 무궁화·모드 변환 + 꾸미기 배지 · SW v2-10`, 문서 커밋(REPORT·PROPOSALS·CLAUDE.md)은 그다음 커밋
+- 수정: `index.html`(SKILLS.fly · skView · paintSkillBtn · initSkill 토스트 · #mlist · 버전 3곳 — 21줄), `sw.js`(CACHE_NAME 1줄), `CLAUDE.md`(스킬 절: 도둑 잡기 fly=scan·skView·SKB.key view·huntIcon/Name/Desc, v2-11, 최신 회귀 기준 verify-task008), `REPORT.md`, `PROPOSALS.md`
+- 생성: `tests/verify-task008.js`
+- 커밋: `ce0d12c TASK 008: 도둑 잡기 dc.sky 스킬 fly(벽 통과) → scan(🔎 하늘 탐색) 정정 + skView·SKB.key view·준비 토스트·#mlist 힌트 · SW v2-11` → 문서 커밋 `TASK 008: REPORT·PROPOSALS·CLAUDE.md 갱신`
 
 ## 6. 스크린샷 경로 (저장소 밖, 커밋 안 함)
-`D:\pickle-junior\_qa\shots\pte-task007\` (87장 + `report.json`)
-- 버튼 상태: `F-{phone,tab1024}-state-{hidden,ready,cooling,mini}(-closeup).png`
-- 5모드 배치: `F-*-mode-{level,maze,hunt,zombie,mug}.png` · 멀티터치 `F-multitouch-{dpad,stick}-skill.png`
-- 스킬 21종 발동(폰): `S-phone-skill-<preset>.png` · 카테고리 대표(태블릿) `S-tab-cat-*.png`
-- 무궁화 `S-*-mug-{hold,hide,shield}.png` · 모드 `S-*-{hunt-bolt,zombie-stun,maze-fly,maze-dash}.png`
-- 배지 `F-*-badge-{full,mini,cross}.png` · 버전 `G-*-badge-{lobby,game}-v2-10.png` · 오프라인 `G-offline-v2-10-skill-*.png`, `G-sw-S3b-offline-card.png` · 전/후 `cmp-*-{before-no-set,after-set}.png`
-- verify-task006 산출물: `D:\pickle-junior\_qa\shots\pte-task007-v6\`
+`D:\pickle-junior\_qa\shots\pte-task008\` (+ `report.json`)
+1. 발동 순간: `1-phone-hunt-sky-scan.png`, `1-tab1024-hunt-sky-scan.png` — 하늘색 링 + 😵 도둑 여러 명
+2. 숨은 도둑 전/후: `2-{phone,tab1024}-hidden-{before,after}.png` — 덤불 🌿 → 😵
+3. 미니: `3-{phone,tab1024}-hunt-sky-mini.png` — 점선 버튼 + `미니` 태그 + 4.5칸 링 + `🔎 도둑 2명이 멈췄다!`
+4. 버튼 클로즈업: `4-{phone,tab1024}-skill-hunt-search.png`(🔎) vs `4-*-skill-level-fly.png`(🕊️)
+5. HUD: `5-*-hud-mlist-sky.png`(4줄) vs `5-*-hud-mlist-bolt.png`(3줄)
+6. 미로 비행: `6-*-maze-fly.png` · 7. 배지 `7-*-badge-{lobby,game}-v2-11.png` · 오프라인 `7-offline-v2-11-hunt-scan-{phone,tab1024}.png` · `G-sw-S3b-offline-card.png`
+- verify-task007 산출물: `D:\pickle-junior\_qa\shots\pte-task008-v7\`
 
 ## 7. 미확인·한계
-- **실기기 미확인**: 갤럭시 탭·폰에서 스킬 버튼 크기·손맛(누르는 느낌), 두 손 동시 조작의 실제 편의, VFX 밝기·효과음 크기를 직접 보지 못했습니다(헤드리스 Chromium + CDP 터치로만 확인).
-- **밸런스 미확인**: 무궁화에서 술래 멈춤 2~2.5초 · 방패 1회가 너무 쉬운지, 미니 약화(쿨 ×1.5·지속 ~50%·범위 −1)가 아이에게 체감되는지는 실제 놀이로 확인해야 합니다.
-- 효과음은 WebAudio 호출 오류 0만 확인했고, 소리 자체는 들어 보지 못했습니다.
-- 성능 수치는 헤드리스(소프트웨어 렌더링) 기준입니다. 연속 동기 draw 120회 방식으로 재면 이모지 래스터 때문에 크게 튀어서(스킬 없는 기준선도 같음), rAF 프레임마다 재는 방식으로 바꿨습니다.
+- **실기기 미확인**: 갤럭시 탭에서 🔎 탐색이 재미있는지, 링(0.6초)·토스트 크기가 충분한지는 직접 보지 못했습니다(헤드리스 Chromium + CDP 터치).
+- **폰 `#mlist` 말줄임**: 390px 폭에서 4번째 줄이 `🔎 오른쪽 버튼 = 5.5…`로 잘립니다(기존 3번째 줄도 이미 잘림). 정본 문구·CSS 범위 밖이라 그대로 두고 PROPOSALS 1번에 적었습니다. 태블릿은 다 보입니다.
+- **좀비 0~5초 자동 감염**: 무작위 시드라 실행마다 값이 다릅니다(§3). 좀비 코드는 3c879a4와 같습니다.
+- 스캔은 효과음으로 기존 `skFly`를 그대로 씁니다(새 SFX 금지). 소리 자체는 들어 보지 못했습니다.
 
 ## 8. 남은 결정 사항 (한 실장)
-- 브랜치 `claude/task-a31fcf8` push는 자동워커, `main` 머지·배포는 한 실장 검수 후(저는 push하지 않았습니다).
-- 실기기에서 확인할 것: **스킬 버튼 크기·손맛**, **VFX·효과음**, **무궁화 밸런스**(멈춤 시간·방패), **미니 약화 정도**.
-- §7-E "dc.sky scan" 문구와 §2-3 표(도둑 잡기 fly = 벽 통과)가 다릅니다. 표를 따랐으니, 의도가 scan이면 알려 주세요.
+- 브랜치 `claude/task-c9b3c1b` push는 자동워커, `main` 머지·배포는 한 실장 검수 후(저는 push하지 않았습니다).
+- 실기기에서 볼 것: **도둑 잡기 하늘 히어로 세트의 🔎 탐색이 재미있는지**, **링·토스트 크기**, 폰 `#mlist` 말줄임을 고칠지(PROPOSALS 1).
+- glide·jet도 도둑 잡기에서 벽 통과가 남아 있습니다(이번 범위 밖) — 정리할지 결정(PROPOSALS 4).
