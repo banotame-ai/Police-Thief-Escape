@@ -432,7 +432,7 @@ h1 small{display:block;font-size:.5em;color:#fff}
     <button id="act"><span class="act-ico">✋</span><span class="act-lbl">하기</span></button>
   </div>
   <button id="mugLook" type="button">👀 돌아보기!</button>
-  <span id="verBadgeGame" class="verbadge" aria-label="버전 v2-11">v2-11</span>
+  <span id="verBadgeGame" class="verbadge" aria-label="버전 v2-12">v2-12</span>
 </div>
 <div id="stkfly"></div>
 
@@ -448,7 +448,7 @@ h1 small{display:block;font-size:.5em;color:#fff}
     <div class="hero">
       <img id="heroImg" src="lobby-hero.jpg" alt="경찰과 도둑 감옥 대탈출">
       <div class="hero-title"><span class="t1">경찰과 도둑</span><span class="t2">🚨 감옥 대탈출 🚨</span></div>
-      <span id="verBadge" class="verbadge" aria-label="버전 v2-11">v2-11</span>
+      <span id="verBadge" class="verbadge" aria-label="버전 v2-12">v2-12</span>
     </div>
     <div class="lobby-btns">
       <button class="lbtn play" id="tStart"><span class="ic">▶️</span><b>플레이</b><small>감옥 탈출 <span id="lvCount">18</span>단계</small></button>
@@ -1048,7 +1048,7 @@ const SKIN_DEFS={
 /* ===================== 🎨 TASK 006: 24×28 레이어 도트 엔진 (외곽선 · 3단 명암 · 하이라이트 · 눈빛 · 볼터치) =====================
    한 캐릭터 = 기본 몸 + 6부위 파츠(head/top/bottom/shoes/back/hand)를 24×28 캔버스에 순서대로 겹친 뒤 1px 외곽선 패스.
    상점 스킨 6종(SPR.thief/cop)·좀비·꾸미기 프리셋이 모두 이 렌더러 하나를 쓴다. 합성 결과는 LOOK_CACHE에 1회만 만든다. */
-const APP_VER='v2-11',OUTLINE='#1d2a44',SKIN='#ffcf9e',EYE='#1d2a44';
+const APP_VER='v2-12',OUTLINE='#1d2a44',SKIN='#ffcf9e',EYE='#1d2a44';
 const _hx={};function hx(c){if(_hx[c])return _hx[c];let s=c.slice(1);if(s.length===3)s=[...s].map(v=>v+v).join('');const n=parseInt(s,16);return _hx[c]=[n>>16&255,n>>8&255,n&255];}
 const _mx={};function mixC(a,b,t){const k=a+b+t;if(_mx[k])return _mx[k];const A=hx(a),B=hx(b);return _mx[k]='#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*t).toString(16).padStart(2,'0')).join('');}
 const LT=(c,t)=>mixC(c,'#ffffff',t==null?.38:t),DK=(c,t)=>mixC(c,OUTLINE,t==null?.34:t);
@@ -1127,9 +1127,9 @@ function drawBase(P,G,z){pants(P,G,SKIN,{belt:'#eef2f8'});P.box(8,12,8,7,'#eef2f
 
 /* ---------- 부위 레지스트리 ---------- */
 const PART_SLOTS=['head','top','bottom','shoes','back','hand'];
-const LOOK_CATS=['basic','marvel','dc','mario','pokemon','gundam','toystory'];
-const LOOK_CAT_LABEL={basic:'기본',marvel:'마블',dc:'DC',mario:'마리오',pokemon:'포켓몬',gundam:'건담',toystory:'토이스토리'};
-const LOOK_CAT_ICON={basic:'🦹',marvel:'🦸',dc:'🦇',mario:'🍄',pokemon:'⚡',gundam:'🤖',toystory:'🤠'};
+const LOOK_CATS=['basic','marvel','dc','mario','pokemon','gundam','toystory','fantasy'];
+const LOOK_CAT_LABEL={basic:'기본',marvel:'마블',dc:'DC',mario:'마리오',pokemon:'포켓몬',gundam:'건담',toystory:'토이스토리',fantasy:'판타지'};
+const LOOK_CAT_ICON={basic:'🦹',marvel:'🦸',dc:'🦇',mario:'🍄',pokemon:'⚡',gundam:'🤖',toystory:'🤠',fantasy:'🧙'};
 const SLOT_LABEL={head:'머리',top:'상의',bottom:'하의',shoes:'신발',back:'등/날개',hand:'손'},SLOT_ICON={head:'🎩',top:'👕',bottom:'👖',shoes:'👟',back:'🦋',hand:'✋'};
 const PARTS={head:{},top:{},bottom:{},shoes:{},back:{none:{name:'없음',cat:'all'}},hand:{none:{name:'없음',cat:'all'}}};
 const PARTS_X={head:{},top:{},bottom:{},shoes:{},back:{},hand:{}}; /* 상점 스킨·좀비 전용(선택기에는 안 보임) */
@@ -1138,7 +1138,7 @@ const defP=(slot,id,cat,name,draw)=>{PARTS[slot][id]={name,cat,draw};},defX=(slo
 /* 손 아이템은 문자열 행 도트(rows+pal) — 오른손(handR) 기준 (ox,oy)에 찍는다 */
 const defHand=(id,cat,name,rows,pal,ox,oy)=>{PARTS.hand[id]={name,cat,rows,pal,at:G=>({x:G.handR.x+ox,y:G.handR.y+oy})};};
 
-/* ===== 머리 head 25 ===== */
+/* ===== 머리 head 27 ===== */
 defP('head','hairSpike','basic','삐죽 머리',P=>hair(P,'#7a4a24','spike'));
 defP('head','hatThief','basic','빨간 띠 도둑 모자',(P,G)=>{const c='#2b3157',r='#e5484d';hair(P,'#4a2d17');P.rect(8,1,8,1,c);P.rect(7,2,10,2,c);P.rect(6,4,12,1,c);P.rect(9,1,3,1,LT(c,.35));P.px(8,2,LT(c,.35));P.rect(17,2,1,3,DK(c));
   P.rect(6,5,12,1,r);P.px(7,5,LT(r,.45));P.rect(16,5,2,1,DK(r,.25));P.px(18,5,r);P.px(19,5,DK(r,.2));P.px(19,G.w?5:6,r);P.px(20,G.w?6:7,DK(r,.15));P.px(9,2,'#ffd23f');});
@@ -1163,6 +1163,9 @@ defP('head','capRed','mario','빨간 모자',P=>capHat(P,'#e03a3a','#e03a3a',tru
 defP('head','capGreen','mario','초록 모자',P=>capHat(P,'#2fae4a','#2fae4a',true));
 defP('head','crownPink','mario','분홍 보석 왕관',P=>{const h='#ffd84a',g='#ffcf33';hair(P,h,'side');P.rect(5,6,2,7,h);P.rect(17,6,2,7,h);P.rect(5,6,1,7,LT(h,.3));P.rect(18,6,1,7,DK(h,.25));
   P.rect(8,2,8,2,g);P.px(8,1,g);P.px(11,1,g);P.px(12,1,g);P.px(15,1,g);P.rect(8,2,8,1,LT(g,.4));P.rect(11,2,2,2,'#ff6fb5');P.px(11,2,'#ffd0ea');P.px(9,3,'#5cc8ff');P.px(14,3,'#5cc8ff');});
+defP('head','headKoopa','mario','뿔 난 초록 거북 대왕 머리',(P,G,z)=>{const g='#6cc94e',c='#fff1c4',r='#ff6a3d';drawFace(P,z,{skin:g,cheek:'#ffb0a0',ears:false});P.rect(6,1,2,2,c);P.px(6,0,c);P.px(7,1,LT(c,.5));P.rect(16,1,2,2,c);P.px(17,0,c);P.px(16,1,LT(c,.5));P.rect(9,1,6,1,r);P.rect(10,0,4,1,r);P.px(11,0,LT(r,.4));P.rect(8,2,8,1,DK(r,.15));P.rect(9,2,2,1,LT(r,.3));P.rect(7,11,10,1,LT(g,.35));if(!(z&&z.zombie)){P.px(10,10,'#fff');P.px(13,10,'#fff');}});
+/* 판타지(fantasy) */
+defP('head','hatWizard','fantasy','뾰족 별 마법사 모자',P=>{const b='#4b3fb0',y='#ffd23f',h='#f2f4fa';P.rect(5,6,2,5,h);P.rect(17,6,2,5,h);P.px(5,6,LT(h,.5));P.px(18,10,DK(h,.2));P.px(16,0,b);P.px(17,0,DK(b,.2));P.rect(14,1,3,1,b);P.rect(11,2,5,1,b);P.rect(10,3,5,1,b);P.rect(9,4,7,1,b);P.rect(8,5,8,1,b);P.px(10,3,LT(b,.35));P.px(9,4,LT(b,.3));P.rect(15,3,1,2,DK(b,.25));P.rect(3,6,18,1,b);P.rect(3,6,6,1,LT(b,.3));P.rect(15,6,6,1,DK(b,.2));P.rect(8,5,8,1,y);P.px(12,3,y);P.px(12,4,LT(y,.5));P.px(11,4,y);P.px(13,4,y);P.px(12,5,y);});
 defP('head','earsPika','pokemon','노란 번개쥐 귀',(P,G,z)=>{const y='#ffd93b',k='#2a2a2a';drawFace(P,z,{skin:y,cheek:false,ears:false});
   P.px(5,1,k);P.px(6,1,k);P.px(5,2,y);P.px(6,2,y);P.px(7,2,y);P.px(6,3,y);P.px(18,1,k);P.px(17,1,k);P.px(18,2,DK(y,.2));P.px(17,2,y);P.px(16,2,y);P.px(17,3,y);
   P.rect(6,9,2,2,'#ff4b4b');P.rect(16,9,2,2,'#ff4b4b');P.px(6,9,'#ff8a8a');P.px(12,8,EYE);});
@@ -1189,7 +1192,7 @@ defX('head','hatDetective',P=>{const b='#a07040',d=DK(b,.3);hair(P,'#5a3a1e');P.
 defX('head','hatZombie',P=>{hair(P,'#3f5f4a');const c='#2f6b8a',b='#24405a';P.rect(9,1,4,1,c);P.rect(14,1,4,1,c);P.rect(8,2,10,2,c);P.rect(10,1,3,1,LT(c,.35));P.rect(8,4,10,1,'#14293a');
   P.rect(5,6,6,1,b);P.rect(11,5,8,1,b);P.px(5,6,LT(b,.3));P.px(15,2,LT(c,.45));P.px(16,2,LT(c,.45));P.px(14,1,DK(c,.4));P.star(13,2,'#e9ffb0','#fff');});
 
-/* ===== 상의 top 24 ===== */
+/* ===== 상의 top 26 ===== */
 defP('top','teeStripe','basic','줄무늬 티',(P,G)=>{const w='#f4f6fb',n='#2b3a7a';torso(P,w);for(let y=13;y<=18;y+=2){P.rect(8,y,7,1,n);P.px(15,y,DK(n,.25));}P.rect(11,12,2,1,SKIN);P.px(10,12,n);P.px(13,12,n);sleeves(P,G,w,{len:2,stripe:n});});
 defP('top','uniformPolice','basic','경찰 제복',(P,G)=>{const c='#24408f';torso(P,c);P.px(11,12,'#9fc3ff');P.px(12,12,'#9fc3ff');P.px(11,13,'#14193a');P.px(12,13,'#14193a');
   P.star(9,15,'#ffd23f','#fff3a6');P.px(12,15,'#dfe6f3');P.px(12,17,'#dfe6f3');P.rect(14,13,1,2,'#2d3348');P.px(14,13,'#52e05a');P.rect(8,18,7,1,DK(c,.3));sleeves(P,G,c,{len:5,cuff:'#ffd23f'});});
@@ -1207,6 +1210,9 @@ defP('top','suitFlash','dc','번개 슈트',(P,G)=>{const r='#e0342f',y='#ffd23f
 defP('top','overallsRed','mario','빨간 셔츠+파란 멜빵',(P,G)=>{const r='#e03a3a',b='#2f5fd0';torso(P,r);P.rect(9,14,6,5,b);P.rect(9,14,6,1,LT(b,.3));P.px(14,15,DK(b,.25));P.rect(9,12,1,2,b);P.rect(14,12,1,2,b);P.px(9,14,'#ffd23f');P.px(14,14,'#ffd23f');sleeves(P,G,r,{len:3,hand:'#fff'});});
 defP('top','overallsGreen','mario','초록 셔츠+멜빵',(P,G)=>{const g='#2fae4a',b='#3b3f9a';torso(P,g);P.rect(9,14,6,5,b);P.rect(9,14,6,1,LT(b,.3));P.rect(9,12,1,2,b);P.rect(14,12,1,2,b);P.px(9,14,'#ffd23f');P.px(14,14,'#ffd23f');sleeves(P,G,g,{len:3,hand:'#fff'});});
 defP('top','dressPink','mario','분홍 드레스',(P,G)=>{const p='#ff8fc8';torso(P,p);P.rect(10,15,4,4,'#fff0f8');P.rect(11,13,2,1,'#5cc8ff');P.px(11,13,'#d6f3ff');P.px(10,12,DK(p,.2));P.px(13,12,DK(p,.2));sleeves(P,G,p,{len:2,hand:'#fff',pad:LT(p,.25),skin:'#fff'});});
+defP('top','bodyKoopa','mario','거북 대왕 뱃가죽 몸',(P,G)=>{const g='#6cc94e',c='#fff1c4';torso(P,g);P.rect(10,13,4,6,c);P.rect(9,14,6,4,c);for(const y of [14,16,18])P.rect(10,y,4,1,DK(c,.18));P.rect(8,12,8,1,'#5a3a2a');[9,12,15].forEach(x=>{P.px(x,12,'#fff');P.px(x,11,'#fff');});sleeves(P,G,g,{len:5,hand:g,cuff:'#5a3a2a'});});
+/* 판타지(fantasy) */
+defP('top','robeWizard','fantasy','별빛 마법사 로브',(P,G)=>{const b='#4b3fb0',y='#ffd23f';torso(P,b);P.rect(12,12,1,7,DK(b,.25));P.px(11,13,y);P.px(11,15,y);P.px(11,17,y);P.star(9,15,y);P.px(14,13,LT(y,.3));P.px(15,17,y);P.rect(10,12,4,1,LT(b,.35));sleeves(P,G,b,{len:5,cuff:y});});
 defP('top','bodyPika','pokemon','노란 몸',(P,G)=>{const y='#ffd93b';torso(P,y);P.rect(10,14,4,4,LT(y,.3));P.px(8,13,'#a0642a');P.px(15,13,'#a0642a');sleeves(P,G,y,{len:5,hand:y});});
 defP('top','bodyDragon','pokemon','주황 몸+크림 배',(P,G)=>{const o='#ff9a3c',c='#ffe0a8';torso(P,o);P.rect(10,13,4,6,c);P.rect(9,14,6,4,c);P.px(13,17,DK(c,.15));sleeves(P,G,o,{len:5,hand:o});});
 defP('top','bodyBulb','pokemon','민트 몸+반점',(P,G)=>{const t='#6fd3b4',d=DK(t,.3);torso(P,t);P.px(9,13,d);P.px(13,14,d);P.px(10,16,d);P.px(14,17,d);P.rect(11,15,2,2,LT(t,.3));sleeves(P,G,t,{len:5,hand:t});});
@@ -1227,7 +1233,7 @@ defX('top','suitGold',(P,G)=>{const y='#ffc928',l='#fff3a6';torso(P,y);P.px(9,13
 defX('top','suitCyber',(P,G)=>{const c='#18213a',v='#3fe0ff',g='#5cffb5';torso(P,c);P.rect(9,13,1,4,v);P.rect(9,16,3,1,v);P.rect(14,13,1,3,g);P.rect(12,13,2,1,g);P.rect(11,14,2,2,'#2f4f8a');P.px(11,14,v);sleeves(P,G,'#2f4f8a',{len:5,hand:c,cuff:v});});
 defX('top','coatDetective',(P,G)=>{const t='#b58a57',d=DK(t,.3);torso(P,t);P.rect(8,19,8,2,t);P.px(15,19,d);P.px(15,20,d);P.px(10,12,d);P.px(13,12,d);P.px(10,13,d);P.px(13,13,d);P.rect(11,12,2,2,'#fff');P.px(12,13,'#e5484d');P.rect(8,17,7,1,d);P.px(11,17,'#ffd23f');P.px(10,15,'#5d3d22');P.px(13,15,'#5d3d22');sleeves(P,G,t,{len:5,cuff:d});});
 
-/* ===== 하의 bottom 20 ===== */
+/* ===== 하의 bottom 22 ===== */
 defP('bottom','pantsDark','basic','남색 바지',(P,G)=>pants(P,G,'#2b3a7a',{belt:'#1d2a44',buckle:'#cfd6e6'}));
 defP('bottom','shortsTan','basic','황갈색 반바지',(P,G)=>pants(P,G,'#c9a46a',{short:2,belt:'#8a6a3a'}));
 defP('bottom','legsIron','marvel','레드·골드 다리 아머',(P,G)=>pants(P,G,'#d12f2f',{belt:'#ffc93a',knee:'#ffc93a'}));
@@ -1238,6 +1244,9 @@ defP('bottom','legsHero','dc','파랑 타이즈+빨간 벨트',(P,G)=>pants(P,G,
 defP('bottom','legsFlash','dc','번개 번쩍 다리',(P,G)=>pants(P,G,'#e0342f',{belt:'#ffd23f',stripe:'#ffd23f'}));
 defP('bottom','overallsPants','mario','파랑 멜빵바지',(P,G)=>{pants(P,G,'#2f5fd0',{belt:'#2f5fd0'});P.px(9,21,LT('#2f5fd0',.3));P.px(13,21,LT('#2f5fd0',.3));});
 defP('bottom','dressSkirt','mario','분홍 스커트',(P,G)=>{const p='#ff8fc8';P.rect(8,19,8,1,p);P.rect(7,20,10,2,p);P.rect(6,22,12,2,p);for(let x=7;x<17;x+=2){P.px(x,21,DK(p,.2));P.px(x,22,DK(p,.25));P.px(x,23,DK(p,.25));}P.rect(6,23,12,1,LT(p,.35));P.px(17,22,DK(p,.3));P.rect(9,19,2,1,LT(p,.4));});
+defP('bottom','legsKoopa','mario','거북 대왕 다리',(P,G)=>{pants(P,G,'#6cc94e',{belt:'#ff6a3d',buckle:'#ffd23f',knee:'#fff1c4'});});
+/* 판타지(fantasy) */
+defP('bottom','skirtWizard','fantasy','남보라 로브 자락',(P,G)=>{const b='#4b3fb0',y='#ffd23f';P.rect(8,19,8,1,b);P.rect(7,20,10,3,b);P.rect(7,23,10,1,y);P.rect(12,19,1,4,DK(b,.25));P.rect(8,20,2,2,LT(b,.3));P.px(16,21,DK(b,.3));P.px(16,22,DK(b,.3));});
 defP('bottom','legsPika','pokemon','갈색 다리',(P,G)=>pants(P,G,'#e0b23a',{belt:'#ffd93b'}));
 defP('bottom','legsDragon','pokemon','주황 다리',(P,G)=>pants(P,G,'#ff9a3c',{belt:'#ffe0a8'}));
 defP('bottom','legsBulb','pokemon','민트 다리',(P,G)=>pants(P,G,'#5fc4a4',{belt:'#6fd3b4'}));
@@ -1252,7 +1261,7 @@ defX('bottom','pantsNinja',(P,G)=>pants(P,G,'#232a52',{belt:'#39457f',knee:'#394
 defX('bottom','pantsGold',(P,G)=>pants(P,G,'#e0a800',{belt:'#fff3a6',buckle:'#ff3b6b'}));
 defX('bottom','legsCyber',(P,G)=>pants(P,G,'#2f4f8a',{belt:'#18213a',stripe:'#3fe0ff'}));
 
-/* ===== 신발 shoes 17 ===== */
+/* ===== 신발 shoes 19 ===== */
 defP('shoes','sneakersWhite','basic','흰 운동화',(P,G)=>shoes(P,G,'#f4f6fb',{sole:'#e5484d',lace:'#5c86d8'}));
 defP('shoes','bootsBrown','basic','갈색 부츠',(P,G)=>shoes(P,G,'#7a4a24',{boot:1,sole:'#3a2412'}));
 defP('shoes','bootsIron','marvel','레드·골드 제트 부츠',(P,G)=>shoes(P,G,'#d12f2f',{boot:1,cuff:'#ffc93a',toe:'#ffc93a',sole:'#ffc93a'}));
@@ -1262,6 +1271,9 @@ defP('shoes','bootsBat','dc','검정 박쥐 부츠',(P,G)=>shoes(P,G,'#2c2f3d',{
 defP('shoes','bootsFlash','dc','노란 번개 신발',(P,G)=>shoes(P,G,'#ffd23f',{boot:1,sole:'#c98600',wing:'#fff3a6'}));
 defP('shoes','shoesMario','mario','갈색 큰 신발',(P,G)=>shoes(P,G,'#8a4f22',{big:1,sole:'#4a2a12'}));
 defP('shoes','heelsPink','mario','분홍 힐',(P,G)=>shoes(P,G,'#ff6fb5',{sole:'#c43c86',lace:'#fff'}));
+defP('shoes','shoesKoopa','mario','주황 발톱 부츠',(P,G)=>shoes(P,G,'#ff9a2a',{boot:1,big:1,cuff:'#fff1c4',sole:'#c46a10',claw:1}));
+/* 판타지(fantasy) */
+defP('shoes','shoesWizard','fantasy','초록 마법사 신발',(P,G)=>{shoes(P,G,'#3fae5a',{sole:'#23743a',lace:'#ffd23f'});const L=G.shoeL,R=G.shoeR;P.px(L.x-1,L.y,'#3fae5a');P.px(R.x+R.w,R.y,'#3fae5a');});
 defP('shoes','feetPika','pokemon','노란 발',(P,G)=>shoes(P,G,'#ffd93b',{sole:'#e0b23a'}));
 defP('shoes','feetDragon','pokemon','주황 발톱 발',(P,G)=>shoes(P,G,'#ff9a3c',{big:1,sole:'#d0702a',claw:1}));
 defP('shoes','feetBulb','pokemon','민트 발',(P,G)=>shoes(P,G,'#6fd3b4',{sole:'#3f9a7c',claw:1}));
@@ -1273,7 +1285,7 @@ defP('shoes','bootsSpace','toystory','우주 부츠',(P,G)=>shoes(P,G,'#f2f4fa',
 defX('shoes','bootsGold',(P,G)=>shoes(P,G,'#ffc928',{boot:1,cuff:'#fff3a6',sole:'#c98600'}));
 defX('shoes','bootsCyber',(P,G)=>shoes(P,G,'#18213a',{boot:1,cuff:'#3fe0ff',sole:'#5cffb5'}));
 
-/* ===== 등 back 13 (+없음) — 몸 뒤에 먼저 그린다 ===== */
+/* ===== 등 back 14 (+없음) — 몸 뒤에 먼저 그린다 ===== */
 defP('back','sack','basic','보따리',(P,G)=>{const b='#b07a45',d=DK(b,.3),u=G.w?-1:0;P.rect(3,6+u,4,1,b);P.rect(2,7+u,6,6,b);P.rect(3,13+u,4,1,d);P.rect(3,7+u,2,2,LT(b,.35));P.px(3,7+u,LT(b,.6));P.rect(7,8+u,1,5,d);P.px(5,5+u,'#5a3214');P.px(6,5+u,'#5a3214');P.px(4,10+u,'#e5484d');P.px(5,10+u,'#e5484d');P.px(4,11+u,'#e5484d');});
 defP('back','scarfNinja','basic','빨간 스카프',(P,G)=>{const r='#e5484d',f=G.w?1:0;P.rect(16,12,4,1,r);P.rect(19,13-f,3,1,r);P.px(21,14-f,DK(r,.2));P.px(22,13-f*2+1,DK(r,.25));P.rect(16,12,2,1,LT(r,.3));});
 defP('back','packIron','marvel','강철 제트팩',(P,G)=>{const g='#9aa3b5',r='#d12f2f',f=G.w?1:0;for(const x of [4,17]){P.box(x,11,3,8,g,true);P.rect(x,13,3,1,r);P.px(x+1,19,'#ff8a1f');P.px(x+1,20+f,'#ffd23f');if(f)P.px(x+1,21,'#fff3a6');}});
@@ -1281,6 +1293,7 @@ defP('back','webLegs','marvel','거미 다리 4개',(P,G)=>{const g='#ffc93a',r=
 defP('back','capeBat','dc','박쥐 망토',(P,G)=>{const k='#2c2f3d',f=G.w?1:0;for(let y=12;y<=25;y++){const sp=Math.floor((y-12)/4);P.rect(7-sp+f,y,10+sp*2,1,k);}[6,10,14].forEach(x=>P.g.clearRect(x+f,25,2,1));[4,8,12,16].forEach(x=>P.px(x+f,24,LT(k,.2)));P.rect(6,12,1,6,LT(k,.25));});
 defP('back','capeHero','dc','빨간 슈퍼 망토',(P,G)=>{const r='#e23b3b',f=G.w?1:0;for(let y=12;y<=25;y++){const sp=Math.floor((y-12)/4);P.rect(7-sp+(y>20?f:0),y,10+sp*2,1,r);}P.rect(6,12,1,7,LT(r,.3));P.rect(17,13,1,7,DK(r,.25));P.rect(4+f,25,16,1,DK(r,.25));});
 defP('back','capeFeather','mario','노란 날개 망토',(P,G)=>{const y='#ffd23f',o='#ff9a1f',f=G.w?1:0;for(let y0=12;y0<=24;y0++){const sp=Math.floor((y0-12)/4);P.rect(7-sp,y0,10+sp*2,1,y);}[5,8,11,14,17].forEach(x=>{P.px(x,23+((x+f)%2),o);P.px(x,22,o);});P.rect(6,12,1,6,LT(y,.4));P.rect(7,11,10,1,'#fff');});
+defP('back','shellKoopa','mario','가시 등껍질',(P,G)=>{const g='#3f9a3a',c='#fff1c4',u=G.w?-1:0;P.rect(6,10+u,12,11,g);P.rect(5,12+u,14,7,g);P.rect(5,12+u,1,7,c);P.rect(18,12+u,1,7,c);P.rect(6,10+u,12,1,c);P.rect(6,21+u,12,1,DK(g,.3));P.rect(7,11+u,3,2,LT(g,.35));[[4,13],[19,13],[4,17],[19,17]].forEach(([x,y])=>{P.px(x,y+u,'#fff');P.px(x+(x<10?-1:1),y+u,'#e8eef8');});P.px(12,9+u,'#fff');P.px(12,8+u,'#fff');});
 defP('back','tailPika','pokemon','노란 번개 꼬리',(P,G)=>P.rows(['..yhy','.yyyy','..yyd','.yyd.','yyd..','.yd..','..yy.','..b..','.bB..'],{y:'#ffd93b',h:'#fff3a0',d:'#d9a514',b:'#a0642a',B:'#6e4219'},18,G.w?8:9));
 defP('back','tailFlame','pokemon','불꽃 꼬리',(P,G)=>{const o='#ff9a3c';P.rows(['....r.','...ryr','...yWy','....y.','...oo.','..oo..','.oo...','oo....'],{r:'#ff3b3b',y:'#ffd23f',W:'#fff6c2',o},16,G.w?11:12);if(G.w)P.px(21,10,'#ff8a1f');});
 defP('back','shellBulb','pokemon','민트 씨앗 등껍질',(P,G)=>{const g='#3fae5a',l=LT(g,.35);P.rect(9,4,6,1,g);P.rect(7,5,10,1,g);P.rect(5,6,14,8,g);P.rect(6,14,12,1,DK(g,.25));P.rect(6,6,2,3,l);P.px(6,6,LT(g,.6));P.px(12,3,'#7ed957');P.px(11,3,DK(g,.2));P.px(18,9,DK(g,.3));P.px(5,10,l);});
@@ -1288,7 +1301,7 @@ defP('back','shellTurtle','pokemon','파란 등껍질',(P,G)=>{const b='#a0642a'
 defP('back','wingGundam','gundam','건담 윙 부스터',(P,G)=>{const w='#eef1f8',b='#2f5fd0',y='#ffd23f',u=G.w?-1:0;P.rows(['....w','...ww','..www','.wwbw','wwwbw','wwbbw','.wbw.','..y..'],{w,b,y},1,8+u);P.rows(['w....','ww...','www..','wbww.','wbwww','wbbww','.wbw.','..y..'],{w,b,y},18,8+u);});
 defP('back','wingsSpace','toystory','보라·초록 스페이스 날개',(P,G)=>{const p='#8a5cd6',g='#7ed957',r='#e23b3b',u=G.w?-1:0;P.rows(['..pp','.ppg','ppgg','pgg.','r...'],{p,g,r},2,11+u);P.rows(['pp..','gpp.','ggpp','.ggp','...r'],{p,g,r},18,11+u);});
 
-/* ===== 손 hand 13 (+없음) — 몸 앞 맨 위 레이어, rows 도트 ===== */
+/* ===== 손 hand 14 (+없음) — 몸 앞 맨 위 레이어, rows 도트 ===== */
 const HP={k:'#1d2a44',w:'#ffffff'};
 defHand('bundle','basic','손에 든 자루',['..k..','.bBb.','bBbbb','bbbbd','.bdd.'],{k:'#5a3214',b:'#b07a45',B:'#e0b07a',d:'#7a4f26'},1,0);
 defHand('whistle','basic','호루라기',['..r.','.ss.','sSss','ssss'],{s:'#cfd6e6',S:'#ffffff',r:'#e5484d'},1,-2);
@@ -1297,6 +1310,8 @@ defHand('webShooter','marvel','거미줄 슈터',['....w.w','.....s.','...ws.w',
 defHand('boomerangBat','dc','박쥐 부메랑',['k...k','kk.kk','kKkYk','.k.k.'],{k:'#2c2f3d',K:'#6a7090',Y:'#ffd23f'},1,-2);
 defHand('rodFlash','dc','번개 막대',['..hy','.yd.','hyyd','..y.','.yd.','.y..','d...'],{y:'#ffd23f',h:'#fff6b8',d:'#d99a10'},1,-6);
 defHand('hammer','mario','장난감 망치',['rrrrr','rRrrr','yyyyy','rrrrd','..h..','..h..','..h..','..h..','..h..'],{r:'#e23b3b',R:'#ff9a9a',y:'#ffd23f',d:'#8a1f1f',h:'#b07a45'},-1,-7);
+/* 판타지(fantasy) */
+defHand('staffWizard','fantasy','별 지팡이',['s.y.s','.yYy.','yYWYy','.yYy.','s.h.s','..h..','..h..','..h..','..h..','..h..','..d..'],{y:'#ffd23f',Y:'#ffe98a',W:'#ffffff',s:'#fff6b8',h:'#b07a45',d:'#7a4f26'},-1,-9);
 defHand('whipVine','pokemon','덩굴 채찍',['.gg..','g..d.','g...l','.g..g','....d','...g.','.gd..','d....'],{g:'#3fae5a',l:'#7ed957',d:'#23743a'},1,-6);
 defHand('bubbleWand','pokemon','거품 막대',['.b...b','b.b...','.b..b.','..cc..','.c..c.','.c..c.','..cc..','..s...','..s...','.s....'],{b:'#9fe7ff',c:'#ff6fb5',s:'#fff3d6'},0,-8);
 defHand('beamSaber','gundam','빔 사버',['.p.','pWp','pWp','pWp','pWp','pWp','pWp','pWp','pWp','.g.','ggg','.h.','.h.','.e.'],{p:'#ff5fa2',W:'#fff0f7',g:'#ffd23f',h:'#cfd6e6',e:'#7b8194'},1,-11);
@@ -1304,7 +1319,7 @@ defHand('beamRifle','gundam','빔 라이플',['.ggggggk','gGGGGGgk','..gb....','
 defHand('lasso','toystory','보안관 올가미',['.hyyy.','y....d','h....d','.yd.y.','...d..','..y...','.d....'],{y:'#d9a55a',h:'#f2cf8e',d:'#9c6a2c'},1,-5);
 defHand('blaster','toystory','우주 블래스터',['.gwwwwr','gwwwwww','.gk....','.gk....'],{g:'#7ed957',w:'#f2f4fa',r:'#e23b3b',k:'#8a5cd6'},0,-1);
 
-/* ---------- 프리셋 23종 (전부 무료) · 상점 스킨 매핑 ---------- */
+/* ---------- 프리셋 25종 (전부 무료) · 상점 스킨 매핑 ---------- */
 const LOOK_PRESETS={};
 [['basic.thief','basic','🦹','클래식 도둑','hatThief teeStripe pantsDark sneakersWhite none bundle'],
  ['basic.police','basic','👮','클래식 경찰','hatPolice uniformPolice pantsDark bootsBrown none whistle'],
@@ -1318,6 +1333,7 @@ const LOOK_PRESETS={};
  ['mario.red','mario','🔴','빨간 모자 배관공','capRed overallsRed overallsPants shoesMario none none'],
  ['mario.green','mario','🟢','초록 모자 형제','capGreen overallsGreen overallsPants shoesMario none none'],
  ['mario.princess','mario','👑','분홍 왕관 공주','crownPink dressPink dressSkirt heelsPink none none'],
+ ['mario.koopa','mario','🐢','불 뿜는 거북 대왕','headKoopa bodyKoopa legsKoopa shoesKoopa shellKoopa none'],
  ['poke.pika','pokemon','⚡','노란 번개쥐','earsPika bodyPika legsPika feetPika tailPika none'],
  ['poke.dragon','pokemon','🔥','주황 불꽃 날개룡','headDragon bodyDragon legsDragon feetDragon tailFlame none'],
  ['poke.seed','pokemon','🌱','민트 씨앗','headBulb bodyBulb legsBulb feetBulb shellBulb none'],
@@ -1328,7 +1344,8 @@ const LOOK_PRESETS={};
  ['toy.cowboy','toystory','🤠','카우보이 보안관','hatCowboy vestCowboy jeansCowboy bootsCowboy none lasso'],
  ['toy.ranger','toystory','🚀','스페이스 레인저','helmSpace armorSpace legsSpace bootsSpace wingsSpace blaster'],
  ['toy.cowgirl','toystory','🐄','카우걸','hatCowgirl shirtCowgirl jeansCowboy bootsCowboy none lasso'],
- ['toy.alien','toystory','👽','3눈 우주인','bandAlien suitAlien pantsAlien bootsSpace none none']
+ ['toy.alien','toystory','👽','3눈 우주인','bandAlien suitAlien pantsAlien bootsSpace none none'],
+ ['fantasy.wizard','fantasy','🧙','마법사','hatWizard robeWizard skirtWizard shoesWizard none staffWizard']
 ].forEach(([id,cat,icon,name,s])=>{const v=s.split(' '),parts={};PART_SLOTS.forEach((sl,i)=>parts[sl]=v[i]);LOOK_PRESETS[id]={cat,icon,name,parts};});
 const lk=s=>{const v=s.split(' '),o={};PART_SLOTS.forEach((sl,i)=>o[sl]=v[i]);return o;};
 const LOOK_LEGACY={thief:{classic:lk('hatThief teeStripe pantsDark sneakersWhite sack none'),ninja:lk('hoodNinja suitNinja pantsNinja bootsBat none none'),golden:lk('crownGold suitGold pantsGold bootsGold none none')},
@@ -1495,9 +1512,10 @@ function bfs(sx,sy,pass){const w=G.w,h=G.h,dist=new Int16Array(w*h).fill(-1),pre
 function pathFrom(r,tx,ty){const w=G.w;let c=tx+ty*w;if(r.dist[c]<0)return null;const p=[];while(r.prev[c]>=0){p.push([c%w,(c/w)|0]);c=r.prev[c];}return p.reverse();}
 function pathTo(sx,sy,tx,ty,pass){return pathFrom(bfs(sx,sy,pass),tx,ty);}
 const tileAt=(x,y)=>(x<0||y<0||x>=G.w||y>=G.h)?'#':G.t[y][x];
-function opaque(x,y){const c=tileAt(x,y);return c==='#'||c===' '||c==='A'||c==='B'||c==='C'||(c==='E'&&!G.exitOpen);}
-function copPass(x,y){const c=tileAt(x,y);return c==='.'||c==='o'||(!!(G&&G.hunt)&&c==='L');}
+function opaque(x,y){if(skWallAt(x,y))return true;const c=tileAt(x,y);return c==='#'||c===' '||c==='A'||c==='B'||c==='C'||(c==='E'&&!G.exitOpen);}
+function copPass(x,y){if(skWallAt(x,y))return false;const c=tileAt(x,y);return c==='.'||c==='o'||(!!(G&&G.hunt)&&c==='L');}
 function canWalk(x,y){if(G.mug&&G.mug.gim&&mugBlock(x,y))return false; /* 🚩 무궁화 바리케이드·콘 (무궁화에서만) */
+  if(skWallAt(x,y))return false; /* 🧱 TASK 009 마법 벽: 플레이어도·비행·활공도 못 지나감 */
   if(G.sk&&G.sk.fly>0&&!G.mug&&skFlyCell(x,y))return true; /* 🎁 TASK 007 비행·활공: 맵 안쪽 벽 1칸 통과 (무궁화 제외) */
   const c=tileAt(x,y);if(c==='.'||c==='o'||c==='L')return true;if(c==='A'||c==='B'||c==='C')return !!G.have[c.toLowerCase()];if(c==='E')return G.exitOpen;return false;}
 function los(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/.15);for(let i=1;i<n;i++){if(opaque(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n)))return false;}return true;}
@@ -2545,7 +2563,8 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=fal
     cx.drawImage(th.f[(x+y)&1],sx,sy,TS,TS);
     if(c==='A'||c==='B'||c==='C')cx.drawImage(TILE.door[c],sx,sy,TS,TS);
     else if(c==='E'){cx.drawImage(G.exitOpen?TILE.exitO:TILE.exitC,sx,sy,TS,TS);if(G.exitOpen){cx.strokeStyle=`rgba(125,255,160,${.5+.5*Math.sin(now*6)})`;cx.lineWidth=4;cx.strokeRect(sx-3,sy-3,TS+6,TS+6);}}
-    else if(c==='L')cx.drawImage(TILE.bush,sx,sy,TS,TS);}
+    else if(c==='L')cx.drawImage(TILE.bush,sx,sy,TS,TS);
+    if(skWallAt(x,y))drawMagWall(sx,sy,now);}
   const onScr=(x,y)=>x>=x0-1&&x<=x1+1&&y>=y0-1&&y<=y1+1;
   for(const s of G.st)if(onScr(s.x,s.y)){const sx=s.x*TS-cam.x,sy=s.y*TS-cam.y;cx.drawImage(s.done?TILE.stB:TILE.stA,sx,sy,TS,TS);
     if(!s.done){cx.fillStyle='#ffd23f';cx.strokeStyle='#000';cx.lineWidth=3;cx.beginPath();cx.arc(sx+TS/2,sy-TS*.18+bob,TS*.24,0,7);cx.fill();cx.stroke();cx.fillStyle='#000';cx.font=`900 ${TS*.36}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',sx+TS/2,sy-TS*.16+bob);}}
@@ -2576,7 +2595,8 @@ function draw(now){cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=fal
     if(G.hunt&&c.hidden)cx.globalAlpha=.35;
     if(oppAura&&!(G.hunt&&c.hidden))drawAura(oppAura,0,sx,sy,mv,c.tx-c.x,c.ty-c.y,now,cw,ch,c.ang);
     if(c.slip>0){cx.save();cx.translate(sx,sy);cx.rotate((Math.floor((SLIP_TIME-c.slip)/.75)%4)*Math.PI/2);cx.drawImage(cf[0],-cw/2,-ch/2,cw,ch);cx.restore();} /* 🍌 빙글빙글: 0.75초마다 90도 */
-    else cx.drawImage(cf[mv&&(c.bob|0)%2?1:0],sx-cw/2,sy-ch/2,cw,ch);
+    else{const fi=mv&&(c.bob|0)%2?1:0;cx.drawImage(cf[fi],sx-cw/2,sy-ch/2,cw,ch);
+      if(c.soot>0){cx.drawImage(sootFrames(cf)[fi],sx-cw/2,sy-ch/2,cw,ch);cx.fillStyle='#fff';cx.font=`${TS*.34}px sans-serif`;cx.fillText('💨',sx+cw*.45,sy-ch*.55-((now*2)%1)*TS*.1);}}
     if(oppAura&&!(G.hunt&&c.hidden))drawAura(oppAura,1,sx,sy,mv,c.tx-c.x,c.ty-c.y,now,cw,ch,c.ang);
     cx.globalAlpha=1;
     if(G.hunt&&c.hidden){cx.globalAlpha=.8;cx.drawImage(TILE.bush,sx-TS/2,sy-TS/2,TS,TS);cx.globalAlpha=1;}
@@ -2640,7 +2660,7 @@ const SKILL_OF={'marvel.star':'shield','marvel.spider':'web','marvel.iron':'repu
   'mario.red':'star','mario.green':'jump','mario.princess':'heart',
   'poke.pika':'bolt','poke.dragon':'flame','poke.seed':'vine','poke.turtle':'water',
   'gundam.v':'saber','gundam.red':'dash','gundam.wing':'glide',
-  'toy.cowboy':'lasso','toy.ranger':'jet','toy.cowgirl':'yodel','toy.alien':'tele'};
+  'toy.cowboy':'lasso','toy.ranger':'jet','toy.cowgirl':'yodel','toy.alien':'tele','mario.koopa':'breath','fantasy.wizard':'wall'};
 /* full = 풀세트 수치, mini = 달라지는 값만 적고 나머지는 full을 물려받음(skDef). mugV = 무궁화 지속(초) · mugCells = 무궁화 이동 칸
    kind ∈ ward|stop|push|move|speed|stealth|pass|tele · mug ∈ shield|hide|speed|pass|hold|move · hunt ∈ scan|control|move|speed|tele */
 function skDef(o){o.mini=Object.assign({},o.full,o.mini);return o;}
@@ -2708,8 +2728,14 @@ const SKILLS={
    sfx:'skYodel',desc:'요들레이히~ 3초 동안 1.5배 빠르게 달려요!'}),
  tele:skDef({preset:'toy.alien',cat:'toystory',icon:'🛸',name:'크레인 텔레포트',kind:'tele',mug:'move',hunt:'tele',
    full:{cd:6,uses:2},mini:{cd:9,uses:1},mugCells:2,
-   sfx:'skTele',desc:'우주 크레인으로 안전한 곳까지 뿅! (한 판에 2번)'})};
-/* 효과음 24개 — 모두 기존 beep 합성(새 오디오 파일 0) */
+   sfx:'skTele',desc:'우주 크레인으로 안전한 곳까지 뿅! (한 판에 2번)'}),
+ breath:skDef({preset:'mario.koopa',cat:'mario',icon:'🔥',name:'불꽃 브레스',kind:'stop',mug:'hold',hunt:'control',
+   full:{cd:9,range:3,stun:2},mini:{cd:13.5,range:2,stun:1.5},mugV:{full:2,mini:1.2},
+   sfx:'skBreath',desc:'입에서 불을 뿜어 앞쪽 경찰·도둑을 2초 동안 새까맣게 태워 멈춰요!'}),
+ wall:skDef({preset:'fantasy.wizard',cat:'fantasy',icon:'🧱',name:'마법 벽',kind:'wall',mug:'hide',hunt:'control',
+   full:{cd:6,dur:6},mini:{cd:9,dur:3},mugV:{full:2,mini:1.2},
+   sfx:'skWall',desc:'앞에 마법 벽을 세워 길을 막아요! 한 번 더 누르면 벽이 무너져요!'})};
+/* 효과음 27개 — 모두 기존 beep 합성(새 오디오 파일 0) */
 const _sb=(...a)=>()=>a.forEach(x=>beep(...x));
 Object.assign(SFX,{
  skShield:_sb([660,.08,'triangle',.09],[880,.08,'triangle',.09,.07],[1320,.14,'triangle',.1,.14],[160,.12,'square',.06,0]),
@@ -2735,6 +2761,9 @@ Object.assign(SFX,{
  skTele:_sb([1200,.05,'sine',.09],[500,.05,'sine',.08,.05],[1200,.05,'sine',.09,.1],[1500,.1,'sine',.08,.15]),
  skUnlock:_sb([523,.08,'triangle',.09],[659,.08,'triangle',.09,.07],[784,.08,'triangle',.09,.14],[1047,.16,'triangle',.1,.21]),
  skMiniSfx:_sb([523,.07,'triangle',.08],[784,.12,'triangle',.09,.07]),
+ skBreath:_sb([180,.14,'sawtooth',.09],[130,.16,'sawtooth',.08,.1],[320,.1,'triangle',.06,.2],[90,.2,'sine',.1,.22]),
+ skWall:_sb([523,.07,'triangle',.08],[659,.07,'triangle',.08,.06],[784,.1,'triangle',.09,.12],[1047,.12,'triangle',.09,.2]),
+ skCrash:_sb([420,.06,'square',.08],[300,.07,'square',.07,.05],[180,.1,'square',.06,.1],[90,.16,'sine',.12,.14]),
  skLocked:_sb([220,.07,'square',.06],[180,.07,'square',.05,.07])});
 
 /* ---------- 세트 판정 ---------- */
@@ -2760,7 +2789,7 @@ const josa=(w,a,b)=>{const c=String(w||'').charCodeAt(String(w||'').length-1);re
 
 /* ---------- 판 시작 · 상태 ---------- */
 function initSkill(){G.sk={inv:0,pushAura:0,pushTiles:0,pushStun:0,stealth:0,speed:0,speedMul:1,fly:0,pass:0,mugHide:0,mugShield:0,mugShieldT:0,lookHold:0,healUsed:false,tpUses:0,fx:[],
-    dashInv:0,quiet:0,lift:0,liftMax:1,liftH:0,auraR:0,ptT:0,blocked:0,mugSaved:0};
+    dashInv:0,quiet:0,lift:0,liftMax:1,liftH:0,auraR:0,ptT:0,blocked:0,mugSaved:0,wall:null};
   const info=setInfo(playerWho()),sk=info.skill&&SKILLS[info.skill]?SKILLS[info.skill]:null,tier=sk?info.tier:'none';
   G.skill=sk&&tier!=='none'?{id:info.skill,tier,cd:0,cdMax:sk[tier].cd,uses:0}:null;
   if(G.skill&&info.skill==='tele')G.sk.tpUses=sk[tier].uses||2;
@@ -2769,8 +2798,8 @@ function initSkill(){G.sk={inv:0,pushAura:0,pushTiles:0,pushStun:0,stealth:0,spe
     setTimeout(()=>{if(G===g0&&G.skill&&G.skill.uses===0&&G.state==='play'){const W=skView(D);toast(`${W.icon} ${W.name} 준비! 오른쪽 아래 버튼을 눌러 봐!`);}},delay);}}
 function currentSkill(){if(!G||!G.skill)return null;const S=G.skill;return{id:S.id,tier:S.tier,cd:S.cd,cdMax:S.cdMax,uses:S.uses,def:SKILLS[S.id]};}
 /* 미로에서 잡혀 처음으로 돌아갈 때: 효과 타이머·기절만 정리(쿨은 그대로) */
-function resetSkillFx(){if(!G||!G.sk)return;const s=G.sk;for(const k of ['inv','dashInv','pushAura','stealth','speed','fly','pass','quiet','mugHide','lookHold','lift','mugShield','mugShieldT'])s[k]=0;s.speedMul=1;s.fx=[];
-  for(const c of G.cops){c.stun=0;c.stunK=null;}}
+function resetSkillFx(){if(!G||!G.sk)return;const s=G.sk;for(const k of ['inv','dashInv','pushAura','stealth','speed','fly','pass','quiet','mugHide','lookHold','lift','mugShield','mugShieldT'])s[k]=0;s.speedMul=1;s.fx=[];if(s.wall)s.wall=null;
+  for(const c of G.cops){c.stun=0;c.stunK=null;c.soot=0;}}
 const skInvuln=()=>!!(G&&G.sk&&(G.sk.inv>0||G.sk.dashInv>0));
 const skStealth=()=>!!(G&&G.sk&&G.sk.stealth>0);
 const skPass=()=>!!(G&&G.sk&&(G.sk.pass>0||G.sk.quiet>0));     /* 무궁화: 진흙 감속·낙엽 소리 무시 (요들은 quiet만) */
@@ -2849,6 +2878,44 @@ function skHuntTele(){const s=G.sk,p=G.p;if(s.tpUses<=0){toast('🛸 이번 판�
 function skScan(V){const p=G.p;let n=0,hid=0;for(const c of skTargets())if(Math.hypot(c.x-p.fx,c.y-p.fy)<V.scan){if(c.hidden)hid++;skHold(c,V.scanT,'scan');n++;}
   skFx({type:'ring',r0:.4,r1:V.scan,col:'120,230,255',life:.6});toast(hid?`🔎 숨은 도둑 ${hid}명을 찾아냈다!`:n?`🔎 도둑 ${n}명이 멈췄다!`:'🔎 근처에 도둑이 없어요');return true;}
 function skFail(msg){toast(msg||'앞이 막혀 있어요!');SFX.skLocked();return false;}
+/* ── 🧱 TASK 009: 마법 벽 — G.t(맵)는 건드리지 않고 G.sk.wall 오버레이로 충돌·시야·총알을 막는다 ── */
+function skWallAt(x,y){const w=G&&G.sk&&G.sk.wall;return !!w&&w.x===x&&w.y===y;}
+function skWallSpot(x,y){if(!copPass(x,y))return false;                    /* '.'·'o' (도둑 잡기는 'L'도) — 벽·문·출구·맵 밖은 불가 */
+  for(const c of G.cops){if(c.caught)continue;if(Math.abs(c.x-x)<.6&&Math.abs(c.y-y)<.6)return false;if(c.tx===x&&c.ty===y)return false;} /* 서 있거나 들어오는 중인 경찰·도둑·좀비 위 불가 */
+  for(const k of G.keys)if(!k.got&&k.x===x&&k.y===y)return false;
+  for(const g of G.gems)if(!g.got&&g.x===x&&g.y===y)return false;
+  for(const it of G.items)if(!it.got&&it.x===x&&it.y===y)return false;
+  for(const st of G.st)if(!st.done&&st.x===x&&st.y===y)return false;
+  if(G.banana&&G.banana.x===x&&G.banana.y===y)return false;if(G.donut&&G.donut.x===x&&G.donut.y===y)return false;
+  return true;}
+function skWall(V){const s=G.sk,p=G.p,v=skDirV(),wx=p.tx+v[0],wy=p.ty+v[1];
+  if(!skWallSpot(wx,wy))return skFail('여기에는 벽을 세울 수 없어요!');
+  s.wall={x:wx,y:wy,t:V.dur,max:V.dur};
+  for(const c of G.cops){const k=c.path.findIndex(q=>q[0]===wx&&q[1]===wy);if(k>=0)c.path=c.path.slice(0,k);} /* 이미 그 칸을 지나는 경로는 그 앞에서 자른다 */
+  burst(wx,wy,['✨','🧱','⭐'],8,1.8);flashScr('rgba(150,120,255,.18)',.2);SFX.skWall();toast('🧱 마법 벽! 길을 막았어요!');return true;}
+function skWallCollapse(manual){const s=G.sk,w=s&&s.wall;if(!w)return false;const wx=w.x,wy=w.y;s.wall=null;
+  burst(wx,wy,['💥','✨','🧱','💨'],10,2.2);skFx({type:'ring',x0:wx,y0:wy,dx:0,dy:0,r0:.2,r1:1.2,col:'150,120,255',life:.35});flashScr('rgba(150,120,255,.2)',.18);shakeCam(.12,3);SFX.skCrash();
+  toast(manual?'💥 마법 벽이 무너졌어요!':'⌛ 마법 벽이 사라졌어요!');return true;}
+/* 🔥 TASK 009: 탄 자국(재가 된 듯 까맣게) — 원본 스프라이트 캔버스를 숯검정으로 다시 칠한 사본. 흰 픽셀(눈·이)은 흰색 그대로 남아 또렷하다 */
+const SOOT_CACHE=new Map();
+function sootFrames(fr){let s=SOOT_CACHE.get(fr);if(s)return s;
+  s=fr.map(src=>{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+    for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const r=d[i],gg=d[i+1],b=d[i+2];if(r>235&&gg>235&&b>235)continue;const L=(.3*r+.59*gg+.11*b)/255,k=L<.25?[21,22,28]:L<.5?[35,38,47]:L<.75?[51,55,63]:[71,76,88];d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2];}
+    g.putImageData(im,0,0);return c;});
+  if(SOOT_CACHE.size>200)SOOT_CACHE.clear();SOOT_CACHE.set(fr,s);return s;}
+/* 🧱 TASK 009: 마법 벽 타일(32×32, `mk`로 1회 생성) + 남은 시간 막대 — 1.5초 이하면 깜빡 */
+let MAGWALL=null;
+function magWallSprite(){if(MAGWALL)return MAGWALL;MAGWALL=mk(32,32,g=>{const P=painter(g),o='#2a2348',v='#b79cff',s='#8fd8ff',y='#ffd23f';
+    P.rect(1,1,30,30,o);
+    [[2,2,v],[16,2,s],[2,16,s],[16,16,v]].forEach(([x,y0,c])=>{P.box(x,y0,14,14,c);P.rect(x+1,y0+1,6,1,'#ffffff');P.rect(x+1,y0+2,1,4,'#ffffff');P.px(x+11,y0+11,LT(c,.5));});
+    P.rect(15,2,2,28,o);P.rect(2,15,28,2,o);
+    P.rect(13,10,6,12,y);P.rect(10,13,12,6,y);P.rect(12,12,8,8,y);P.rect(14,14,4,4,'#fff6c2');P.px(15,8,y);P.px(16,8,y);P.px(15,23,y);P.px(16,23,y);P.px(8,15,y);P.px(8,16,y);P.px(23,15,y);P.px(23,16,y);
+    P.rect(13,12,1,1,'#fff');});
+  return MAGWALL;}
+function drawMagWall(sx,sy,now){const w=G.sk.wall;cx.save();if(w.t<=1.5&&(now*12|0)%2)cx.globalAlpha=.55;cx.drawImage(magWallSprite(),sx,sy,TS,TS);cx.restore();
+  const r=Math.max(0,Math.min(1,w.t/w.max)),gw=TS*.8,gh=Math.max(4,Math.round(TS*.1)),gx=sx+(TS-gw)/2,gy=sy+TS-gh-2;
+  cx.fillStyle='#000';cx.fillRect(gx-1,gy-1,gw+2,gh+2);cx.fillStyle='#2a2348';cx.fillRect(gx,gy,gw,gh);cx.fillStyle='#b79cff';cx.fillRect(gx,gy,gw*r,gh);
+  cx.font=`${TS*.3}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('✨',sx+TS*.76,sy+TS*.28+Math.sin(now*5)*2);}
 /* 일반(단계·미로·좀비) + 도둑 잡기 공용 효과 */
 function skNormal(id,D,V){const s=G.sk,p=G.p,v=skDirV();
   if(G.hunt&&D.hunt==='scan')return skScan(V);
@@ -2883,6 +2950,9 @@ function skNormal(id,D,V){const s=G.sk,p=G.p,v=skDirV();
     case 'jet':{s.fly=V.dur;const t=copsInCone(V.range);for(const c of t){skHold(c,V.stun,'jet');cBub(c,'😵');}skFx({type:'jet',range:V.range,life:.35});burst(p.fx,p.fy,['✨','💥'],8,2);flashScr('rgba(255,255,255,.35)',.2);break;}
     case 'speed':case 'yodel':s.speed=V.dur;s.speedMul=G.hunt?V.huntMul:V.mul;if(id==='yodel'){s.quiet=V.dur;burst(p.fx,p.fy,['🎵','🎶','✨'],8,1.8);}else{flashScr('rgba(255,240,90,.22)',.2);burst(p.fx,p.fy,['⚡','💨'],6,1.6);}break;
     case 'tele':return G.hunt?skHuntTele():skTele();
+    case 'breath':{const t=copsInCone(V.range);for(const c of t){skHold(c,V.stun,'breath');c.soot=Math.max(c.soot||0,V.stun);burst(c.x,c.y,['🔥','💨'],4,1.2);}
+      skFx({type:'flame',range:V.range,life:.45});burst(p.fx+v[0],p.fy+v[1],['🔥','💨'],8,2);flashScr('rgba(255,140,60,.22)',.2);if(t.length)toast(`🔥 ${t.length}명이 새까맣게 탔어요!`);break;}
+    case 'wall':return skWall(V);
   }
   return true;}
 /* 🌺 무궁화 변환: 방패 1회 · 안 보임 · 술래 멈춤 · 속도 · 기믹 무시 · 이동형(chant 계열에서만) */
@@ -2899,9 +2969,11 @@ function skMug(id,D,V,tier){const m=G.mug,s=G.sk,t=D.mugV?D.mugV[tier]:0,p=G.p;i
     case 'pass':s.pass=t;toast('🪽 함정을 넘어가요!');burst(p.fx,p.fy,['✨','💨'],8,1.8);break;}
   return true;}
 function trySkill(){if(!G||G.state!=='play'||!G.skill)return false;const S=G.skill,D=SKILLS[S.id],V=D[S.tier];
+  if(S.id==='wall'&&G.sk&&G.sk.wall){if(!skWallCollapse(true))return false;S.cd=S.cdMax;G.sk.lastUse={id:S.id,t:G.time};paintSkillBtn();return true;} /* 🧱 TASK 009: 벽 무너뜨리기(토글) — 쿨 검사보다 먼저 */
   if(S.cd>0){toast(`⏱ ${Math.ceil(S.cd)}초 뒤에 다시 쓸 수 있어요`);SFX.tick();return false;}
   const ok=G.L.mug?skMug(S.id,D,V,S.tier):skNormal(S.id,D,V);
   if(!ok){paintSkillBtn();return false;}
+  if(S.id==='wall'&&!G.L.mug){S.uses++;G.sk.lastUse={id:S.id,t:G.time};paintSkillBtn();return true;} /* 벽 세우기: 쿨은 무너뜨릴 때 시작 */
   S.cd=S.cdMax;S.uses++;G.sk.lastUse={id:S.id,t:G.time};if(SFX[D.sfx])SFX[D.sfx]();paintSkillBtn();return true;}
 function skillPress(){const b=$('skill');if(b){b.classList.add('press');setTimeout(()=>b.classList.remove('press'),120);}return trySkill();}
 $('skill').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();skillPress();});
@@ -2911,6 +2983,8 @@ function skTick(dt){if(!G||!G.sk)return;const s=G.sk,p=G.p;
   for(const k of ['inv','dashInv','pushAura','stealth','speed','pass','quiet','mugHide','lookHold','lift'])if(s[k]>0)s[k]=Math.max(0,s[k]-dt);
   if(s.speed===0)s.speedMul=1;
   if(s.fly>0){s.fly=Math.max(0,s.fly-dt);if(s.fly===0)skLand();}
+  for(const c of G.cops)if(c.soot>0)c.soot=Math.max(0,c.soot-dt); /* 🔥 TASK 009: 탄 자국 타이머(기절과 같은 속도로 줄어 동시에 사라짐) */
+  if(s.wall){s.wall.t-=dt;if(s.wall.t<=0){skWallCollapse(false);if(G.skill)G.skill.cd=G.skill.cdMax;}} /* 🧱 TASK 009: 마법 벽 자동 붕괴 → 쿨 시작 */
   if(s.mugShieldT>0){s.mugShieldT=Math.max(0,s.mugShieldT-dt);if(s.mugShieldT===0&&s.mugShield>0){s.mugShield=0;toast('🛡️ 별 방패가 사라졌어요');}}
   if(s.pushAura>0&&!G.hunt&&!G.L.mug)for(const c of G.cops){if(c.caught||c.stun>0||Math.hypot(c.x-p.fx,c.y-p.fy)>s.auraR)continue;skPush(c,null,s.pushTiles,s.pushStun,'bump');burst(c.x,c.y,['⭐','✨'],4,1.4);}
   s.ptT-=dt;if(s.ptT<=0){s.ptT=.12;const id=G.skill&&G.skill.id;
@@ -2927,10 +3001,10 @@ const SKB={key:null,writes:0};
 /* 🔎 TASK 008: 도둑 잡기에서만 huntIcon·huntName(있는 스킬만 — 지금은 fly=dc.sky 하나), 그 밖은 icon·name 그대로 */
 const skView=D=>(G&&G.hunt&&D&&D.huntName)?{icon:D.huntIcon||D.icon,name:D.huntName}:D;
 function paintSkillBtn(){const b=$('skill');if(!b)return;const S=G&&G.skill;let key='off';
-  if(S)key=S.id+'|'+S.tier+'|'+(S.cd>0?Math.ceil(S.cd)+'|'+(S.cd/S.cdMax).toFixed(2):'0')+'|'+(S.id==='tele'&&G.sk?G.sk.tpUses:'')+'|'+(G.hunt&&SKILLS[S.id].huntName?'h':'n');
+  if(S)key=S.id+'|'+S.tier+'|'+(S.cd>0?Math.ceil(S.cd)+'|'+(S.cd/S.cdMax).toFixed(2):'0')+'|'+(S.id==='tele'&&G.sk?G.sk.tpUses:'')+'|'+(G.hunt&&SKILLS[S.id].huntName?'h':'n')+'|'+(S.id==='wall'?(G.sk&&G.sk.wall?'W1':'W0'):'');
   if(key===SKB.key)return;SKB.key=key;SKB.writes++;
   if(!S){b.classList.remove('on','mini','ready','cooling','empty');b.setAttribute('aria-label','세트 스킬');return;}
-  const D=skView(SKILLS[S.id]),ico=b.querySelector('.sk-ico'),cd=b.querySelector('.sk-cd'),cool=S.cd>0,empty=S.id==='tele'&&G.sk&&G.sk.tpUses<=0;
+  const D0=skView(SKILLS[S.id]),D=(S.id==='wall'&&G.sk&&G.sk.wall)?{icon:'💥',name:'벽 무너뜨리기'}:D0,ico=b.querySelector('.sk-ico'),cd=b.querySelector('.sk-cd'),cool=S.cd>0,empty=S.id==='tele'&&G.sk&&G.sk.tpUses<=0;
   if(ico.textContent!==D.icon)ico.textContent=D.icon;
   b.classList.add('on');b.classList.toggle('mini',S.tier==='mini');b.classList.toggle('cooling',cool);b.classList.toggle('empty',!!empty);b.classList.toggle('ready',!cool&&!empty);
   b.style.setProperty('--cd',cool?(S.cd/S.cdMax).toFixed(3):'0');cd.textContent=cool?String(Math.ceil(S.cd)):'';
@@ -3036,7 +3110,8 @@ window.__game={get G(){return G;},get SAVE(){return SAVE;},startHunt,startMaze,s
   /* TASK 005 */ JOY_SENS,getJoySens,setJoySens,startZombie,showZombieMenu,ZOMBIE,zombieWin,zombieInfect,updZombieCop,MUG_PATTERNS,MUG_GIMMICK,MUG_W,mugSpeedMul,mugBlock,mugGateOpen,mugGo,mugCatch,mugLayout,dpadRelease,stepPlayer,pickStep,setDir,keyDir,hit,die,
   /* TASK 006 */ APP_VER,PART_SLOTS,PARTS,PARTS_X,LOOK_CATS,LOOK_CAT_LABEL,LOOK_PRESETS,LOOK_LEGACY,getLook,setLookPreset,setLookPart,randomLook,clearLook,lookFrames,activeFrames,activeAura,zombieFrames,openLook,closeLook,renderLook,partThumb,lookName,LOOK_CACHE,LOOK_STAT,THEME,TILE,GIM,normExt,zombieSpawn,ZSPAWN,drawMug,drawZombie,mulberry,bfs,zPass,
   /* TASK 007 */ SKILLS,SKILL_OF,SET_SLOTS,SET_SLOT_LABEL,SET_RULE,resolveSet,setInfo,playerWho,currentSkill,trySkill,skillPress,skTick,initSkill,drawSkillFX,drawSkillFXMug,
-  SET_CACHE,SET_STAT,resetSkillFx,skPush,skDash,skJump,skTele,skLand,skFlyCell,skHold,copsInCone,copsInRadius,skInvuln,skStealth,skPass,skMugStealth,paintSkillBtn,updateLookSkillBadge,SKB,hidden,canSee,mazeCaught,zombieTick,shoot,get lookUI(){return lookUI;}};
+  SET_CACHE,SET_STAT,resetSkillFx,skPush,skDash,skJump,skTele,skLand,skFlyCell,skHold,copsInCone,copsInRadius,skInvuln,skStealth,skPass,skMugStealth,paintSkillBtn,updateLookSkillBadge,SKB,hidden,canSee,mazeCaught,zombieTick,shoot,get lookUI(){return lookUI;},
+  /* TASK 009 */ skWall,skWallCollapse,skWallAt,skWallSpot,sootFrames,SOOT_CACHE,drawMagWall,magWallSprite,get MAGWALL(){return MAGWALL;}};
 </script>
 <script>
 /* PWA: 서비스 워커 등록 — 새 버전이 올라오면 다음에 열 때 자동으로 최신 화면으로 바뀐다.
